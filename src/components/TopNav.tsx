@@ -1,0 +1,96 @@
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth, hasRole } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { LogOut, LayoutDashboard, User as UserIcon, Wrench } from "lucide-react";
+
+export function TopNav() {
+  const { session, user, roles, signOut } = useAuth();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const initials = (user?.email ?? "?").slice(0, 2).toUpperCase();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="container flex h-16 items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="grid h-8 w-8 place-items-center rounded-md bg-gradient-primary shadow-glow">
+            <Wrench className="h-4 w-4 text-primary-foreground" strokeWidth={2.5} />
+          </div>
+          <span className="font-display text-lg font-bold tracking-tight">
+            Telecom<span className="text-primary">.bd</span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex">
+          <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>Catalog</NavItem>
+          {session && <NavItem to="/dashboard" active={loc.pathname.startsWith("/dashboard")}>Dashboard</NavItem>}
+          {session && hasRole(roles, "admin") && (
+            <NavItem to="/admin" active={loc.pathname.startsWith("/admin")}>Admin</NavItem>
+          )}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {!session ? (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => nav("/auth")}>Sign in</Button>
+              <Button size="sm" onClick={() => nav("/auth?mode=signup")} className="bg-gradient-primary shadow-glow hover:opacity-90">
+                Get started
+              </Button>
+            </>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-9 gap-2 px-2">
+                  <Avatar className="h-7 w-7">
+                    <AvatarFallback className="bg-secondary text-xs">{initials}</AvatarFallback>
+                  </Avatar>
+                  <div className="hidden flex-col items-start sm:flex">
+                    <span className="text-xs font-medium leading-none">{user?.email?.split("@")[0]}</span>
+                    <div className="mt-0.5 flex gap-1">
+                      {roles.map((r) => (
+                        <Badge key={r} variant="secondary" className="h-4 px-1 text-[9px] uppercase">{r}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="text-xs">{user?.email}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => nav("/dashboard")}>
+                  <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => nav("/profile")}>
+                  <UserIcon className="mr-2 h-4 w-4" /> Profile
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={async () => { await signOut(); nav("/"); }}>
+                  <LogOut className="mr-2 h-4 w-4" /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function NavItem({ to, active, children }: { to: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+        active ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}

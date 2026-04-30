@@ -1,0 +1,202 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "sonner";
+import { Loader2, Wrench, ArrowLeft } from "lucide-react";
+
+const signInSchema = z.object({
+  email: z.string().trim().email("Invalid email").max(255),
+  password: z.string().min(6, "Min 6 characters").max(72),
+});
+const signUpSchema = signInSchema.extend({
+  displayName: z.string().trim().min(2, "Required").max(100),
+  phone: z.string().trim().max(30).optional().or(z.literal("")),
+});
+
+export default function Auth() {
+  const [params] = useSearchParams();
+  const initialMode = params.get("mode") === "signup" ? "signup" : "signin";
+  const intendedRole = params.get("role"); // "supplier" or "buyer"
+  const [tab, setTab] = useState(initialMode);
+  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "" });
+  const { session } = useAuth();
+  const nav = useNavigate();
+
+  useEffect(() => {
+    if (session) {
+      const dest = intendedRole === "supplier" ? "/supplier/onboarding" : "/dashboard";
+      nav(dest, { replace: true });
+    }
+  }, [session, nav, intendedRole]);
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = signInSchema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0].message);
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("Welcome back");
+    }
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = signUpSchema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0].message);
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: {
+          display_name: parsed.data.displayName,
+          phone: parsed.data.phone,
+        },
+      },
+    });
+    setLoading(false);
+    if (error) {
+      if (error.message.includes("already")) toast.error("Email already registered. Try signing in.");
+      else toast.error(error.message);
+    } else {
+      toast.success("Account created");
+    }
+  };
+
+  const handleGoogle = async () => {
+    setLoading(true);
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (result.error) {
+      setLoading(false);
+      toast.error("Google sign-in failed");
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <div className="container flex h-16 items-center">
+        <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back to home
+        </Link>
+      </div>
+
+      <div className="container flex flex-1 items-center justify-center py-8">
+        <div className="w-full max-w-md">
+          <div className="mb-8 text-center">
+            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-lg bg-gradient-primary shadow-glow">
+              <Wrench className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
+            </div>
+            <h1 className="font-display text-2xl font-bold">
+              Telecom<span className="text-primary">.bd</span>
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {intendedRole === "supplier" ? "Supplier onboarding" : "Repair shop access"}
+            </p>
+          </div>
+
+          <Card className="surface-card border-border/60">
+            <CardHeader>
+              <CardTitle>{tab === "signin" ? "Welcome back" : "Create your account"}</CardTitle>
+              <CardDescription>
+                {tab === "signin" ? "Sign in to manage requests and orders" : "Free for repair shops & technicians"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Tabs value={tab} onValueChange={setTab}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="signin">Sign in</TabsTrigger>
+                  <TabsTrigger value="signup">Sign up</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="signin">
+                  <form onSubmit={handleSignIn} className="space-y-4 pt-4">
+                    <Field id="email" label="Email" type="email" value={form.email}
+                      onChange={(v) => setForm({ ...form, email: v })} />
+                    <Field id="password" label="Password" type="password" value={form.password}
+                      onChange={(v) => setForm({ ...form, password: v })} />
+                    <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
+                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Sign in
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="signup">
+                  <form onSubmit={handleSignUp} className="space-y-4 pt-4">
+                    <Field id="displayName" label="Full name" value={form.displayName}
+                      onChange={(v) => setForm({ ...form, displayName: v })} />
+                    <Field id="email" label="Email" type="email" value={form.email}
+                      onChange={(v) => setForm({ ...form, email: v })} />
+                    <Field id="phone" label="Phone (optional)" type="tel" value={form.phone}
+                      onChange={(v) => setForm({ ...form, phone: v })} />
+                    <Field id="password" label="Password" type="password" value={form.password}
+                      onChange={(v) => setForm({ ...form, password: v })} />
+                    <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
+                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Create account
+                    </Button>
+                  </form>
+                </TabsContent>
+              </Tabs>
+
+              <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+                <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
+              </div>
+
+              <Button variant="outline" className="w-full" onClick={handleGoogle} disabled={loading}>
+                <GoogleIcon /> Continue with Google
+              </Button>
+            </CardContent>
+          </Card>
+
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            By continuing you agree to our terms. Verified suppliers only.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ id, label, type = "text", value, onChange }: {
+  id: string; label: string; type?: string; value: string; onChange: (v: string) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} required={type !== "tel"} />
+    </div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+      <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.83z"/>
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
+    </svg>
+  );
+}

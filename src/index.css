@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Telecom.bd — Technical, fast, direct.
+   Dark cyan accent on near-black surfaces.
+   All colors HSL. */
+
+@layer base {
+  :root {
+    --background: 220 18% 7%;
+    --foreground: 200 15% 96%;
+
+    --card: 220 16% 10%;
+    --card-foreground: 200 15% 96%;
+
+    --popover: 220 18% 9%;
+    --popover-foreground: 200 15% 96%;
+
+    /* Electric cyan — primary action color */
+    --primary: 184 95% 50%;
+    --primary-foreground: 220 30% 8%;
+    --primary-glow: 184 100% 65%;
+
+    --secondary: 220 14% 14%;
+    --secondary-foreground: 200 15% 96%;
+
+    --muted: 220 14% 13%;
+    --muted-foreground: 215 12% 62%;
+
+    --accent: 184 70% 22%;
+    --accent-foreground: 184 100% 88%;
+
+    --destructive: 4 86% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --warning: 36 100% 55%;
+    --warning-foreground: 30 50% 10%;
+
+    --success: 152 70% 45%;
+    --success-foreground: 150 30% 10%;
+
+    --border: 220 14% 16%;
+    --input: 220 14% 14%;
+    --ring: 184 95% 50%;
+
+    --radius: 0.625rem;
+
+    /* Status colors for order pipeline */
+    --status-open: 210 90% 60%;
+    --status-quoted: 184 95% 50%;
+    --status-paid: 270 80% 65%;
+    --status-processing: 36 100% 55%;
+    --status-dispatched: 200 90% 55%;
+    --status-delivered: 152 70% 45%;
+    --status-cancelled: 4 70% 55%;
+
+    /* Gradients */
+    --gradient-hero: radial-gradient(ellipse at top, hsl(184 95% 25% / 0.35), transparent 60%), linear-gradient(180deg, hsl(220 25% 5%) 0%, hsl(220 18% 7%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(184 95% 50%), hsl(196 100% 55%));
+    --gradient-card: linear-gradient(180deg, hsl(220 16% 11%) 0%, hsl(220 16% 9%) 100%);
+
+    /* Shadows */
+    --shadow-glow: 0 0 40px hsl(184 95% 50% / 0.25);
+    --shadow-card: 0 4px 24px -8px hsl(220 30% 0% / 0.6);
+    --shadow-elevated: 0 12px 48px -12px hsl(220 30% 0% / 0.8);
+
+    /* Sidebar (admin) */
+    --sidebar-background: 220 20% 6%;
+    --sidebar-foreground: 200 15% 90%;
+    --sidebar-primary: 184 95% 50%;
+    --sidebar-primary-foreground: 220 30% 8%;
+    --sidebar-accent: 220 16% 12%;
+    --sidebar-accent-foreground: 200 15% 96%;
+    --sidebar-border: 220 14% 14%;
+    --sidebar-ring: 184 95% 50%;
+  }
+
+  /* Light mode kept for system pages (errors etc) but app defaults to dark */
+  .light {
+    --background: 200 20% 98%;
+    --foreground: 220 25% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 10%;
+    --primary: 184 90% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 200 20% 94%;
+    --secondary-foreground: 220 25% 10%;
+    --muted: 200 20% 94%;
+    --muted-foreground: 215 12% 42%;
+    --accent: 184 60% 88%;
+    --accent-foreground: 184 70% 18%;
+    --destructive: 4 80% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 200 18% 88%;
+    --input: 200 18% 88%;
+    --ring: 184 90% 35%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { @apply scroll-smooth; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-image: var(--gradient-hero);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    @apply tracking-tight;
+  }
+  .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* Selection */
+  ::selection { background: hsl(var(--primary) / 0.3); color: hsl(var(--primary-glow)); }
+}
+
+@layer components {
+  .surface-card {
+    background: var(--gradient-card);
+    @apply border border-border rounded-[var(--radius)];
+    box-shadow: var(--shadow-card);
+  }
+  .text-gradient-primary {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow-primary { box-shadow: var(--shadow-glow); }
+  .grid-bg {
+    background-image:
+      linear-gradient(hsl(var(--border) / 0.5) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.5) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+}
