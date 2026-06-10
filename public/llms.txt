@@ -1,0 +1,11 @@
+# Telecom.bd
+
+> On-demand sourcing network for mobile phone repair parts across Bangladesh. Repair shops submit part requests; verified wholesale suppliers respond with quotes in minutes.
+
+Telecom.bd connects repair technicians with verified wholesale suppliers of mobile phone parts (screens, batteries, charging ICs, back panels, cameras, motherboards). Buyers post part requests with urgency and location; suppliers compete on price and delivery ETA. Payment via bKash, Nagad, or cash on delivery. Same-day fulfillment in Dhaka.
+
+## Pages
+
+- [Home](/): Overview of the sourcing network, categories, and workflow.
+- [Catalog](/catalog): Browse device models and part categories sourced through the network.
+- [Sign in / Sign up](/auth): Account access for repair shops and suppliers.
