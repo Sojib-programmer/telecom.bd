@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2, Wrench, ArrowLeft } from "lucide-react";
+import { Seo } from "@/components/Seo";
 
 const signInSchema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
@@ -97,6 +98,11 @@ export default function Auth() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Seo
+        title={tab === "signup" ? "Create your account — Telecom.bd" : "Sign in — Telecom.bd"}
+        description="Access Telecom.bd to post part requests, receive supplier quotes, or manage your wholesale supplier account."
+        path="/auth"
+      />
       <div className="container flex h-16 items-center">
         <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to home

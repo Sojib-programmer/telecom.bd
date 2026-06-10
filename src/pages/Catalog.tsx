@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Smartphone } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Seo } from "@/components/Seo";
 
 export default function Catalog() {
   const [cats, setCats] = useState<any[]>([]);
@@ -25,6 +26,11 @@ export default function Catalog() {
 
   return (
     <PublicLayout>
+      <Seo
+        title="Parts Catalog — Device Models & Repair Parts | Telecom.bd"
+        description="Browse mobile phone repair parts and supported device models sourced through Telecom.bd's verified supplier network across Bangladesh."
+        path="/catalog"
+      />
       <section className="container py-12">
         <div className="max-w-2xl">
           <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Catalog</div>
