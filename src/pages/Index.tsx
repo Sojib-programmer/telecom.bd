@@ -9,6 +9,7 @@ import {
   CircuitBoard, Camera, Cpu, Layers, ArrowRight, MessageCircle, Send, CheckCircle2,
 } from "lucide-react";
 import heroImg from "@/assets/hero-parts.jpg";
+import { Seo } from "@/components/Seo";
 
 const CATEGORIES = [
   { icon: Smartphone,      label: "Screens",          desc: "LCD / OLED" },
@@ -37,6 +38,11 @@ export default function Index() {
 
   return (
     <PublicLayout>
+      <Seo
+        title="Telecom.bd — Phone Part Sourcing for Repair Shops in Bangladesh"
+        description="On-demand sourcing of mobile phone repair parts in Bangladesh. Submit a request, get instant quotes from verified wholesale suppliers. Same-day delivery in Dhaka."
+        path="/"
+      />
       {/* HERO */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-30" />
@@ -83,6 +89,8 @@ export default function Index() {
                 alt="Mobile phone repair parts on a workbench"
                 width={1536}
                 height={1024}
+                fetchPriority="high"
+                decoding="async"
                 className="aspect-[3/2] w-full object-cover"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
