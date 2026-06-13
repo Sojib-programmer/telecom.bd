@@ -18,6 +18,7 @@ export function SiteFooter() {
           <h4 className="mb-3 text-sm font-semibold">Platform</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link to="/catalog" className="hover:text-foreground">Catalog</Link></li>
+            <li><Link to="/blog" className="hover:text-foreground">Blog</Link></li>
             <li><Link to="/auth?mode=signup&role=buyer" className="hover:text-foreground">For repair shops</Link></li>
             <li><Link to="/auth?mode=signup&role=supplier" className="hover:text-foreground">For suppliers</Link></li>
           </ul>
