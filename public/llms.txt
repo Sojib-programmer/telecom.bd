@@ -8,4 +8,18 @@ Telecom.bd connects repair technicians with verified wholesale suppliers of mobi
 
 - [Home](/): Overview of the sourcing network, categories, and workflow.
 - [Catalog](/catalog): Browse device models and part categories sourced through the network.
+- [Blog](/blog): Pricing, sourcing, and repair guides for shops in Bangladesh.
 - [Sign in / Sign up](/auth): Account access for repair shops and suppliers.
+
+## Blog posts
+
+- [iPhone Screen Replacement Price in Bangladesh (2026 Guide)](/blog/iphone-screen-price-bangladesh-2026)
+- [Samsung AMOLED vs TFT Replacement](/blog/samsung-amoled-vs-tft-bangladesh)
+- [Phone Battery Replacement in Bangladesh](/blog/phone-battery-replacement-bd-guide)
+- [Charging IC Replacement: Reball vs Swap](/blog/charging-ic-replacement-guide)
+- [Sourcing Xiaomi and Redmi Parts in Bangladesh](/blog/xiaomi-redmi-parts-sourcing-bd)
+- [Back Panel Glass Replacement Methods](/blog/back-panel-glass-replacement-bd)
+- [Phone Camera Module Repair](/blog/camera-module-repair-bd)
+- [Motherboard Repair vs Replace](/blog/motherboard-repair-vs-replace-bd)
+- [Accepting bKash and Nagad for Repair Shops](/blog/bkash-nagad-for-repair-shops)
+- [Telecom.bd vs Patuatuli: Honest Comparison](/blog/telecombd-vs-patuatuli-comparison)
