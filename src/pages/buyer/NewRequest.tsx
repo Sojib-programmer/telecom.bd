@@ -45,6 +45,7 @@ export default function NewRequest() {
   });
   const [cats, setCats] = useState<Category[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
 
   useEffect(() => {
     supabase.from("categories").select("id,name,slug").order("display_order").then(({ data }) => {
@@ -73,12 +74,32 @@ export default function NewRequest() {
       status: "open" as const,
     };
     const { data, error } = await supabase.from("requests").insert(payload).select("id").single();
-    setSubmitting(false);
     if (error) {
+      setSubmitting(false);
       toast.error(error.message);
       return;
     }
-    toast.success("Request submitted — matching suppliers");
+
+    // Optional photo upload (path: {request_id}/{filename})
+    if (photo) {
+      const ext = photo.name.split(".").pop() || "jpg";
+      const path = `${data.id}/photo.${ext}`;
+      const up = await supabase.storage.from("request-photos").upload(path, photo, { upsert: true });
+      if (!up.error) {
+        await supabase.from("requests").update({ photo_url: path }).eq("id", data.id);
+      }
+    }
+
+    // Trigger supplier matching (non-blocking for navigation)
+    const match = await supabase.functions.invoke("match-suppliers", {
+      body: { request_id: data.id },
+    });
+    setSubmitting(false);
+
+    const matched = (match.data as any)?.matched ?? 0;
+    if (matched > 0) toast.success(`Request submitted — notified ${matched} suppliers`);
+    else toast.success("Request submitted — no matching suppliers yet, we'll notify when one comes online");
+
     nav(`/buyer/requests/${data.id}`);
   };
 
@@ -185,6 +206,13 @@ export default function NewRequest() {
                   placeholder="IC numbers, color, exact part code, etc."
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="photo">Photo (optional)</Label>
+                <Input id="photo" type="file" accept="image/*"
+                  onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+                {photo && <p className="text-xs text-muted-foreground">{photo.name} ({Math.round(photo.size/1024)} KB)</p>}
               </div>
 
               <div className="flex items-center justify-between rounded-md border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">

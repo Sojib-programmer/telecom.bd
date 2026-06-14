@@ -561,6 +561,7 @@ export type Database = {
           part_id: string | null
           photo_url: string | null
           preferred_quality: Database["public"]["Enums"]["quality_tier"] | null
+          short_code: string | null
           status: Database["public"]["Enums"]["request_status"]
           updated_at: string
           urgency: Database["public"]["Enums"]["urgency_level"]
@@ -579,6 +580,7 @@ export type Database = {
           part_id?: string | null
           photo_url?: string | null
           preferred_quality?: Database["public"]["Enums"]["quality_tier"] | null
+          short_code?: string | null
           status?: Database["public"]["Enums"]["request_status"]
           updated_at?: string
           urgency?: Database["public"]["Enums"]["urgency_level"]
@@ -597,6 +599,7 @@ export type Database = {
           part_id?: string | null
           photo_url?: string | null
           preferred_quality?: Database["public"]["Enums"]["quality_tier"] | null
+          short_code?: string | null
           status?: Database["public"]["Enums"]["request_status"]
           updated_at?: string
           urgency?: Database["public"]["Enums"]["urgency_level"]
