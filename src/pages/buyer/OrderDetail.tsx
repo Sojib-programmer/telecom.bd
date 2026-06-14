@@ -81,8 +81,19 @@ export default function OrderDetail() {
       order_id: order.id, buyer_id: user.id, supplier_id: order.supplier_id,
       stars, comment: comment.trim() || null,
     });
-    if (!error) { toast.success("Thanks for the feedback"); load(); }
-    else toast.error(error.message);
+    if (!error) {
+      // Inline recompute of supplier reliability_score (avg of all stars)
+      const { data: allRatings } = await supabase.from("ratings")
+        .select("stars").eq("supplier_id", order.supplier_id);
+      if (allRatings && allRatings.length > 0) {
+        const avg = allRatings.reduce((s, r) => s + r.stars, 0) / allRatings.length;
+        await supabase.from("suppliers")
+          .update({ reliability_score: Number(avg.toFixed(2)) })
+          .eq("id", order.supplier_id);
+      }
+      toast.success("Thanks for the feedback");
+      load();
+    } else toast.error(error.message);
     setBusy(false);
   };
 

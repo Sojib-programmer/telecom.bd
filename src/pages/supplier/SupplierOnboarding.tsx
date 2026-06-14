@@ -34,6 +34,8 @@ export default function SupplierOnboarding() {
     business_name: "", contact_phone: "", whatsapp_number: "",
     district: "", address: "", categories_supplied: [] as string[],
   });
+  const [nidFile, setNidFile] = useState<File | null>(null);
+  const [licenseFile, setLicenseFile] = useState<File | null>(null);
 
   const toggle = (slug: string) => {
     setForm((f) => ({
@@ -44,6 +46,15 @@ export default function SupplierOnboarding() {
     }));
   };
 
+  const uploadDoc = async (file: File, kind: "nid" | "license") => {
+    if (!user) return null;
+    const ext = file.name.split(".").pop() || "pdf";
+    const path = `${user.id}/${kind}.${ext}`;
+    const { error } = await supabase.storage.from("supplier-docs").upload(path, file, { upsert: true });
+    if (error) { toast.error(`${kind} upload failed: ${error.message}`); return null; }
+    return path;
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -51,7 +62,9 @@ export default function SupplierOnboarding() {
     if (!parsed.success) { toast.error(parsed.error.errors[0].message); return; }
     setBusy(true);
 
-    // Create supplier row
+    const nidPath = nidFile ? await uploadDoc(nidFile, "nid") : null;
+    const licensePath = licenseFile ? await uploadDoc(licenseFile, "license") : null;
+
     const { error } = await supabase.from("suppliers").insert({
       user_id: user.id,
       business_name: parsed.data.business_name,
@@ -60,13 +73,13 @@ export default function SupplierOnboarding() {
       district: parsed.data.district,
       address: parsed.data.address || null,
       categories_supplied: parsed.data.categories_supplied,
+      nid_url: nidPath,
+      trade_license_url: licensePath,
       approval_status: "pending",
     });
 
     if (error) { toast.error(error.message); setBusy(false); return; }
 
-    // Note: granting 'supplier' role requires admin. Until admin approves, user remains 'buyer'.
-    // The supplier row itself is what the supplier dashboard reads, so they can see "Pending approval".
     toast.success("Application submitted — awaiting admin review");
     await refreshRoles();
     nav("/supplier");
@@ -113,6 +126,23 @@ export default function SupplierOnboarding() {
                   ))}
                 </div>
               </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="nid">NID (front + back, scan/photo)</Label>
+                  <Input id="nid" type="file" accept="image/*,application/pdf"
+                    onChange={(e) => setNidFile(e.target.files?.[0] ?? null)} />
+                  {nidFile && <p className="text-xs text-muted-foreground">{nidFile.name}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="license">Trade license (optional)</Label>
+                  <Input id="license" type="file" accept="image/*,application/pdf"
+                    onChange={(e) => setLicenseFile(e.target.files?.[0] ?? null)} />
+                  {licenseFile && <p className="text-xs text-muted-foreground">{licenseFile.name}</p>}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">Documents are private — only admin reviewers can see them.</p>
+
               <Button type="submit" disabled={busy} className="w-full bg-gradient-primary shadow-glow">
                 {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Submit application
               </Button>
