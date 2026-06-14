@@ -1,129 +1,113 @@
 
-# Telecom.bd — B2B Repair Parts Marketplace
+# Finish v1: A → B → C in execution order
 
-On-demand sourcing platform connecting Bangladesh repair shops & technicians with verified wholesale suppliers. No inventory — pure demand matching.
+Database is empty (0 categories, 0 parts, 0 suppliers). The app technically runs but a buyer hitting "Submit request" has no category dropdown, no supplier to match, and no quote will ever come back. Fix the loop first, then the notification layer, then the launch polish.
 
-## Brand & UX
+## Milestone A — Make it work end-to-end
 
-- **Tone**: Fast, technical, direct. English + Bangla-friendly copy.
-- **Look**: Mobile-first, clean marketplace UI. Dark accent on primary actions, high-contrast status badges. Designed for one-handed use on a repair-bench phone.
-- **Landing hero**: "Find any phone part in minutes." Search bar (device model + part type) → CTA "Request Part". Trust strip: verified suppliers, average quote time, parts sourced.
+### A1. Storage buckets
+- Create `request-photos` (private) and `supplier-docs` (private) via storage tool.
+- RLS on `storage.objects`:
+  - `request-photos`: insert/select by buyer who owns the request; select by suppliers matched to the request via `request_matches`; select by admin.
+  - `supplier-docs`: insert/select by owning supplier user; select by admin only.
+- Wire `NewRequest.tsx` photo upload (currently `photo_url` field exists in schema, no UI), and `SupplierOnboarding.tsx` NID + trade-license uploads (replace any stub).
 
-## User Roles
+### A2. Catalog seed (insert tool — data, not schema)
+- 6 categories: Screens, Batteries, Charging IC, Back Panels, Cameras, Motherboard Components.
+- ~25 device models across iPhone (XR, 11, 11 Pro, 12, 13, 14, 15), Samsung (A12, A52, A54, M32, S22), Xiaomi/Redmi (Note 10/11/12/13, Redmi 12C), Realme/Vivo/Oppo top 3 BD sellers, Infinix Hot 30.
+- ~40 parts spanning the 6 categories with quality tiers (OEM / high_copy / copy) and BDT price ranges drawn from Patuatuli reference data already in the blog content.
+- `part_compatibility` rows linking each part to applicable models.
+- `commission_rules`: default 10% per category × `normal`; +5pp for `urgent`; +10pp for `emergency`.
 
-1. **Buyer** — Repair shops & technicians (self sign-up).
-2. **Supplier** — Wholesale vendors (sign up, then admin-approved before going live).
-3. **Admin** — Platform owner (seeded; manages everything).
+### A3. `match-suppliers` edge function
+- Trigger: invoked from client immediately after `requests` insert (no DB trigger — keeps logic in TS, easier to iterate). Eventually move to a pg trigger calling `net.http_post` if needed.
+- Algorithm (rank, take top 8):
+  1. Hard filter: `approval_status='approved'`, `availability_active=true`, request's category in `categories_supplied`.
+  2. Score = `0.4*reliability_score + 0.3*(1 - normalize(avg_response_time_minutes)) + 0.2*district_match + 0.1*recency_of_last_quote`.
+  3. Insert rows into `request_matches` with `match_score`, set `notified_at=now()` (notification arrives in milestone B).
+- Returns `{ matched: N }` to the client; toast updates from "Submitted" → "Notified N suppliers".
 
-Auth: Email/password + Google sign-in. Roles stored in a separate `user_roles` table (never on profile) to prevent privilege escalation.
+### A4. Rating UI
+- After order status flips to `delivered`, buyer's `OrderDetail.tsx` shows a 5-star + comment form (only if no rating yet for that order_id).
+- On submit: insert into `ratings`; trigger already validates 1–5.
+- Update supplier aggregates inline: `update suppliers set reliability_score = (existing weighted avg)` — or defer to milestone C's nightly recompute. Inline keeps the loop self-contained.
+- Show supplier's running avg rating on quote cards in buyer quote inbox.
 
-## Core Workflow
+**Exit criteria for A:** sign up as buyer → submit request → second account (supplier, admin-approved) sees it in feed → submits quote → buyer accepts → marks paid → supplier dispatches → delivered → buyer rates → score visible on next quote.
 
-```text
-Buyer Request → Auto-Match → Supplier Quotes → Buyer Picks Quote
-   → Offline Payment (bKash/Nagad/Cash) → Supplier Dispatch → Delivered
-```
+---
 
-Status pipeline: `requested → quoted → accepted → paid → processing → dispatched → delivered` (plus `cancelled`).
+## Milestone B — Make suppliers respond fast
 
-## Feature Breakdown
+### B1. Telegram connector + bot wiring
+- Use the `Telegram` standard connector (gateway-backed). Confirm connection, then deploy edge functions.
+- `telegram-webhook` edge function: receives all bot updates, verifies `X-Telegram-Bot-Api-Secret-Token`, inserts into existing `telegram_messages` table.
+- Suppliers link their Telegram by DMing the bot `/link <code>`; bot stores `telegram_chat_id` on the `suppliers` row. UI in `SupplierProfile.tsx` shows the code + bot deep link.
 
-### 1. Product Catalog
-- Categories: Screens (LCD/OLED), Batteries, Charging IC, Back panels, Cameras, Motherboard components.
-- Each part: device-compatibility list, quality tier (OEM / High-copy / Copy), typical price range, availability flag.
-- Browse + search; catalog is reference data — buyers don't "buy" from it, they request against it.
+### B2. `notify-suppliers` edge function
+- Called by `match-suppliers` (chained) for every row in `request_matches`.
+- For each matched supplier with `telegram_chat_id`: send formatted message with request summary + a deep link to `/supplier/requests/:id` + inline quote command hint.
+- Also sends WhatsApp deep link as plain text fallback (no Business API yet).
+- Records send result on the `request_matches` row (extend with `notify_status` column in migration).
 
-### 2. Buyer Flow
-- **Submit Request**: device model, part, quality preference, urgency (Normal / Urgent / Emergency), delivery area, optional photo, notes.
-- **Quote Inbox**: see incoming supplier quotes with price, ETA, quality tier, supplier rating. Compare side-by-side. Accept one.
-- **Order Tracking**: live status timeline. Upload payment trxID (bKash/Nagad) once admin marks order ready for payment.
-- **History**: past requests, saved devices (frequently repaired models), price-trend chart per part.
-- **Channels**: "Send Request via WhatsApp" (deep link to business number) and "Join Telegram Channel" CTA.
+### B3. `telegram-webhook-parse` (folded into B1's webhook)
+- Parse `/quote ORDER123 1500 2h oem` syntax: validates supplier owns Telegram chat → resolves request by short code → inserts into `quotes` with supplier price (margin auto-computed from `commission_rules`).
+- Bot replies with success/failure and a link to the request page.
+- Short request code: add `short_code` column (8-char base32) to `requests` for human-typeable IDs.
 
-### 3. Supplier Flow
-- **Onboarding**: business name, location, categories supplied, NID/trade-license upload → admin approval.
-- **Inbound Requests**: feed of matched requests; can submit a quote (price, ETA, quality tier, notes) or skip.
-- **Order Pipeline**: confirm → mark dispatched → mark delivered. Add courier/tracking note.
-- **Stock Panel**: lightweight availability toggles per category (no SKU-level inventory — platform stays inventory-free).
-- **Performance**: own reliability score, response-time stats, completion rate.
+### B4. WhatsApp deep links (no Business API)
+- "Send via WhatsApp" button on buyer request page → `wa.me/<biz_number>?text=<encoded summary>`.
+- Supplier profile shows "WhatsApp me" button → opens chat to buyer's `whatsapp_number` (collected at signup or in profile).
+- Business number stored as env var `VITE_WHATSAPP_BUSINESS_NUMBER`.
 
-### 4. Admin Flow
-- **Suppliers**: approve/reject, verify, suspend, set "Verified" badge.
-- **Order Board**: every order in one Kanban-style view; can intervene, reassign, or cancel.
-- **Margin Control**: set platform commission per category (5–20%) and urgency surcharge for "Emergency" requests. Buyer-facing price = supplier price + margin.
-- **Catalog**: add/edit parts, models, quality tiers.
-- **Analytics**: top requested parts, demand by district, supplier leaderboard, fulfillment time, conversion funnel.
-- **Pricing Intelligence**: average market price per part across last N quotes; flag outliers.
+**Exit criteria for B:** new request triggers Telegram DMs to top-8 matched suppliers within 5s; a supplier replies `/quote ABC12345 1500 2h oem` in Telegram and the quote appears on the buyer's screen without opening the web app.
 
-### 5. Auto-Matching Engine
-For each new request, rank suppliers by:
-- Category coverage (hard filter)
-- Availability flag
-- Reliability score (completion rate × on-time rate)
-- Average response time
-- Location proximity to buyer (when provided)
-- Historical price competitiveness
+---
 
-Top N suppliers get notified (in-app + Telegram + WhatsApp template). Engine runs server-side via an edge function triggered on request insert.
+## Milestone C — Launch readiness
 
-### 6. Trust System
-- Buyer rates supplier 1–5 + comment after delivery.
-- Supplier reliability score auto-computed from rating + on-time + completion rate.
-- "Verified" badge granted by admin.
+### C1. Admin bootstrap
+- Migration: function `public.promote_to_admin(email text)` (security definer, callable only with service role). One-time SQL the owner runs to grant themselves admin role. README snippet added.
 
-### 7. Messaging Layer
+### C2. Empty states
+- Every dashboard list (`BuyerRequests`, `BuyerOrders`, `SupplierRequests`, `SupplierOrders`, `AdminSuppliers`, `AdminOrders`) gets a proper empty state with an icon, one-line explanation, and a primary CTA (e.g., "Submit your first request").
 
-**Telegram (fully wired via Telegram connector + bot)**
-- Channel for broadcast updates (new urgent requests, market price drops).
-- Bot DMs buyers/suppliers with order status changes.
-- Two-way: suppliers can reply with quotes via bot ("/quote ORDER123 1500 2h"), bot parses and posts quote to platform.
-- Polling architecture (pg_cron + edge function long-polling `getUpdates`).
+### C3. Price-trend chart
+- `BuyerHome` / new history page: line chart of accepted quote prices per part over last 90 days, grouped by part_id (or device+part text). Uses `recharts` (already in stack via shadcn chart wrapper).
 
-**WhatsApp Business API (scaffolded)**
-- Outbound: order status templates sent to buyer/supplier on state change.
-- Inbound: webhook edge function receives messages; messages posted to a request thread visible to admin.
-- "Send via WhatsApp" deep links work immediately even before WA Business API credentials are added.
-- *Requires you to provide a Meta Business account, verified WA number, and approved templates. The integration code will be ready; we'll wire credentials when you have them.*
+### C4. Mobile QA pass at 737px
+- Audit: TopNav collapse, request form spacing, quote cards stacking, admin tables → cards on small screens.
+- Fix anything that breaks; current viewport is 576px so this needs explicit testing.
 
-### 8. Revenue Mechanics
-- Per-order commission (admin-configurable per category).
-- Urgency surcharge added to buyer price on Urgent/Emergency.
-- Subscription tier ("VIP shop") — toggle on user profile that unlocks lower margins; admin-managed for now.
-- Supplier listing fees deferred to phase 2.
+### C5. Bangla copy on buyer hot path
+- Landing hero, request form labels, urgency labels, order status timeline get Bangla strings underneath/aside English. Simple inline pairs — no i18n framework.
+
+### C6. `recompute-supplier-score` edge function + pg_cron
+- Nightly job: recomputes `reliability_score`, `avg_response_time_minutes`, `completed_orders`, `on_time_orders` from `orders` + `ratings`.
+- Replaces the inline update from A4 (more accurate, less write contention).
+
+---
 
 ## Technical Notes
 
-- **Stack**: React + Vite + Tailwind + shadcn/ui (existing), Lovable Cloud (Postgres + Auth + Edge Functions + Storage).
-- **DB tables**: `profiles`, `user_roles`, `suppliers`, `categories`, `parts`, `device_models`, `part_compatibility`, `requests`, `quotes`, `orders`, `order_status_events`, `ratings`, `commission_rules`, `messages` (for WA/TG thread log), `telegram_bot_state`, `telegram_messages`.
-- **RLS**: strict per-role policies. Buyers see own requests/orders. Suppliers see only matched requests + own quotes/orders. Admin sees all (via `has_role` security-definer function).
-- **Edge functions**:
-  - `match-suppliers` (on request insert)
-  - `notify-suppliers` (Telegram + WA templates)
-  - `telegram-poll` (long-polling getUpdates, scheduled by pg_cron)
-  - `telegram-webhook-parse` (parses `/quote` commands)
-  - `whatsapp-webhook` (inbound from Meta)
-  - `recompute-supplier-score` (nightly)
-- **Storage buckets**: `request-photos` (private to buyer + matched suppliers + admin), `supplier-docs` (private to supplier + admin).
-- **Input validation**: Zod schemas on all forms client-side and inside every edge function.
-- **Files NOT to add now**: Stripe/Paddle (payments are offline). HIBP password protection enabled.
+**Order of execution within a milestone matters:**
+- A1 (buckets) before A2 (seed) — some parts reference image URLs.
+- A2 (seed) before A3 (matching) — matcher needs categories to filter on.
+- A3 before A4 — quote inbox needs quotes which need matches.
+- B1 before B2 — can't notify before the bot is wired.
+- C1 first in C — owner needs admin access to test everything else.
 
-## Build Order (single iteration, all roles)
+**Migrations vs inserts:**
+- Schema additions (`requests.short_code`, `request_matches.notify_status`) → migration tool.
+- Catalog data, commission rules, admin promotion → insert tool.
+- Storage buckets → storage_create_bucket tool.
 
-1. Design system tokens (Telecom.bd palette, typography), landing page, auth (email + Google).
-2. Database schema + RLS + roles + admin seed.
-3. Catalog (parts, models, compatibility) + admin catalog editor.
-4. Buyer: request submission + quote inbox + order tracking + history.
-5. Supplier: onboarding + approval gate + request feed + quote submission + order pipeline.
-6. Admin: supplier approval, order board, margin control, analytics.
-7. Auto-matching engine + reliability scoring.
-8. Rating & trust system.
-9. Telegram bot (poll + parse + status push) via connector.
-10. WhatsApp deep links + Business API scaffolding (webhook + template senders, behind env vars).
-11. Polish, empty states, mobile QA at 737px viewport.
+**Edge functions to deploy:** `match-suppliers`, `notify-suppliers`, `telegram-webhook`, `recompute-supplier-score`. All use CORS headers via `npm:@supabase/supabase-js@2/cors`. `telegram-webhook` gets `verify_jwt = false`.
 
-## Out of Scope (v1)
-- Online card payments
-- Supplier listing fees
-- Native mobile app
-- In-app chat (handled via WA/Telegram)
+**Connectors needed:** Telegram (you'll be prompted to link mid-milestone-B).
 
+**Out of scope (still v2):** WhatsApp Business API, Stripe/Paddle, in-app chat, push notifications, supplier listing fees, native app.
+
+**Estimated turns:** A ≈ 4-5 turns, B ≈ 4-5 turns, C ≈ 3-4 turns. I'll pause for your review at each milestone boundary so you can test the exit criteria before I move on.
+
+Reply **start** to begin Milestone A, or tell me to reorder/skip anything.
