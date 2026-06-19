@@ -774,6 +774,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_quote: { Args: { _quote_id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
