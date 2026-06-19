@@ -782,6 +782,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      submit_rating: {
+        Args: { _comment: string; _order_id: string; _stars: number }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "supplier" | "buyer"
