@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MessageCircle, Send } from "lucide-react";
+import { MessageCircle, Send, MapPin, Mail } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -10,8 +10,8 @@ export function SiteFooter() {
             Telecom<span className="text-primary">.bd</span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            On-demand sourcing of mobile phone parts across Bangladesh.
-            Verified suppliers. No middlemen.
+            Bangladesh's verified on-demand sourcing network for mobile phone
+            repair parts. Verified suppliers. Transparent pricing. No middlemen.
           </p>
         </div>
         <div>
@@ -19,6 +19,7 @@ export function SiteFooter() {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link to="/catalog" className="hover:text-foreground">Catalog</Link></li>
             <li><Link to="/blog" className="hover:text-foreground">Blog</Link></li>
+            <li><Link to="/about" className="hover:text-foreground">About</Link></li>
             <li><Link to="/auth?mode=signup&role=buyer" className="hover:text-foreground">For repair shops</Link></li>
             <li><Link to="/auth?mode=signup&role=supplier" className="hover:text-foreground">For suppliers</Link></li>
           </ul>
@@ -28,18 +29,43 @@ export function SiteFooter() {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4" /> WhatsApp Order Line</li>
             <li className="flex items-center gap-2"><Send className="h-4 w-4" /> Telegram Network</li>
+            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> support@telecom.bd</li>
           </ul>
         </div>
         <div>
-          <h4 className="mb-3 text-sm font-semibold">About</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>Dhaka, Bangladesh</li>
-            <li>support@telecom.bd</li>
-          </ul>
+          <h4 className="mb-3 text-sm font-semibold">Registered Office</h4>
+          <address className="not-italic text-sm text-muted-foreground">
+            <div className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Kashidanga City Gate,<br />
+                Rajpara, Rajshahi-6201,<br />
+                Bangladesh
+              </span>
+            </div>
+          </address>
         </div>
       </div>
+
+      {/* LEGAL STRIP */}
+      <div className="border-t border-border/60 bg-secondary/20">
+        <div className="container py-6 text-xs text-muted-foreground">
+          <p className="leading-relaxed">
+            <strong className="text-foreground">Telecom.bd Limited</strong> — A private limited
+            company incorporated under the Companies Act, 1994 (Act XVIII of 1994).
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span>Reg. No: <span className="text-foreground">RAJC-2483/2025</span></span>
+            <span className="hidden md:inline">|</span>
+            <span>TIN: <span className="text-foreground">317774303960</span></span>
+            <span className="hidden md:inline">|</span>
+            <span>Trade Licence: <span className="text-foreground">01/13-2665</span></span>
+          </p>
+        </div>
+      </div>
+
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Telecom.bd — On-demand repair supply network.
+        © {new Date().getFullYear()} Telecom.bd Limited — All rights reserved.
       </div>
     </footer>
   );
