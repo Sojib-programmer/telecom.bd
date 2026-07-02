@@ -30,6 +30,7 @@ export function TopNav() {
         <nav className="hidden items-center gap-1 md:flex">
           <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>Catalog</NavItem>
           <NavItem to="/blog" active={loc.pathname.startsWith("/blog")}>Blog</NavItem>
+          <NavItem to="/about" active={loc.pathname.startsWith("/about")}>About</NavItem>
           {session && <NavItem to="/dashboard" active={loc.pathname.startsWith("/dashboard")}>Dashboard</NavItem>}
           {session && hasRole(roles, "admin") && (
             <NavItem to="/admin" active={loc.pathname.startsWith("/admin")}>Admin</NavItem>

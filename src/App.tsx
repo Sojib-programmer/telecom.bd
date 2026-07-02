@@ -11,6 +11,7 @@ import Auth from "./pages/Auth";
 import Catalog from "./pages/Catalog";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import DashboardRouter from "./pages/DashboardRouter";
 
@@ -49,6 +50,7 @@ const App = () => (
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/about" element={<About />} />
 
             <Route path="/dashboard" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
