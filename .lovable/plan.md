@@ -1,113 +1,103 @@
+# Multi-vendor Marketplace Pivot
 
-# Finish v1: A → B → C in execution order
+Convert the current request/quote flow into a product-first marketplace. Sellers list SKUs, buyers add to cart and check out. Existing "packages" (bundle/tier) UI is removed; only individual products remain.
 
-Database is empty (0 categories, 0 parts, 0 suppliers). The app technically runs but a buyer hitting "Submit request" has no category dropdown, no supplier to match, and no quote will ever come back. Fix the loop first, then the notification layer, then the launch polish.
+## Scope decisions (locked from your answers)
+- Vendor model: **multi-vendor** — sellers onboard, list, ship their own products.
+- Onboarding: **open signup + manual admin approval** (reuse existing supplier→seller table, rename semantics).
+- Payments: **hybrid** — online (Stripe/SSLCommerz split at capture) + COD (seller collects, platform bills monthly commission).
+- Packages: **dropped**. Catalog is a flat list of individual products.
 
-## Milestone A — Make it work end-to-end
+## Data model (new / changed)
 
-### A1. Storage buckets
-- Create `request-photos` (private) and `supplier-docs` (private) via storage tool.
-- RLS on `storage.objects`:
-  - `request-photos`: insert/select by buyer who owns the request; select by suppliers matched to the request via `request_matches`; select by admin.
-  - `supplier-docs`: insert/select by owning supplier user; select by admin only.
-- Wire `NewRequest.tsx` photo upload (currently `photo_url` field exists in schema, no UI), and `SupplierOnboarding.tsx` NID + trade-license uploads (replace any stub).
+New tables in `public`:
+- `sellers` — repurpose/rename of `suppliers`. Fields: business_name, slug, logo_url, banner_url, district, address, contact_phone, whatsapp, approval_status, is_verified, reliability_score, payout_method (bkash/bank), payout_details (jsonb), cod_enabled, online_enabled, commission_percent_override.
+- `products` — seller_id, category_id, device_model_id (nullable), title, slug, description, brand, quality_tier, sku, price_bdt, compare_at_price_bdt, stock_qty, min_order_qty, weight_g, images (text[]), status (draft|active|archived), created_at.
+- `product_variants` (optional v1) — skip; keep single-SKU products for launch.
+- `carts` + `cart_items` — buyer_id, product_id, qty, unit_price_snapshot.
+- `marketplace_orders` — buyer_id, subtotal, shipping_fee, total, payment_method (online|cod), payment_status, shipping_address (jsonb), buyer_phone, placed_at.
+- `marketplace_order_items` — order_id, seller_id, product_id, title_snapshot, unit_price, qty, line_total, commission_percent, commission_amount, seller_payout_amount, fulfilment_status (pending|packed|shipped|delivered|cancelled|returned), tracking_code, courier.
+- `seller_commission_ledger` — seller_id, order_item_id, type (online_split|cod_owed), amount, status (accrued|invoiced|paid), period_month.
+- `seller_invoices` — seller_id, period_month, total_owed, status (open|paid|overdue), due_date, paid_at.
 
-### A2. Catalog seed (insert tool — data, not schema)
-- 6 categories: Screens, Batteries, Charging IC, Back Panels, Cameras, Motherboard Components.
-- ~25 device models across iPhone (XR, 11, 11 Pro, 12, 13, 14, 15), Samsung (A12, A52, A54, M32, S22), Xiaomi/Redmi (Note 10/11/12/13, Redmi 12C), Realme/Vivo/Oppo top 3 BD sellers, Infinix Hot 30.
-- ~40 parts spanning the 6 categories with quality tiers (OEM / high_copy / copy) and BDT price ranges drawn from Patuatuli reference data already in the blog content.
-- `part_compatibility` rows linking each part to applicable models.
-- `commission_rules`: default 10% per category × `normal`; +5pp for `urgent`; +10pp for `emergency`.
+Reuse: `categories`, `device_models`, `part_compatibility`, `profiles`, `user_roles`.
 
-### A3. `match-suppliers` edge function
-- Trigger: invoked from client immediately after `requests` insert (no DB trigger — keeps logic in TS, easier to iterate). Eventually move to a pg trigger calling `net.http_post` if needed.
-- Algorithm (rank, take top 8):
-  1. Hard filter: `approval_status='approved'`, `availability_active=true`, request's category in `categories_supplied`.
-  2. Score = `0.4*reliability_score + 0.3*(1 - normalize(avg_response_time_minutes)) + 0.2*district_match + 0.1*recency_of_last_quote`.
-  3. Insert rows into `request_matches` with `match_score`, set `notified_at=now()` (notification arrives in milestone B).
-- Returns `{ matched: N }` to the client; toast updates from "Submitted" → "Notified N suppliers".
+Deprecate (keep tables, hide UI): `requests`, `quotes`, `orders` (old RFQ), `request_matches`, `commission_rules` (replaced by per-seller + per-category default).
 
-### A4. Rating UI
-- After order status flips to `delivered`, buyer's `OrderDetail.tsx` shows a 5-star + comment form (only if no rating yet for that order_id).
-- On submit: insert into `ratings`; trigger already validates 1–5.
-- Update supplier aggregates inline: `update suppliers set reliability_score = (existing weighted avg)` — or defer to milestone C's nightly recompute. Inline keeps the loop self-contained.
-- Show supplier's running avg rating on quote cards in buyer quote inbox.
+Enums: `product_status`, `payment_method`, `payment_status`, `fulfilment_status`, `ledger_entry_type`, `ledger_status`, `invoice_status`.
 
-**Exit criteria for A:** sign up as buyer → submit request → second account (supplier, admin-approved) sees it in feed → submits quote → buyer accepts → marks paid → supplier dispatches → delivered → buyer rates → score visible on next quote.
+RLS invariants:
+- Products: `active` products readable by anon+authenticated; sellers manage their own; admins full.
+- Carts/items: owner only.
+- Marketplace orders: buyer sees own; seller sees only their order_items via join; admin full.
+- Ledger/invoices: seller sees own; admin full.
+- All new public tables get `GRANT` blocks per Lovable Cloud rules.
 
----
+Server-side RPCs (SECURITY DEFINER):
+- `add_to_cart(product_id, qty)` — validates stock, snapshots price.
+- `checkout_cart(payment_method, shipping_address)` — splits by seller, decrements stock atomically, creates order + items + accrual rows, returns order id + (for online) payment session hint.
+- `mark_item_shipped(order_item_id, courier, tracking)` — seller only, transitions fulfilment_status.
+- `mark_item_delivered(order_item_id)` — seller/admin; for COD writes `cod_owed` ledger entry with commission_amount.
+- `generate_monthly_invoices(period_month)` — admin cron; aggregates unpaid `cod_owed` per seller into `seller_invoices`.
 
-## Milestone B — Make suppliers respond fast
+## Frontend
 
-### B1. Telegram connector + bot wiring
-- Use the `Telegram` standard connector (gateway-backed). Confirm connection, then deploy edge functions.
-- `telegram-webhook` edge function: receives all bot updates, verifies `X-Telegram-Bot-Api-Secret-Token`, inserts into existing `telegram_messages` table.
-- Suppliers link their Telegram by DMing the bot `/link <code>`; bot stores `telegram_chat_id` on the `suppliers` row. UI in `SupplierProfile.tsx` shows the code + bot deep link.
+Routes (new):
+- `/shop` — public catalog grid with category / district / quality / price filters.
+- `/shop/:categorySlug` and `/shop/product/:productSlug` — PDP with add-to-cart, seller card, stock, delivery estimate.
+- `/cart` and `/checkout` — cart review, address form, payment method toggle (online/COD), place order.
+- `/account/orders` and `/account/orders/:id` — buyer order history + per-item tracking.
+- `/seller/products` (list), `/seller/products/new`, `/seller/products/:id/edit`.
+- `/seller/orders` — incoming order items, mark packed/shipped/delivered, print label stub.
+- `/seller/payouts` — online payouts history + COD amount owed + invoices.
+- `/admin/products` — moderation (approve first listing per seller, flag/unpublish).
+- `/admin/invoices` — issue/mark paid COD invoices.
 
-### B2. `notify-suppliers` edge function
-- Called by `match-suppliers` (chained) for every row in `request_matches`.
-- For each matched supplier with `telegram_chat_id`: send formatted message with request summary + a deep link to `/supplier/requests/:id` + inline quote command hint.
-- Also sends WhatsApp deep link as plain text fallback (no Business API yet).
-- Records send result on the `request_matches` row (extend with `notify_status` column in migration).
+Routes (removed from nav, kept as legacy):
+- `/buyer/requests`, `/buyer/requests/new`, `/supplier/requests`. Redirect their nav entries to `/shop` and `/seller/products`. Do not delete files this pass; unlink from nav + App.tsx routes stay but are unreachable from UI.
 
-### B3. `telegram-webhook-parse` (folded into B1's webhook)
-- Parse `/quote ORDER123 1500 2h oem` syntax: validates supplier owns Telegram chat → resolves request by short code → inserts into `quotes` with supplier price (margin auto-computed from `commission_rules`).
-- Bot replies with success/failure and a link to the request page.
-- Short request code: add `short_code` column (8-char base32) to `requests` for human-typeable IDs.
+Nav updates:
+- Public TopNav: Shop, Categories, About, Blog, Contact.
+- Buyer dashboard: Orders, Addresses, Wishlist (stub).
+- Seller dashboard: Products, Orders, Payouts, Profile.
 
-### B4. WhatsApp deep links (no Business API)
-- "Send via WhatsApp" button on buyer request page → `wa.me/<biz_number>?text=<encoded summary>`.
-- Supplier profile shows "WhatsApp me" button → opens chat to buyer's `whatsapp_number` (collected at signup or in profile).
-- Business number stored as env var `VITE_WHATSAPP_BUSINESS_NUMBER`.
+Cart state: lightweight `useCart` hook backed by `carts`/`cart_items` when logged in, `localStorage` when guest, merged on login.
 
-**Exit criteria for B:** new request triggers Telegram DMs to top-8 matched suppliers within 5s; a supplier replies `/quote ABC12345 1500 2h oem` in Telegram and the quote appears on the buyer's screen without opening the web app.
+## Payments
 
----
+Online path:
+- Use existing Lovable payments provider (Stripe) with `managed_payments` or standard `automatic_tax` depending on eligibility. Split logic runs in edge function `marketplace-checkout`: creates one Stripe session for the buyer's cart total; after webhook `payment_intent.succeeded`, edge function `marketplace-payment-webhook` writes `online_split` ledger rows per seller (net = line_total − commission_amount) and marks `payment_status='paid'`.
+- Payouts to sellers: manual first (admin marks payouts as sent via `/admin/invoices`), auto-payout deferred.
 
-## Milestone C — Launch readiness
+COD path:
+- Order placed with `payment_status='cod_pending'`, seller ships and collects cash on delivery, marks delivered.
+- On delivery mark, `commission_amount` is written to `seller_commission_ledger` as `cod_owed`.
+- Monthly cron (or admin-triggered) aggregates into `seller_invoices`; seller pays platform via bKash/bank; admin marks invoice paid.
 
-### C1. Admin bootstrap
-- Migration: function `public.promote_to_admin(email text)` (security definer, callable only with service role). One-time SQL the owner runs to grant themselves admin role. README snippet added.
+Commission source of truth: `sellers.commission_percent_override` if set, else `commission_rules` default per category.
 
-### C2. Empty states
-- Every dashboard list (`BuyerRequests`, `BuyerOrders`, `SupplierRequests`, `SupplierOrders`, `AdminSuppliers`, `AdminOrders`) gets a proper empty state with an icon, one-line explanation, and a primary CTA (e.g., "Submit your first request").
+## Migration path for existing data
 
-### C3. Price-trend chart
-- `BuyerHome` / new history page: line chart of accepted quote prices per part over last 90 days, grouped by part_id (or device+part text). Uses `recharts` (already in stack via shadcn chart wrapper).
+- Migrate `suppliers` rows into `sellers` (keep `suppliers` table; `sellers` starts empty; sellers re-onboard OR run a one-time SQL copy). Recommend: copy rows in a migration to preserve approval status.
+- No product data exists yet → seed 20 sample products from `parts` catalog scoped to admin-created "Telecom.bd Official" seller so the shop is not empty on launch.
+- Keep RFQ tables untouched for historical read; hide from UI.
 
-### C4. Mobile QA pass at 737px
-- Audit: TopNav collapse, request form spacing, quote cards stacking, admin tables → cards on small screens.
-- Fix anything that breaks; current viewport is 576px so this needs explicit testing.
+## Implementation order (three commits)
 
-### C5. Bangla copy on buyer hot path
-- Landing hero, request form labels, urgency labels, order status timeline get Bangla strings underneath/aside English. Simple inline pairs — no i18n framework.
+1. **DB + RLS** — new tables, enums, RPCs, GRANTs, seed sample seller + 20 products. One migration.
+2. **Buyer surface** — `/shop`, PDP, cart, checkout (COD only first, then wire online).
+3. **Seller surface + admin** — product CRUD, order fulfilment, moderation, invoices; Stripe webhook edge function.
 
-### C6. `recompute-supplier-score` edge function + pg_cron
-- Nightly job: recomputes `reliability_score`, `avg_response_time_minutes`, `completed_orders`, `on_time_orders` from `orders` + `ratings`.
-- Replaces the inline update from A4 (more accurate, less write contention).
+## Out of scope this pass
 
----
+- Variants, coupons, wishlist persistence, seller storefront pages, returns workflow, chat between buyer/seller, mobile app, real courier API integration (Pathao/RedX), auto-payouts, tax invoice PDFs.
 
-## Technical Notes
+## Technical notes
 
-**Order of execution within a milestone matters:**
-- A1 (buckets) before A2 (seed) — some parts reference image URLs.
-- A2 (seed) before A3 (matching) — matcher needs categories to filter on.
-- A3 before A4 — quote inbox needs quotes which need matches.
-- B1 before B2 — can't notify before the bot is wired.
-- C1 first in C — owner needs admin access to test everything else.
+- Reuse `has_role` for admin checks; add `seller` role alias to existing `supplier` role rather than introducing a new enum value (avoids enum migration + trigger churn). UI copy switches to "seller".
+- Stock decrement inside `checkout_cart` uses `FOR UPDATE` row locks to prevent oversell.
+- Slugs generated by trigger from title on insert.
+- Product images uploaded to a new public `product-images` bucket; seller-scoped write path `${seller_id}/…`.
+- Search: Postgres `ilike` on title + description for v1; upgrade to `pg_trgm` later.
 
-**Migrations vs inserts:**
-- Schema additions (`requests.short_code`, `request_matches.notify_status`) → migration tool.
-- Catalog data, commission rules, admin promotion → insert tool.
-- Storage buckets → storage_create_bucket tool.
-
-**Edge functions to deploy:** `match-suppliers`, `notify-suppliers`, `telegram-webhook`, `recompute-supplier-score`. All use CORS headers via `npm:@supabase/supabase-js@2/cors`. `telegram-webhook` gets `verify_jwt = false`.
-
-**Connectors needed:** Telegram (you'll be prompted to link mid-milestone-B).
-
-**Out of scope (still v2):** WhatsApp Business API, Stripe/Paddle, in-app chat, push notifications, supplier listing fees, native app.
-
-**Estimated turns:** A ≈ 4-5 turns, B ≈ 4-5 turns, C ≈ 3-4 turns. I'll pause for your review at each milestone boundary so you can test the exit criteria before I move on.
-
-Reply **start** to begin Milestone A, or tell me to reorder/skip anything.
+Reply **go** to start with commit 1 (DB + seeds), or call out edits first.
