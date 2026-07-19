@@ -7,12 +7,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, LayoutDashboard, User as UserIcon, Wrench } from "lucide-react";
+import { LogOut, LayoutDashboard, User as UserIcon, Wrench, ShoppingCart } from "lucide-react";
+import { useCart } from "@/hooks/useCart";
 
 export function TopNav() {
   const { session, user, roles, signOut } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
+  const { count: cartCount } = useCart();
   const initials = (user?.email ?? "?").slice(0, 2).toUpperCase();
 
   return (
@@ -28,6 +30,7 @@ export function TopNav() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
+          <NavItem to="/shop" active={loc.pathname.startsWith("/shop")}>Shop</NavItem>
           <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>Catalog</NavItem>
           <NavItem to="/blog" active={loc.pathname.startsWith("/blog")}>Blog</NavItem>
           <NavItem to="/about" active={loc.pathname.startsWith("/about")}>About</NavItem>
@@ -38,6 +41,14 @@ export function TopNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="relative" onClick={() => nav("/cart")} aria-label="Cart">
+            <ShoppingCart className="h-4 w-4" />
+            {cartCount > 0 && (
+              <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {cartCount}
+              </span>
+            )}
+          </Button>
           {!session ? (
             <>
               <Button variant="ghost" size="sm" onClick={() => nav("/auth")}>Sign in</Button>
