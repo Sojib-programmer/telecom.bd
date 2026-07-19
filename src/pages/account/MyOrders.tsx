@@ -29,7 +29,7 @@ export default function MyOrders() {
 
   return (
     <PublicLayout>
-      <Seo title="My orders — Telecom.bd" description="Your marketplace orders" canonical="/account/orders" />
+      <Seo title="My orders — Telecom.bd" description="Your marketplace orders" path="/account/orders" />
       <section className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-bold">My orders</h1>
 

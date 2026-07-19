@@ -67,7 +67,7 @@ export default function Shop() {
       <Seo
         title="Shop mobile repair parts — Telecom.bd Marketplace"
         description="Browse thousands of verified mobile repair parts from trusted sellers across Bangladesh. LCDs, batteries, ICs, tools — cash on delivery or online."
-        canonical="/shop"
+        path="/shop"
       />
       <section className="container py-8">
         <div className="mb-6">

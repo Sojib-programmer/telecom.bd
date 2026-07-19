@@ -80,7 +80,7 @@ export default function Checkout() {
 
   return (
     <PublicLayout>
-      <Seo title="Checkout — Telecom.bd" description="Complete your order" canonical="/checkout" />
+      <Seo title="Checkout — Telecom.bd" description="Complete your order" path="/checkout" />
       <section className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-bold">Checkout</h1>
 

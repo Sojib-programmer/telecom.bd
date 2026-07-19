@@ -16,7 +16,7 @@ export default function Cart() {
   if (!session) {
     return (
       <PublicLayout>
-        <Seo title="Cart — Telecom.bd" description="Your cart" canonical="/cart" />
+        <Seo title="Cart — Telecom.bd" description="Your cart" path="/cart" />
         <div className="container flex min-h-[60vh] flex-col items-center justify-center gap-3">
           <ShoppingCart className="h-10 w-10 text-muted-foreground" />
           <p className="text-muted-foreground">Sign in to view your cart.</p>
@@ -28,7 +28,7 @@ export default function Cart() {
 
   return (
     <PublicLayout>
-      <Seo title="Cart — Telecom.bd" description="Your cart" canonical="/cart" />
+      <Seo title="Cart — Telecom.bd" description="Your cart" path="/cart" />
       <section className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-bold">Your cart</h1>
 

@@ -98,7 +98,7 @@ export default function ProductDetail() {
       <Seo
         title={`${product.title} — Telecom.bd`}
         description={product.description?.slice(0, 155) ?? `Buy ${product.title} in Bangladesh. Verified seller, COD available.`}
-        canonical={`/shop/product/${product.slug ?? product.id}`}
+        path={`/shop/product/${product.slug ?? product.id}`}
       />
       <section className="container py-8">
         <div className="mb-4 text-sm text-muted-foreground">

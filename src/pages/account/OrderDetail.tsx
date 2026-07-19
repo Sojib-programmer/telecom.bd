@@ -53,7 +53,7 @@ export default function OrderDetail() {
 
   return (
     <PublicLayout>
-      <Seo title={`Order #${order.id.slice(0, 8)} — Telecom.bd`} description="Order detail" canonical={`/account/orders/${order.id}`} />
+      <Seo title={`Order #${order.id.slice(0, 8)} — Telecom.bd`} description="Order detail" path={`/account/orders/${order.id}`} />
       <section className="container py-8">
         <Link to="/account/orders" className="text-sm text-muted-foreground hover:text-foreground">← All orders</Link>
         <div className="mt-3 mb-6 flex flex-wrap items-center justify-between gap-3">
