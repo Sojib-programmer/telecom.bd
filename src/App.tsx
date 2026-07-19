@@ -21,6 +21,12 @@ import BuyerRequests from "./pages/buyer/BuyerRequests";
 import RequestDetail from "./pages/buyer/RequestDetail";
 import BuyerOrders from "./pages/buyer/BuyerOrders";
 import OrderDetail from "./pages/buyer/OrderDetail";
+import Shop from "./pages/shop/Shop";
+import ProductDetail from "./pages/shop/ProductDetail";
+import Cart from "./pages/shop/Cart";
+import Checkout from "./pages/shop/Checkout";
+import MyOrders from "./pages/account/MyOrders";
+import MyOrderDetail from "./pages/account/OrderDetail";
 
 import SupplierHome from "./pages/supplier/SupplierHome";
 import SupplierOnboarding from "./pages/supplier/SupplierOnboarding";
@@ -51,6 +57,14 @@ const App = () => (
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/about" element={<About />} />
+
+            {/* Marketplace */}
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/shop/product/:slug" element={<ProductDetail />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+            <Route path="/account/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+            <Route path="/account/orders/:id" element={<ProtectedRoute><MyOrderDetail /></ProtectedRoute>} />
 
             <Route path="/dashboard" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
