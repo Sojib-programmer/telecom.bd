@@ -1,0 +1,225 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { PublicLayout } from "@/components/PublicLayout";
+import { Seo } from "@/components/Seo";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { formatBDT } from "@/lib/format";
+import { useCart } from "@/hooks/useCart";
+import { useAuth } from "@/contexts/AuthContext";
+import { Loader2, Minus, Plus, Package, ShieldCheck, Truck, Store } from "lucide-react";
+
+export default function ProductDetail() {
+  const { slug } = useParams();
+  const nav = useNavigate();
+  const { session } = useAuth();
+  const { addToCart } = useCart();
+  const [product, setProduct] = useState<any>(null);
+  const [seller, setSeller] = useState<any>(null);
+  const [qty, setQty] = useState(1);
+  const [imgIdx, setImgIdx] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return;
+    (async () => {
+      setLoading(true);
+      // Try slug first, then fall back to id
+      let { data } = await supabase
+        .from("products")
+        .select("*,category:categories(name,slug)")
+        .eq("slug", slug)
+        .eq("status", "active")
+        .maybeSingle();
+      if (!data) {
+        const res = await supabase
+          .from("products")
+          .select("*,category:categories(name,slug)")
+          .eq("id", slug)
+          .eq("status", "active")
+          .maybeSingle();
+        data = res.data;
+      }
+      setProduct(data);
+      if (data?.seller_id) {
+        const { data: s } = await supabase
+          .from("suppliers")
+          .select("id,business_name,slug,district,reliability_score,is_verified")
+          .eq("id", data.seller_id)
+          .maybeSingle();
+        setSeller(s);
+      }
+      setLoading(false);
+    })();
+  }, [slug]);
+
+  const handleAdd = async () => {
+    if (!session) {
+      nav("/auth?redirect=" + encodeURIComponent(`/shop/product/${slug}`));
+      return;
+    }
+    setAdding(true);
+    const ok = await addToCart(product.id, qty);
+    setAdding(false);
+    if (ok) nav("/cart");
+  };
+
+  if (loading) {
+    return (
+      <PublicLayout>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      </PublicLayout>
+    );
+  }
+
+  if (!product) {
+    return (
+      <PublicLayout>
+        <div className="container py-20 text-center">
+          <p className="text-muted-foreground">Product not found.</p>
+          <Link to="/shop" className="mt-4 inline-block text-primary underline">
+            Back to shop
+          </Link>
+        </div>
+      </PublicLayout>
+    );
+  }
+
+  const outOfStock = product.stock_qty < 1;
+  const canAdd = !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
+
+  return (
+    <PublicLayout>
+      <Seo
+        title={`${product.title} — Telecom.bd`}
+        description={product.description?.slice(0, 155) ?? `Buy ${product.title} in Bangladesh. Verified seller, COD available.`}
+        canonical={`/shop/product/${product.slug ?? product.id}`}
+      />
+      <section className="container py-8">
+        <div className="mb-4 text-sm text-muted-foreground">
+          <Link to="/shop" className="hover:text-foreground">Shop</Link>
+          {product.category?.name && <> / <span>{product.category.name}</span></>}
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-2">
+          {/* Gallery */}
+          <div>
+            <div className="aspect-square overflow-hidden rounded-lg border border-border bg-secondary/30">
+              {product.images?.[imgIdx] ? (
+                <img src={product.images[imgIdx]} alt={product.title} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full items-center justify-center">
+                  <Package className="h-16 w-16 text-muted-foreground/40" />
+                </div>
+              )}
+            </div>
+            {product.images?.length > 1 && (
+              <div className="mt-3 flex gap-2 overflow-x-auto">
+                {product.images.map((src: string, i: number) => (
+                  <button
+                    key={i}
+                    onClick={() => setImgIdx(i)}
+                    className={`h-16 w-16 shrink-0 overflow-hidden rounded border-2 ${
+                      i === imgIdx ? "border-primary" : "border-transparent"
+                    }`}
+                  >
+                    <img src={src} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Details */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-1">
+              {product.quality_tier && (
+                <Badge variant="secondary" className="uppercase">{product.quality_tier}</Badge>
+              )}
+              {product.brand && <Badge variant="outline">{product.brand}</Badge>}
+            </div>
+            <h1 className="font-display text-3xl font-bold tracking-tight">{product.title}</h1>
+
+            <div className="flex items-baseline gap-3">
+              <span className="font-display text-3xl font-bold text-primary">{formatBDT(product.price_bdt)}</span>
+              {product.compare_at_price_bdt && product.compare_at_price_bdt > product.price_bdt && (
+                <span className="text-lg text-muted-foreground line-through">
+                  {formatBDT(product.compare_at_price_bdt)}
+                </span>
+              )}
+            </div>
+
+            <div className="text-sm">
+              {outOfStock ? (
+                <span className="text-destructive">Out of stock</span>
+              ) : (
+                <span className="text-muted-foreground">
+                  In stock: <span className="font-medium text-foreground">{product.stock_qty}</span>
+                  {product.min_order_qty > 1 && ` · Min order ${product.min_order_qty}`}
+                </span>
+              )}
+            </div>
+
+            {seller && (
+              <Card className="surface-card">
+                <CardContent className="flex items-center gap-3 p-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-md bg-secondary">
+                    <Store className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{seller.business_name}</span>
+                      {seller.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {seller.district ?? "Bangladesh"} · Reliability {Math.round((seller.reliability_score ?? 0) * 100)}%
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {!outOfStock && (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center rounded-md border border-border">
+                  <Button variant="ghost" size="icon" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <span className="w-10 text-center font-medium">{qty}</span>
+                  <Button variant="ghost" size="icon" onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                <Button
+                  onClick={handleAdd}
+                  disabled={!canAdd || adding}
+                  className="flex-1 bg-gradient-primary shadow-glow hover:opacity-90"
+                >
+                  {adding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Add to cart · {formatBDT(product.price_bdt * qty)}
+                </Button>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 rounded-md bg-secondary/40 p-3 text-xs text-muted-foreground">
+              <Truck className="h-4 w-4 text-primary" />
+              Nationwide delivery · Cash on delivery available
+            </div>
+
+            {product.description && (
+              <div className="pt-2">
+                <h2 className="mb-2 font-semibold">Description</h2>
+                <p className="whitespace-pre-wrap text-sm text-muted-foreground">{product.description}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </PublicLayout>
+  );
+}
