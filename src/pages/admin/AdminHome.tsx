@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
 import {
-  LayoutDashboard, Users, ListChecks, Percent, BarChart3, ShieldCheck, CheckCircle2, XCircle, Loader2,
+  LayoutDashboard, Users, ListChecks, Percent, BarChart3, ShieldCheck, CheckCircle2, XCircle, Loader2, Package,
 } from "lucide-react";
 
 const NAV = [
