@@ -8,6 +8,10 @@ Telecom.bd connects repair technicians with verified wholesale suppliers of mobi
 
 - [Home](/): Overview of the sourcing network, categories, and workflow.
 - [Catalog](/catalog): Browse device models and part categories sourced through the network.
+- [Shop](/shop): Multi-vendor marketplace of smartphones, handsets and repair parts.
+- [Smartphones](/shop/smartphones): New, refurbished and used smartphones from verified sellers.
+- [Handsets](/shop/handsets): Feature phones, chargers, cables and accessories.
+- [Parts](/shop/parts): Displays, batteries, charging ICs, panels, cameras and boards.
 - [Blog](/blog): Pricing, sourcing, and repair guides for shops in Bangladesh.
 - [Sign in / Sign up](/auth): Account access for repair shops and suppliers.
 

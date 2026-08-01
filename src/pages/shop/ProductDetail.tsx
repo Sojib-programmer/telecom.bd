@@ -18,6 +18,7 @@ export default function ProductDetail() {
   const { addToCart } = useCart();
   const [product, setProduct] = useState<any>(null);
   const [seller, setSeller] = useState<any>(null);
+  const [compat, setCompat] = useState<{ id: string; brand: string; model_name: string }[]>([]);
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -51,6 +52,13 @@ export default function ProductDetail() {
           .eq("id", data.seller_id)
           .maybeSingle();
         setSeller(s);
+      }
+      if (data?.id) {
+        const { data: pc } = await supabase
+          .from("product_compatibility")
+          .select("device_models(id,brand,model_name)")
+          .eq("product_id", data.id);
+        setCompat(((pc ?? []) as any[]).map((r) => r.device_models).filter(Boolean));
       }
       setLoading(false);
     })();
@@ -164,6 +172,19 @@ export default function ProductDetail() {
                 </span>
               )}
             </div>
+
+            {compat.length > 0 && (
+              <div>
+                <div className="mb-1 text-sm font-medium">Compatible models</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {compat.map((m) => (
+                    <Badge key={m.id} variant="outline" className="text-xs">
+                      {m.brand} {m.model_name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {seller && (
               <Card className="surface-card">

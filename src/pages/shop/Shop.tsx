@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatBDT } from "@/lib/format";
 import { Package, Search } from "lucide-react";
@@ -23,22 +24,72 @@ interface Product {
   category_id: string | null;
 }
 
+export const CATALOGS = [
+  { key: "all", label: "All", path: "/shop" },
+  { key: "smartphones", label: "Smartphones", path: "/shop/smartphones" },
+  { key: "handsets", label: "Handsets", path: "/shop/handsets" },
+  { key: "parts", label: "Parts", path: "/shop/parts" },
+] as const;
+
+const SEO: Record<string, { title: string; description: string; heading: string; sub: string }> = {
+  all: {
+    title: "Shop smartphones, handsets & repair parts — Telecom.bd",
+    description:
+      "Buy smartphones, feature handsets and mobile repair parts from verified Bangladeshi sellers. Cash on delivery or online payment, nationwide courier.",
+    heading: "Shop the marketplace",
+    sub: "Smartphones · Handsets · Repair parts · Verified sellers · COD available",
+  },
+  smartphones: {
+    title: "Buy smartphones in Bangladesh — new, refurbished & used | Telecom.bd",
+    description:
+      "New, refurbished and used smartphones from verified sellers across Bangladesh. Transparent pricing in BDT, cash on delivery, nationwide courier.",
+    heading: "Smartphones",
+    sub: "New, refurbished and used devices from verified sellers",
+  },
+  handsets: {
+    title: "Feature phones & handset accessories in Bangladesh | Telecom.bd",
+    description:
+      "Button phones, feature handsets, chargers, cables and everyday accessories from trusted Bangladeshi sellers. COD available nationwide.",
+    heading: "Handsets & accessories",
+    sub: "Feature phones, chargers, cables and daily accessories",
+  },
+  parts: {
+    title: "Mobile repair parts — LCDs, batteries, ICs | Telecom.bd",
+    description:
+      "Wholesale mobile repair parts for Bangladeshi repair shops: displays, batteries, charging ICs, back panels, cameras and boards. OEM and copy tiers.",
+    heading: "Repair parts",
+    sub: "Displays, batteries, charging ICs, panels, cameras and boards",
+  },
+};
+
 export default function Shop() {
+  const { pathname } = useLocation();
+  const routeGroup = ["smartphones", "handsets", "parts"].find((g) => pathname === `/shop/${g}`);
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string; slug: string; category_group: string }[]>([]);
   const [loading, setLoading] = useState(true);
 
   const q = params.get("q") ?? "";
   const category = params.get("cat") ?? "";
+  const group = routeGroup ?? params.get("group") ?? "all";
+  const seo = SEO[group] ?? SEO.all;
 
   useEffect(() => {
-    supabase.from("categories").select("id,name,slug").order("display_order").then(({ data }) =>
-      setCategories(data ?? [])
-    );
+    supabase
+      .from("categories")
+      .select("id,name,slug,category_group")
+      .order("display_order")
+      .then(({ data }) => setCategories((data as any) ?? []));
   }, []);
 
+  const groupCats = useMemo(
+    () => (group === "all" ? categories : categories.filter((c) => c.category_group === group)),
+    [categories, group],
+  );
+
   useEffect(() => {
+    if (categories.length === 0 && group !== "all") return;
     setLoading(true);
     let query = supabase
       .from("products")
@@ -49,11 +100,12 @@ export default function Shop() {
       .limit(60);
     if (q) query = query.ilike("title", `%${q}%`);
     if (category) query = query.eq("category_id", category);
+    else if (group !== "all") query = query.in("category_id", groupCats.map((c) => c.id));
     query.then(({ data }) => {
-      setProducts(data ?? []);
+      setProducts((data as any) ?? []);
       setLoading(false);
     });
-  }, [q, category]);
+  }, [q, category, group, categories.length, groupCats]);
 
   const update = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -62,19 +114,29 @@ export default function Shop() {
     setParams(next, { replace: true });
   };
 
+  const path = CATALOGS.find((c) => c.key === group)?.path ?? "/shop";
+
   return (
     <PublicLayout>
-      <Seo
-        title="Shop mobile repair parts — Telecom.bd Marketplace"
-        description="Browse thousands of verified mobile repair parts from trusted sellers across Bangladesh. LCDs, batteries, ICs, tools — cash on delivery or online."
-        path="/shop"
-      />
+      <Seo title={seo.title} description={seo.description} path={path} />
       <section className="container py-8">
-        <div className="mb-6">
-          <h1 className="font-display text-3xl font-bold tracking-tight">Shop parts</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Verified sellers · Nationwide delivery · COD available
-          </p>
+        <div className="mb-5">
+          <h1 className="font-display text-3xl font-bold tracking-tight">{seo.heading}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{seo.sub}</p>
+        </div>
+
+        <div className="mb-5 flex flex-wrap gap-1.5">
+          {CATALOGS.map((c) => (
+            <Button
+              key={c.key}
+              asChild
+              size="sm"
+              variant={group === c.key ? "default" : "outline"}
+              className="h-8 px-3 text-xs"
+            >
+              <Link to={c.path}>{c.label}</Link>
+            </Button>
+          ))}
         </div>
 
         <div className="mb-6 flex flex-col gap-2 sm:flex-row">
@@ -95,7 +157,7 @@ export default function Shop() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All categories</SelectItem>
-              {categories.map((c) => (
+              {groupCats.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
                   {c.name}
                 </SelectItem>
@@ -112,9 +174,8 @@ export default function Shop() {
           </div>
         ) : products.length === 0 ? (
           <Card className="surface-card">
-            <CardContent className="flex flex-col items-center gap-2 py-16 text-center">
-              <Package className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">No products match your search.</p>
+            <CardContent className="py-16 text-center text-sm text-muted-foreground">
+              No products found in this catalog yet. Check back soon — new sellers are onboarding daily.
             </CardContent>
           </Card>
         ) : (

@@ -9,12 +9,13 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
 import {
-  LayoutDashboard, Users, ListChecks, Percent, BarChart3, ShieldCheck, CheckCircle2, XCircle, Loader2,
+  LayoutDashboard, Users, ListChecks, Percent, BarChart3, ShieldCheck, CheckCircle2, XCircle, Loader2, Package,
 } from "lucide-react";
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard },
   { to: "/admin/suppliers", label: "Suppliers", icon: Users },
+  { to: "/admin/products", label: "Product moderation", icon: Package },
   { to: "/admin/orders", label: "Orders", icon: ListChecks },
   { to: "/admin/commission", label: "Commission", icon: Percent },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
