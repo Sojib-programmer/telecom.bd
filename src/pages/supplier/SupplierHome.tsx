@@ -13,6 +13,7 @@ import { Navigate } from "react-router-dom";
 
 const NAV = [
   { to: "/supplier", label: "Overview", icon: LayoutDashboard },
+  { to: "/seller/products", label: "Products", icon: Package },
   { to: "/supplier/requests", label: "Open requests", icon: Inbox },
   { to: "/supplier/orders", label: "Orders", icon: ListChecks },
   { to: "/supplier/profile", label: "Business profile", icon: Settings },
