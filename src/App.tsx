@@ -34,6 +34,8 @@ import SupplierRequests from "./pages/supplier/SupplierRequests";
 import SupplierRequestDetail from "./pages/supplier/SupplierRequestDetail";
 import SupplierOrders from "./pages/supplier/SupplierOrders";
 import SupplierProfile from "./pages/supplier/SupplierProfile";
+import SellerProducts from "./pages/seller/SellerProducts";
+import SellerProductForm from "./pages/seller/SellerProductForm";
 
 import AdminHome from "./pages/admin/AdminHome";
 import AdminSuppliers from "./pages/admin/AdminSuppliers";
@@ -84,6 +86,11 @@ const App = () => (
             <Route path="/supplier/requests/:id" element={<ProtectedRoute><SupplierRequestDetail /></ProtectedRoute>} />
             <Route path="/supplier/orders" element={<ProtectedRoute><SupplierOrders /></ProtectedRoute>} />
             <Route path="/supplier/profile" element={<ProtectedRoute><SupplierProfile /></ProtectedRoute>} />
+            {/* Seller (marketplace) */}
+            <Route path="/seller/products" element={<ProtectedRoute><SellerProducts /></ProtectedRoute>} />
+            <Route path="/seller/products/new" element={<ProtectedRoute><SellerProductForm /></ProtectedRoute>} />
+            <Route path="/seller/products/:id/edit" element={<ProtectedRoute><SellerProductForm /></ProtectedRoute>} />
+
 
             {/* Admin */}
             <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminHome /></ProtectedRoute>} />
