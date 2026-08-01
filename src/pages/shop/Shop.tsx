@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams, useParams } from "react-router-dom";
+import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
@@ -63,7 +63,8 @@ const SEO: Record<string, { title: string; description: string; heading: string;
 };
 
 export default function Shop() {
-  const routeGroup = (useParams().group as string | undefined) ?? undefined;
+  const { pathname } = useLocation();
+  const routeGroup = ["smartphones", "handsets", "parts"].find((g) => pathname === `/shop/${g}`);
   const [params, setParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string; category_group: string }[]>([]);
