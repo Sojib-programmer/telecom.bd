@@ -1,19 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { DashboardShell } from "@/components/DashboardShell";
 import { SUPPLIER_NAV } from "../supplier/SupplierHome";
+import { CompatibilityPicker, DeviceModel } from "@/components/seller/CompatibilityPicker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Loader2, Upload, X, ArrowLeft } from "lucide-react";
+import { statusMeta, QUALITY_TIERS } from "@/lib/productStatus";
+import { Loader2, Upload, X, ArrowLeft, Save, Send } from "lucide-react";
 
 const schema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(140),
@@ -32,8 +34,14 @@ const schema = z.object({
 
 const EMPTY = {
   title: "", description: "", brand: "", sku: "",
-  category_id: "", device_model_id: "", quality_tier: "high_copy",
+  category_id: "", quality_tier: "high_copy",
   price_bdt: "", compare_at_price_bdt: "", stock_qty: "0", min_order_qty: "1", weight_g: "",
+};
+
+const GROUP_LABEL: Record<string, string> = {
+  smartphones: "Smartphones",
+  handsets: "Handsets",
+  parts: "Repair parts",
 };
 
 export default function SellerProductForm() {
@@ -44,10 +52,13 @@ export default function SellerProductForm() {
 
   const [seller, setSeller] = useState<any>(null);
   const [cats, setCats] = useState<any[]>([]);
-  const [models, setModels] = useState<any[]>([]);
+  const [models, setModels] = useState<DeviceModel[]>([]);
   const [form, setForm] = useState<any>(EMPTY);
   const [images, setImages] = useState<string[]>([]);
-  const [active, setActive] = useState(true);
+  const [compat, setCompat] = useState<string[]>([]);
+  const [universal, setUniversal] = useState(false);
+  const [status, setStatus] = useState<string>("draft");
+  const [rejection, setRejection] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -58,24 +69,32 @@ export default function SellerProductForm() {
     if (!user) return;
     (async () => {
       const [{ data: s }, { data: c }, { data: m }] = await Promise.all([
-        supabase.from("suppliers").select("id,approval_status").eq("user_id", user.id).maybeSingle(),
-        supabase.from("categories").select("id,name").order("display_order"),
-        supabase.from("device_models").select("id,brand,model_name").order("brand").order("model_name"),
+        supabase.from("suppliers").select("id,approval_status,is_verified").eq("user_id", user.id).maybeSingle(),
+        supabase.from("categories").select("id,name,category_group").order("display_order"),
+        supabase.from("device_models").select("id,brand,model_name,release_year").order("brand").order("model_name"),
       ]);
-      setSeller(s); setCats(c ?? []); setModels(m ?? []);
+      setSeller(s); setCats(c ?? []); setModels((m as DeviceModel[]) ?? []);
       if (editing && s) {
-        const { data: p } = await supabase.from("products").select("*").eq("id", id).eq("seller_id", s.id).maybeSingle();
+        const [{ data: p }, { data: pc }] = await Promise.all([
+          supabase.from("products").select("*").eq("id", id).eq("seller_id", s.id).maybeSingle(),
+          supabase.from("product_compatibility").select("device_model_id").eq("product_id", id!),
+        ]);
         if (p) {
           setForm({
             title: p.title ?? "", description: p.description ?? "", brand: p.brand ?? "", sku: p.sku ?? "",
-            category_id: p.category_id ?? "", device_model_id: p.device_model_id ?? "",
+            category_id: p.category_id ?? "",
             quality_tier: p.quality_tier ?? "high_copy",
             price_bdt: String(p.price_bdt ?? ""), compare_at_price_bdt: p.compare_at_price_bdt ? String(p.compare_at_price_bdt) : "",
             stock_qty: String(p.stock_qty ?? 0), min_order_qty: String(p.min_order_qty ?? 1),
             weight_g: p.weight_g ? String(p.weight_g) : "",
           });
           setImages((p.images as string[]) ?? []);
-          setActive(p.status === "active");
+          setStatus(p.status ?? "draft");
+          setRejection((p as any).rejection_reason ?? null);
+          const ids = (pc ?? []).map((r: any) => r.device_model_id);
+          const merged = ids.length ? ids : p.device_model_id ? [p.device_model_id] : [];
+          setCompat(merged);
+          setUniversal(merged.length === 0 && !p.device_model_id);
         } else {
           toast.error("Product not found");
           nav("/seller/products");
@@ -84,6 +103,12 @@ export default function SellerProductForm() {
       setLoading(false);
     })();
   }, [user, id]);
+
+  const grouped = useMemo(() => {
+    const g: Record<string, any[]> = {};
+    for (const c of cats) (g[c.category_group ?? "parts"] ??= []).push(c);
+    return g;
+  }, [cats]);
 
   const upload = async (file: File) => {
     if (!seller) return;
@@ -98,15 +123,18 @@ export default function SellerProductForm() {
     setUploading(false);
   };
 
-  const save = async () => {
+  const save = async (asDraft: boolean) => {
     if (!seller) return;
+    if (!universal && compat.length === 0) {
+      return toast.error("Pick at least one compatible device model, or mark the product universal");
+    }
     const parsed = schema.safeParse({
       title: form.title,
       description: form.description || undefined,
       brand: form.brand || undefined,
       sku: form.sku || undefined,
       category_id: form.category_id,
-      device_model_id: form.device_model_id || null,
+      device_model_id: universal ? null : compat[0] ?? null,
       quality_tier: form.quality_tier,
       price_bdt: Number(form.price_bdt),
       compare_at_price_bdt: form.compare_at_price_bdt ? Number(form.compare_at_price_bdt) : null,
@@ -124,14 +152,33 @@ export default function SellerProductForm() {
       sku: parsed.data.sku ?? null,
       seller_id: seller.id,
       images,
-      status: active ? "active" : ("draft" as const),
+      status: asDraft ? "draft" : "active",
     };
-    const res = editing
-      ? await supabase.from("products").update(payload as any).eq("id", id).eq("seller_id", seller.id)
-      : await supabase.from("products").insert(payload as any);
+
+    let productId = id;
+    if (editing) {
+      const { error } = await supabase.from("products").update(payload as any).eq("id", id).eq("seller_id", seller.id);
+      if (error) { setSaving(false); return toast.error(error.message); }
+    } else {
+      const { data, error } = await supabase.from("products").insert(payload as any).select("id").single();
+      if (error) { setSaving(false); return toast.error(error.message); }
+      productId = data.id;
+    }
+
+    // sync compatibility rows
+    await supabase.from("product_compatibility").delete().eq("product_id", productId!);
+    if (!universal && compat.length) {
+      const { error: ce } = await supabase
+        .from("product_compatibility")
+        .insert(compat.map((device_model_id) => ({ product_id: productId!, device_model_id })));
+      if (ce) toast.error(`Compatibility: ${ce.message}`);
+    }
+
+    const { data: fresh } = await supabase.from("products").select("status").eq("id", productId!).maybeSingle();
     setSaving(false);
-    if (res.error) return toast.error(res.error.message);
-    toast.success(editing ? "Product updated" : "Product created");
+    if (fresh?.status === "pending_review") toast.success("Saved — submitted for admin approval");
+    else if (fresh?.status === "draft") toast.success("Draft saved");
+    else toast.success(editing ? "Product updated and live" : "Product created and live");
     nav("/seller/products");
   };
 
@@ -145,9 +192,25 @@ export default function SellerProductForm() {
       </DashboardShell>
     );
 
+  const meta = statusMeta(status);
+
   return (
     <DashboardShell navItems={SUPPLIER_NAV} title={editing ? "Edit product" : "Add product"}>
-      <Button asChild variant="ghost" size="sm" className="mb-3"><Link to="/seller/products"><ArrowLeft className="mr-1 h-4 w-4" /> Back</Link></Button>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <Button asChild variant="ghost" size="sm"><Link to="/seller/products"><ArrowLeft className="mr-1 h-4 w-4" /> Back</Link></Button>
+        {editing && <Badge variant="outline" className={meta.className}>{meta.label}</Badge>}
+        {!seller.is_verified && (
+          <span className="text-xs text-muted-foreground">Unverified sellers: listings go to admin review before going live.</span>
+        )}
+      </div>
+
+      {rejection && (
+        <Card className="surface-card mb-4 border-destructive/40">
+          <CardContent className="p-4 text-sm">
+            <strong className="text-destructive">Rejected:</strong> {rejection}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="surface-card">
@@ -157,28 +220,19 @@ export default function SellerProductForm() {
             <div><Label>Description</Label><Textarea rows={4} maxLength={4000} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Brand</Label><Input value={form.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} /></div>
-              <div><Label>SKU</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} /></div>
+              <div><Label>SKU</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} placeholder="Used as the CSV import key" /></div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="surface-card">
-          <CardHeader><CardTitle className="text-base">Compatibility & quality</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
             <div>
-              <Label>Category *</Label>
+              <Label>Catalog & category *</Label>
               <Select value={form.category_id} onValueChange={(v) => set("category_id", v)}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-                <SelectContent>{cats.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Compatible device model</Label>
-              <Select value={form.device_model_id || "none"} onValueChange={(v) => set("device_model_id", v === "none" ? "" : v)}>
-                <SelectTrigger><SelectValue placeholder="Universal / not model-specific" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Universal / not model-specific</SelectItem>
-                  {models.map((m) => <SelectItem key={m.id} value={m.id}>{m.brand} {m.model_name}</SelectItem>)}
+                  {Object.entries(grouped).map(([g, list]) => (
+                    <SelectGroup key={g}>
+                      <SelectLabel>{GROUP_LABEL[g] ?? g}</SelectLabel>
+                      {list.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    </SelectGroup>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -187,12 +241,26 @@ export default function SellerProductForm() {
               <Select value={form.quality_tier} onValueChange={(v) => set("quality_tier", v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="oem">OEM / Original</SelectItem>
-                  <SelectItem value="high_copy">High copy</SelectItem>
-                  <SelectItem value="copy">Copy</SelectItem>
+                  {QUALITY_TIERS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="surface-card">
+          <CardHeader>
+            <CardTitle className="text-base">Device compatibility</CardTitle>
+            <p className="text-xs text-muted-foreground">Filter by brand, search, or add a whole model range at once.</p>
+          </CardHeader>
+          <CardContent>
+            <CompatibilityPicker
+              models={models}
+              value={compat}
+              onChange={setCompat}
+              universal={universal}
+              onUniversalChange={(v) => { setUniversal(v); if (v) setCompat([]); }}
+            />
           </CardContent>
         </Card>
 
@@ -204,42 +272,49 @@ export default function SellerProductForm() {
             <div><Label>Stock qty *</Label><Input type="number" min={0} value={form.stock_qty} onChange={(e) => set("stock_qty", e.target.value)} /></div>
             <div><Label>Min order qty *</Label><Input type="number" min={1} value={form.min_order_qty} onChange={(e) => set("min_order_qty", e.target.value)} /></div>
             <div><Label>Weight (g)</Label><Input type="number" min={0} value={form.weight_g} onChange={(e) => set("weight_g", e.target.value)} /></div>
-            <div className="col-span-2 flex items-center justify-between rounded-md border border-border p-3">
-              <div>
-                <div className="text-sm font-medium">Available for sale</div>
-                <div className="text-xs text-muted-foreground">Off keeps it as a private draft.</div>
-              </div>
-              <Switch checked={active} onCheckedChange={setActive} />
-            </div>
           </CardContent>
         </Card>
 
         <Card className="surface-card">
-          <CardHeader><CardTitle className="text-base">Images</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Photos</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {images.map((src) => (
                 <div key={src} className="relative h-20 w-20 overflow-hidden rounded-md border border-border">
                   <img src={src} alt="Product" className="h-full w-full object-cover" />
-                  <button type="button" onClick={() => setImages((i) => i.filter((x) => x !== src))}
-                    className="absolute right-0 top-0 rounded-bl bg-background/90 p-1" aria-label="Remove image">
+                  <button
+                    type="button"
+                    className="absolute right-0.5 top-0.5 rounded bg-background/80 p-0.5"
+                    onClick={() => setImages((i) => i.filter((x) => x !== src))}
+                    aria-label="Remove image"
+                  >
                     <X className="h-3 w-3" />
                   </button>
                 </div>
               ))}
             </div>
-            <Label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm">
-              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} Upload image
-              <input type="file" accept="image/*" className="hidden" disabled={uploading}
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
-            </Label>
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm">
+              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              Upload image
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.currentTarget.value = ""; }}
+              />
+            </label>
           </CardContent>
         </Card>
       </div>
 
-      <div className="mt-5 flex gap-2">
-        <Button onClick={save} disabled={saving}>{saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}{editing ? "Save changes" : "Create product"}</Button>
-        <Button variant="outline" onClick={() => nav("/seller/products")}>Cancel</Button>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button onClick={() => save(false)} disabled={saving}>
+          {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Send className="mr-1 h-4 w-4" />}
+          {seller.is_verified ? "Save & publish" : "Save & submit for approval"}
+        </Button>
+        <Button variant="outline" onClick={() => save(true)} disabled={saving}>
+          <Save className="mr-1 h-4 w-4" /> Save as draft
+        </Button>
       </div>
     </DashboardShell>
   );
