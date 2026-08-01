@@ -36,12 +36,15 @@ import SupplierOrders from "./pages/supplier/SupplierOrders";
 import SupplierProfile from "./pages/supplier/SupplierProfile";
 import SellerProducts from "./pages/seller/SellerProducts";
 import SellerProductForm from "./pages/seller/SellerProductForm";
+import SellerImport from "./pages/seller/SellerImport";
+import SellerOrders from "./pages/seller/SellerOrders";
 
 import AdminHome from "./pages/admin/AdminHome";
 import AdminSuppliers from "./pages/admin/AdminSuppliers";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminCommission from "./pages/admin/AdminCommission";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminProducts from "./pages/admin/AdminProducts";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +65,9 @@ const App = () => (
 
             {/* Marketplace */}
             <Route path="/shop" element={<Shop />} />
+            <Route path="/shop/smartphones" element={<Shop />} />
+            <Route path="/shop/handsets" element={<Shop />} />
+            <Route path="/shop/parts" element={<Shop />} />
             <Route path="/shop/product/:slug" element={<ProductDetail />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
@@ -89,12 +95,15 @@ const App = () => (
             {/* Seller (marketplace) */}
             <Route path="/seller/products" element={<ProtectedRoute><SellerProducts /></ProtectedRoute>} />
             <Route path="/seller/products/new" element={<ProtectedRoute><SellerProductForm /></ProtectedRoute>} />
+            <Route path="/seller/products/import" element={<ProtectedRoute><SellerImport /></ProtectedRoute>} />
             <Route path="/seller/products/:id/edit" element={<ProtectedRoute><SellerProductForm /></ProtectedRoute>} />
+            <Route path="/seller/orders" element={<ProtectedRoute><SellerOrders /></ProtectedRoute>} />
 
 
             {/* Admin */}
             <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminHome /></ProtectedRoute>} />
             <Route path="/admin/suppliers" element={<ProtectedRoute requireRole="admin"><AdminSuppliers /></ProtectedRoute>} />
+            <Route path="/admin/products" element={<ProtectedRoute requireRole="admin"><AdminProducts /></ProtectedRoute>} />
             <Route path="/admin/orders" element={<ProtectedRoute requireRole="admin"><AdminOrders /></ProtectedRoute>} />
             <Route path="/admin/commission" element={<ProtectedRoute requireRole="admin"><AdminCommission /></ProtectedRoute>} />
             <Route path="/admin/analytics" element={<ProtectedRoute requireRole="admin"><AdminAnalytics /></ProtectedRoute>} />
