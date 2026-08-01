@@ -34,6 +34,8 @@ import SupplierRequests from "./pages/supplier/SupplierRequests";
 import SupplierRequestDetail from "./pages/supplier/SupplierRequestDetail";
 import SupplierOrders from "./pages/supplier/SupplierOrders";
 import SupplierProfile from "./pages/supplier/SupplierProfile";
+import SellerProducts from "./pages/seller/SellerProducts";
+import SellerProductForm from "./pages/seller/SellerProductForm";
 
 import AdminHome from "./pages/admin/AdminHome";
 import AdminSuppliers from "./pages/admin/AdminSuppliers";
