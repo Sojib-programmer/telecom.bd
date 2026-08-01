@@ -18,6 +18,7 @@ export default function ProductDetail() {
   const { addToCart } = useCart();
   const [product, setProduct] = useState<any>(null);
   const [seller, setSeller] = useState<any>(null);
+  const [compat, setCompat] = useState<{ id: string; brand: string; model_name: string }[]>([]);
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
   const [loading, setLoading] = useState(true);
