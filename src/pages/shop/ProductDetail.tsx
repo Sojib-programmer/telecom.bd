@@ -53,6 +53,13 @@ export default function ProductDetail() {
           .maybeSingle();
         setSeller(s);
       }
+      if (data?.id) {
+        const { data: pc } = await supabase
+          .from("product_compatibility")
+          .select("device_models(id,brand,model_name)")
+          .eq("product_id", data.id);
+        setCompat(((pc ?? []) as any[]).map((r) => r.device_models).filter(Boolean));
+      }
       setLoading(false);
     })();
   }, [slug]);
