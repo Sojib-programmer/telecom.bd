@@ -1,103 +1,72 @@
-# Multi-vendor Marketplace Pivot
+# Seller tooling upgrade + shop catalog expansion
 
-Convert the current request/quote flow into a product-first marketplace. Sellers list SKUs, buyers add to cart and check out. Existing "packages" (bundle/tier) UI is removed; only individual products remain.
+Five workstreams: faster compatibility entry, product moderation lifecycle, CSV bulk import/update, seller order fulfilment dashboard, and a three-catalog shop (Smartphones / Handsets / Parts).
 
-## Scope decisions (locked from your answers)
-- Vendor model: **multi-vendor** — sellers onboard, list, ship their own products.
-- Onboarding: **open signup + manual admin approval** (reuse existing supplier→seller table, rename semantics).
-- Payments: **hybrid** — online (Stripe/SSLCommerz split at capture) + COD (seller collects, platform bills monthly commission).
-- Packages: **dropped**. Catalog is a flat list of individual products.
+## 1. Device compatibility UI
 
-## Data model (new / changed)
+Today a product links to exactly one `device_models` row via a flat dropdown of 30 models across 10 brands — slow and error-prone.
 
-New tables in `public`:
-- `sellers` — repurpose/rename of `suppliers`. Fields: business_name, slug, logo_url, banner_url, district, address, contact_phone, whatsapp, approval_status, is_verified, reliability_score, payout_method (bkash/bank), payout_details (jsonb), cod_enabled, online_enabled, commission_percent_override.
-- `products` — seller_id, category_id, device_model_id (nullable), title, slug, description, brand, quality_tier, sku, price_bdt, compare_at_price_bdt, stock_qty, min_order_qty, weight_g, images (text[]), status (draft|active|archived), created_at.
-- `product_variants` (optional v1) — skip; keep single-SKU products for launch.
-- `carts` + `cart_items` — buyer_id, product_id, qty, unit_price_snapshot.
-- `marketplace_orders` — buyer_id, subtotal, shipping_fee, total, payment_method (online|cod), payment_status, shipping_address (jsonb), buyer_phone, placed_at.
-- `marketplace_order_items` — order_id, seller_id, product_id, title_snapshot, unit_price, qty, line_total, commission_percent, commission_amount, seller_payout_amount, fulfilment_status (pending|packed|shipped|delivered|cancelled|returned), tracking_code, courier.
-- `seller_commission_ledger` — seller_id, order_item_id, type (online_split|cod_owed), amount, status (accrued|invoiced|paid), period_month.
-- `seller_invoices` — seller_id, period_month, total_owed, status (open|paid|overdue), due_date, paid_at.
+- New `product_compatibility` join table (product -> device_model, many-to-many). `products.device_model_id` stays as the "primary model" for backward compat with the shop filter.
+- New compatibility picker component:
+  - Brand chips (Apple, Samsung, Xiaomi, Realme, Oppo, Vivo, Tecno, Infinix, Walton, Symphony) filter the model list.
+  - Searchable multi-select with checkboxes, selected models shown as removable tags.
+  - "Select all <brand>" and **range select**: pick a start and end model within a brand (ordered by release year, then name) to tick everything between — e.g. iPhone 11 -> iPhone 14 Pro Max in two clicks.
+  - "Universal / not model-specific" toggle that clears and disables the list.
+- Shop filtering and PDP read compatibility from the join table so multi-model products surface under every model they fit.
 
-Reuse: `categories`, `device_models`, `part_compatibility`, `profiles`, `user_roles`.
+## 2. Product moderation status
 
-Deprecate (keep tables, hide UI): `requests`, `quotes`, `orders` (old RFQ), `request_matches`, `commission_rules` (replaced by per-seller + per-category default).
+- Extend the product status enum with `pending_review` and `rejected` (existing `draft`, `active`, `archived` stay).
+- New listings from a seller save as `pending_review`; only an admin transitions to `active` (approved) or `rejected` (with a reason stored on the product).
+- Verified sellers (`suppliers.is_verified = true`) get auto-approval on create so trusted vendors are not blocked.
+- Editing an approved product only sends it back to `pending_review` when title, category, compatibility, or images change; price and stock edits stay live.
+- Seller list gets a colour-coded status column (Pending / Approved / Rejected / Deactivated / Draft) plus a filter tab bar and rejection-reason display.
+- Seller "deactivate" toggle maps to `archived`; reactivating an approved product goes straight back to `active`.
+- New admin page `/admin/products` — queue of pending listings with approve / reject + reason.
 
-Enums: `product_status`, `payment_method`, `payment_status`, `fulfilment_status`, `ledger_entry_type`, `ledger_status`, `invoice_status`.
+## 3. Bulk CSV import
 
-RLS invariants:
-- Products: `active` products readable by anon+authenticated; sellers manage their own; admins full.
-- Carts/items: owner only.
-- Marketplace orders: buyer sees own; seller sees only their order_items via join; admin full.
-- Ledger/invoices: seller sees own; admin full.
-- All new public tables get `GRANT` blocks per Lovable Cloud rules.
+New page `/seller/products/import`:
 
-Server-side RPCs (SECURITY DEFINER):
-- `add_to_cart(product_id, qty)` — validates stock, snapshots price.
-- `checkout_cart(payment_method, shipping_address)` — splits by seller, decrements stock atomically, creates order + items + accrual rows, returns order id + (for online) payment session hint.
-- `mark_item_shipped(order_item_id, courier, tracking)` — seller only, transitions fulfilment_status.
-- `mark_item_delivered(order_item_id)` — seller/admin; for COD writes `cod_owed` ledger entry with commission_amount.
-- `generate_monthly_invoices(period_month)` — admin cron; aggregates unpaid `cod_owed` per seller into `seller_invoices`.
+- Downloadable template CSV with headers: `sku, title, description, brand, category_slug, quality_tier, device_models, price_bdt, compare_at_price_bdt, stock_qty, min_order_qty, weight_g, status`.
+- `device_models` accepts a pipe-separated list (`Apple iPhone 12|Apple iPhone 12 Pro`) and brand-range syntax (`Apple iPhone 11..iPhone 14 Pro Max`).
+- Upsert keyed on `sku` within the seller: existing SKU updates, new SKU creates.
+- Client-side parse and validate against the same zod rules as the single-product form, then a preview table marking each row Create / Update / Error with the exact reason, before anything is written.
+- Import runs row-by-row through the existing RLS-protected `products` table with a progress bar and an end-of-run summary (created / updated / skipped) plus a downloadable error CSV.
+- Hard cap 500 rows per file to keep the browser responsive.
 
-## Frontend
+## 4. Seller orders dashboard
 
-Routes (new):
-- `/shop` — public catalog grid with category / district / quality / price filters.
-- `/shop/:categorySlug` and `/shop/product/:productSlug` — PDP with add-to-cart, seller card, stock, delivery estimate.
-- `/cart` and `/checkout` — cart review, address form, payment method toggle (online/COD), place order.
-- `/account/orders` and `/account/orders/:id` — buyer order history + per-item tracking.
-- `/seller/products` (list), `/seller/products/new`, `/seller/products/:id/edit`.
-- `/seller/orders` — incoming order items, mark packed/shipped/delivered, print label stub.
-- `/seller/payouts` — online payouts history + COD amount owed + invoices.
-- `/admin/products` — moderation (approve first listing per seller, flag/unpublish).
-- `/admin/invoices` — issue/mark paid COD invoices.
+New page `/seller/orders` (the current `/supplier/orders` stays — that is the legacy quote-based flow):
 
-Routes (removed from nav, kept as legacy):
-- `/buyer/requests`, `/buyer/requests/new`, `/supplier/requests`. Redirect their nav entries to `/shop` and `/seller/products`. Do not delete files this pass; unlink from nav + App.tsx routes stay but are unreachable from UI.
+- Lists `marketplace_order_items` for the signed-in seller, joined to the parent order for buyer phone, shipping address, payment method and payment status.
+- Filter tabs: New / Packed / Shipped / Delivered / Cancelled, plus search by order number.
+- Each row shows product, qty, line total, commission and net payout, and a COD vs Online badge with the order's payment status (COD pending, Paid, Pending).
+- Actions per item: mark packed, mark shipped (courier + tracking code dialog), mark delivered — wired to the existing `mark_item_shipped` and `mark_item_delivered` RPCs; a small `mark_item_packed` RPC gets added for the packed step.
+- Header cards: pending items, items to ship, this month's payout, commission owed on COD.
 
-Nav updates:
-- Public TopNav: Shop, Categories, About, Blog, Contact.
-- Buyer dashboard: Orders, Addresses, Wishlist (stub).
-- Seller dashboard: Products, Orders, Payouts, Profile.
+## 5. Shop catalogs: Smartphones, Handsets, Parts
 
-Cart state: lightweight `useCart` hook backed by `carts`/`cart_items` when logged in, `localStorage` when guest, merged on login.
+Categories are currently parts-only (screens, batteries, charging-ic, back-panels, cameras, motherboard).
 
-## Payments
-
-Online path:
-- Use existing Lovable payments provider (Stripe) with `managed_payments` or standard `automatic_tax` depending on eligibility. Split logic runs in edge function `marketplace-checkout`: creates one Stripe session for the buyer's cart total; after webhook `payment_intent.succeeded`, edge function `marketplace-payment-webhook` writes `online_split` ledger rows per seller (net = line_total − commission_amount) and marks `payment_status='paid'`.
-- Payouts to sellers: manual first (admin marks payouts as sent via `/admin/invoices`), auto-payout deferred.
-
-COD path:
-- Order placed with `payment_status='cod_pending'`, seller ships and collects cash on delivery, marks delivered.
-- On delivery mark, `commission_amount` is written to `seller_commission_ledger` as `cod_owed`.
-- Monthly cron (or admin-triggered) aggregates into `seller_invoices`; seller pays platform via bKash/bank; admin marks invoice paid.
-
-Commission source of truth: `sellers.commission_percent_override` if set, else `commission_rules` default per category.
-
-## Migration path for existing data
-
-- Migrate `suppliers` rows into `sellers` (keep `suppliers` table; `sellers` starts empty; sellers re-onboard OR run a one-time SQL copy). Recommend: copy rows in a migration to preserve approval status.
-- No product data exists yet → seed 20 sample products from `parts` catalog scoped to admin-created "Telecom.bd Official" seller so the shop is not empty on launch.
-- Keep RFQ tables untouched for historical read; hide from UI.
-
-## Implementation order (three commits)
-
-1. **DB + RLS** — new tables, enums, RPCs, GRANTs, seed sample seller + 20 products. One migration.
-2. **Buyer surface** — `/shop`, PDP, cart, checkout (COD only first, then wire online).
-3. **Seller surface + admin** — product CRUD, order fulfilment, moderation, invoices; Stripe webhook edge function.
-
-## Out of scope this pass
-
-- Variants, coupons, wishlist persistence, seller storefront pages, returns workflow, chat between buyer/seller, mobile app, real courier API integration (Pathao/RedX), auto-payouts, tax invoice PDFs.
+- Add a `category_group` column on `categories` with values `smartphones`, `handsets`, `parts`; existing six categories map to `parts`.
+- Add new categories: **Smartphones** (new + refurbished full devices, subcategories by brand tier) and **Handsets** (feature phones / button phones), each grouped accordingly.
+- `/shop` gets a top-level catalog tab bar — All / Smartphones / Handsets / Parts — driving a `group` URL param, with the category dropdown filtered to the active group.
+- Dedicated landing routes `/shop/smartphones`, `/shop/handsets`, `/shop/parts` with their own SEO metadata, canonical URLs and copy; added to `sitemap.xml` and `llms.txt`.
+- Product form category selector becomes group-aware so sellers pick catalog first, then category.
 
 ## Technical notes
 
-- Reuse `has_role` for admin checks; add `seller` role alias to existing `supplier` role rather than introducing a new enum value (avoids enum migration + trigger churn). UI copy switches to "seller".
-- Stock decrement inside `checkout_cart` uses `FOR UPDATE` row locks to prevent oversell.
-- Slugs generated by trigger from title on insert.
-- Product images uploaded to a new public `product-images` bucket; seller-scoped write path `${seller_id}/…`.
-- Search: Postgres `ilike` on title + description for v1; upgrade to `pg_trgm` later.
+- Migrations: `product_compatibility` table with GRANTs and RLS (public read for active products, seller/admin write), enum additions on the product status type, `products.rejection_reason` and `products.moderated_at`, `categories.category_group`, `mark_item_packed` RPC, admin-only moderation policy for status transitions enforced by a trigger so sellers cannot self-approve.
+- Seeding: new smartphone/handset categories, and a handful of representative device models for the new catalogs.
+- CSV parsing done client-side with a small hand-rolled parser (no new dependency) since the format is simple and quoted fields are the only edge case.
+- All new pages use `DashboardShell` + `SUPPLIER_NAV`, extended with Orders and Import entries.
 
-Reply **go** to start with commit 1 (DB + seeds), or call out edits first.
+## Order of work
+
+1. Migration (compatibility table, statuses, category groups, packed RPC) + seed
+2. Compatibility picker + product form rewire
+3. Moderation status UI (seller list + admin queue)
+4. Seller orders dashboard
+5. CSV import
+6. Shop catalog tabs + landing routes + SEO
