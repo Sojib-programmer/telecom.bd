@@ -95,8 +95,10 @@ export default function RequestDetail() {
             </div>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm sm:grid-cols-2 md:grid-cols-4">
+            <Detail label="Quantity" value={`${request.quantity ?? 1} pcs`} />
             <Detail label="Urgency" value={request.urgency} icon={Zap} />
             <Detail label="Quality" value={request.preferred_quality ?? "Any"} />
+
             <Detail label="District" value={request.district ?? "—"} />
             <Detail label="Submitted" value={timeAgo(request.created_at)} icon={Clock} />
             {request.notes && (
