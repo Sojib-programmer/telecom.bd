@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,26 +7,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { TopNav } from "@/components/TopNav";
 import { URGENCY_OPTIONS, QUALITY_OPTIONS, BD_DISTRICTS } from "@/lib/types";
 import { toast } from "sonner";
-import { Loader2, Zap, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Loader2, Zap, AlertTriangle, ArrowLeft, Minus, Plus } from "lucide-react";
 
 const schema = z.object({
   part_description: z.string().trim().min(3, "Describe the part").max(500),
-  device_model_text: z.string().trim().min(2, "Device required").max(120),
+  device_model_text: z.string().trim().min(2, "Device model required").max(120),
+  device_model_id: z.string().uuid().optional().or(z.literal("")),
   category_id: z.string().uuid().optional().or(z.literal("")),
-  preferred_quality: z.enum(["oem", "high_copy", "copy"]).optional(),
+  part_id: z.string().uuid().optional().or(z.literal("")),
+  preferred_quality: z.enum(["oem", "high_copy", "copy"]).optional().or(z.literal("")),
+  quantity: z.number().int().min(1, "Quantity must be at least 1").max(10000, "Max 10,000 units"),
   urgency: z.enum(["normal", "urgent", "emergency"]),
   district: z.string().max(60).optional().or(z.literal("")),
   notes: z.string().max(1000).optional().or(z.literal("")),
 });
 
 type Category = { id: string; name: string; slug: string };
+type DeviceModel = { id: string; brand: string; model_name: string; release_year: number | null };
+type Part = { id: string; name: string; category_id: string; quality_tier: string };
 
 export default function NewRequest() {
   const { user } = useAuth();
@@ -37,21 +43,45 @@ export default function NewRequest() {
   const [form, setForm] = useState({
     part_description: initialQ,
     device_model_text: "",
+    device_model_id: "",
     category_id: "",
+    part_id: "",
     preferred_quality: "" as "" | "oem" | "high_copy" | "copy",
+    quantity: 1,
     urgency: "normal" as "normal" | "urgent" | "emergency",
     district: "",
     notes: "",
   });
   const [cats, setCats] = useState<Category[]>([]);
+  const [models, setModels] = useState<DeviceModel[]>([]);
+  const [parts, setParts] = useState<Part[]>([]);
+  const [brand, setBrand] = useState("");
+  const [manualModel, setManualModel] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
 
   useEffect(() => {
-    supabase.from("categories").select("id,name,slug").order("display_order").then(({ data }) => {
-      setCats(data ?? []);
-    });
+    supabase.from("categories").select("id,name,slug").order("display_order").then(({ data }) => setCats(data ?? []));
+    supabase.from("device_models").select("id,brand,model_name,release_year").then(({ data }) => setModels(data ?? []));
+    supabase.from("parts").select("id,name,category_id,quality_tier").eq("is_active", true).then(({ data }) => setParts((data as Part[]) ?? []));
   }, []);
+
+  const brands = useMemo(() => Array.from(new Set(models.map((m) => m.brand))).sort(), [models]);
+  const brandModels = useMemo(
+    () =>
+      models
+        .filter((m) => m.brand === brand)
+        .sort((a, b) => (b.release_year ?? 0) - (a.release_year ?? 0) || a.model_name.localeCompare(b.model_name, undefined, { numeric: true })),
+    [models, brand],
+  );
+  const catParts = useMemo(() => {
+    const list = form.category_id ? parts.filter((p) => p.category_id === form.category_id) : parts;
+    // de-dupe by name (parts repeat across quality tiers)
+    const seen = new Set<string>();
+    return list.filter((p) => (seen.has(p.name) ? false : (seen.add(p.name), true))).sort((a, b) => a.name.localeCompare(b.name));
+  }, [parts, form.category_id]);
+
+  const setQty = (n: number) => setForm((f) => ({ ...f, quantity: Math.max(1, Math.min(10000, n || 1)) }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,8 +96,11 @@ export default function NewRequest() {
       buyer_id: user.id,
       part_description: parsed.data.part_description,
       device_model_text: parsed.data.device_model_text,
+      device_model_id: parsed.data.device_model_id || null,
       category_id: parsed.data.category_id || null,
-      preferred_quality: parsed.data.preferred_quality || null,
+      part_id: parsed.data.part_id || null,
+      preferred_quality: (parsed.data.preferred_quality || null) as "oem" | "high_copy" | "copy" | null,
+      quantity: parsed.data.quantity,
       urgency: parsed.data.urgency,
       district: parsed.data.district || null,
       notes: parsed.data.notes || null,
@@ -80,20 +113,14 @@ export default function NewRequest() {
       return;
     }
 
-    // Optional photo upload (path: {request_id}/{filename})
     if (photo) {
       const ext = photo.name.split(".").pop() || "jpg";
       const path = `${data.id}/photo.${ext}`;
       const up = await supabase.storage.from("request-photos").upload(path, photo, { upsert: true });
-      if (!up.error) {
-        await supabase.from("requests").update({ photo_url: path }).eq("id", data.id);
-      }
+      if (!up.error) await supabase.from("requests").update({ photo_url: path }).eq("id", data.id);
     }
 
-    // Trigger supplier matching (non-blocking for navigation)
-    const match = await supabase.functions.invoke("match-suppliers", {
-      body: { request_id: data.id },
-    });
+    const match = await supabase.functions.invoke("match-suppliers", { body: { request_id: data.id } });
     setSubmitting(false);
 
     const matched = (match.data as any)?.matched ?? 0;
@@ -113,19 +140,107 @@ export default function NewRequest() {
         <div className="mb-6">
           <h1 className="font-display text-2xl font-bold md:text-3xl">Request a part</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Submit once. Verified suppliers will quote you within minutes.
+            Pick your device, part, quality and quantity. Verified suppliers quote within minutes.
           </p>
         </div>
 
         <Card className="surface-card border-border/60">
           <CardContent className="pt-6">
             <form onSubmit={submit} className="space-y-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="device">Device model *</Label>
-                <Input id="device" placeholder="e.g. iPhone 11, Galaxy A52, Redmi Note 12"
-                  value={form.device_model_text}
-                  onChange={(e) => setForm({ ...form, device_model_text: e.target.value })}
-                  maxLength={120} required />
+              {/* Device model */}
+              <div className="space-y-2 rounded-md border border-border p-3">
+                <div className="flex items-center justify-between">
+                  <Label>Device model *</Label>
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    Type manually
+                    <Switch
+                      checked={manualModel}
+                      onCheckedChange={(v) => {
+                        setManualModel(v);
+                        setForm((f) => ({ ...f, device_model_id: "", device_model_text: "" }));
+                        setBrand("");
+                      }}
+                      aria-label="Type device model manually"
+                    />
+                  </label>
+                </div>
+
+                {manualModel ? (
+                  <Input
+                    placeholder="e.g. iPhone 11, Galaxy A52, Redmi Note 12"
+                    value={form.device_model_text}
+                    onChange={(e) => setForm({ ...form, device_model_text: e.target.value })}
+                    maxLength={120}
+                  />
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Select
+                      value={brand}
+                      onValueChange={(v) => {
+                        setBrand(v);
+                        setForm((f) => ({ ...f, device_model_id: "", device_model_text: "" }));
+                      }}
+                    >
+                      <SelectTrigger><SelectValue placeholder="Brand" /></SelectTrigger>
+                      <SelectContent className="max-h-72">
+                        {brands.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Select
+                      value={form.device_model_id}
+                      onValueChange={(v) => {
+                        const m = models.find((x) => x.id === v);
+                        setForm((f) => ({ ...f, device_model_id: v, device_model_text: m ? `${m.brand} ${m.model_name}` : "" }));
+                      }}
+                      disabled={!brand}
+                    >
+                      <SelectTrigger><SelectValue placeholder={brand ? "Model" : "Choose brand first"} /></SelectTrigger>
+                      <SelectContent className="max-h-72">
+                        {brandModels.map((m) => (
+                          <SelectItem key={m.id} value={m.id}>
+                            {m.model_name}{m.release_year ? ` (${m.release_year})` : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </div>
+
+              {/* Category + part */}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label>Part category</Label>
+                  <Select
+                    value={form.category_id}
+                    onValueChange={(v) => setForm({ ...form, category_id: v, part_id: "" })}
+                  >
+                    <SelectTrigger><SelectValue placeholder="Auto-detect" /></SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {cats.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Part</Label>
+                  <Select
+                    value={form.part_id}
+                    onValueChange={(v) => {
+                      const p = parts.find((x) => x.id === v);
+                      setForm((f) => ({
+                        ...f,
+                        part_id: v,
+                        category_id: p?.category_id ?? f.category_id,
+                        part_description: p?.name ?? f.part_description,
+                      }));
+                    }}
+                  >
+                    <SelectTrigger><SelectValue placeholder="Pick from catalog" /></SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {catParts.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <div className="space-y-1.5">
@@ -136,18 +251,10 @@ export default function NewRequest() {
                   maxLength={500} required />
               </div>
 
+              {/* Quality + quantity */}
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label>Category</Label>
-                  <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="Auto-detect" /></SelectTrigger>
-                    <SelectContent>
-                      {cats.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label>Quality preference</Label>
+                  <Label>Desired quality tier</Label>
                   <Select value={form.preferred_quality} onValueChange={(v: any) => setForm({ ...form, preferred_quality: v })}>
                     <SelectTrigger><SelectValue placeholder="Any" /></SelectTrigger>
                     <SelectContent>
@@ -156,6 +263,24 @@ export default function NewRequest() {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="qty">Quantity *</Label>
+                  <div className="flex items-center gap-2">
+                    <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0"
+                      onClick={() => setQty(form.quantity - 1)} disabled={form.quantity <= 1} aria-label="Decrease quantity">
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                    <Input id="qty" type="number" min={1} max={10000} inputMode="numeric"
+                      className="text-center"
+                      value={form.quantity}
+                      onChange={(e) => setQty(parseInt(e.target.value, 10))} />
+                    <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0"
+                      onClick={() => setQty(form.quantity + 1)} aria-label="Increase quantity">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Bulk quantities usually get better per-unit quotes.</p>
                 </div>
               </div>
 
@@ -194,7 +319,7 @@ export default function NewRequest() {
                 <Label>Delivery district</Label>
                 <Select value={form.district} onValueChange={(v) => setForm({ ...form, district: v })}>
                   <SelectTrigger><SelectValue placeholder="Optional — helps with local supplier matching" /></SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-h-72">
                     {BD_DISTRICTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                   </SelectContent>
                 </Select>
