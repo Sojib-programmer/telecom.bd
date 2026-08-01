@@ -165,6 +165,19 @@ export default function ProductDetail() {
               )}
             </div>
 
+            {compat.length > 0 && (
+              <div>
+                <div className="mb-1 text-sm font-medium">Compatible models</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {compat.map((m) => (
+                    <Badge key={m.id} variant="outline" className="text-xs">
+                      {m.brand} {m.model_name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {seller && (
               <Card className="surface-card">
                 <CardContent className="flex items-center gap-3 p-3">
