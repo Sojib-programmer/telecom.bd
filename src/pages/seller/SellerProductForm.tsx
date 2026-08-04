@@ -312,7 +312,7 @@ export default function SellerProductForm() {
         <Card className="surface-card">
           <CardHeader><CardTitle className="text-base">Pricing & stock</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
-            <div><Label>Your price (BDT) *</Label><Input type="number" min={1} value={form.price_bdt} onChange={(e) => set("price_bdt", e.target.value)} /></div>
+            <div><Label>Your price (BDT) *{aiTag("price_bdt")}</Label><Input type="number" min={1} value={form.price_bdt} onChange={(e) => set("price_bdt", e.target.value)} /></div>
             <div><Label>Compare-at price</Label><Input type="number" min={0} value={form.compare_at_price_bdt} onChange={(e) => set("compare_at_price_bdt", e.target.value)} /></div>
             <div><Label>Stock qty *</Label><Input type="number" min={0} value={form.stock_qty} onChange={(e) => set("stock_qty", e.target.value)} /></div>
             <div><Label>Min order qty *</Label><Input type="number" min={1} value={form.min_order_qty} onChange={(e) => set("min_order_qty", e.target.value)} /></div>
