@@ -65,6 +65,10 @@ export default function NewRequest() {
   const [manualModel, setManualModel] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [aiFilled, setAiFilled] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+
 
   useEffect(() => {
     supabase.from("categories").select("id,name,slug").order("display_order").then(({ data }) => setCats(data ?? []));
