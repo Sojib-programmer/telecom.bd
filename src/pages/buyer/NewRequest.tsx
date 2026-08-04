@@ -131,6 +131,11 @@ export default function NewRequest() {
     if (!parsed.success) {
       toast.error(parsed.error.errors[0].message);
       return;
+    }
+    setConfirmOpen(false);
+    setSubmitting(true);
+
+
 
     const payload = {
       buyer_id: user.id,
