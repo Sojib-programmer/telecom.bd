@@ -253,13 +253,15 @@ export default function SellerProductForm() {
           </CardContent>
         </Card>
       )}
+      <AiDraftPanel mode="listing" onApply={applyDraft} className="mb-5" />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="surface-card">
           <CardHeader><CardTitle className="text-base">Basics</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div><Label>Title *</Label><Input value={form.title} maxLength={140} onChange={(e) => set("title", e.target.value)} placeholder="iPhone 12 OLED display assembly" /></div>
-            <div><Label>Description</Label><Textarea rows={4} maxLength={4000} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+            <div><Label>Title *{aiTag("title")}</Label><Input value={form.title} maxLength={140} onChange={(e) => set("title", e.target.value)} placeholder="iPhone 12 OLED display assembly" /></div>
+            <div><Label>Description{aiTag("description")}</Label><Textarea rows={4} maxLength={4000} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Brand</Label><Input value={form.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} /></div>
               <div><Label>SKU</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} placeholder="Used as the CSV import key" /></div>
