@@ -68,8 +68,17 @@ export default function SellerProductForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [aiFields, setAiFields] = useState<Set<string>>(new Set());
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
+  const set = (k: string, v: any) => {
+    setForm((f: any) => ({ ...f, [k]: v }));
+    setAiFields((s) => { if (!s.has(k)) return s; const n = new Set(s); n.delete(k); return n; });
+  };
+
+  const aiTag = (k: string) =>
+    aiFields.has(k) ? <span className="ml-2 text-[10px] font-medium uppercase tracking-wide text-primary">AI</span> : null;
+
 
   useEffect(() => {
     if (!user) return;
