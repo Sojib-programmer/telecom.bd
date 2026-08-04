@@ -5,17 +5,23 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DashboardShell } from "@/components/DashboardShell";
 import { SUPPLIER_NAV } from "../supplier/SupplierHome";
 import { CompatibilityPicker, DeviceModel } from "@/components/seller/CompatibilityPicker";
+import { AiDraftPanel } from "@/components/AiDraftPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { z } from "zod";
 import { statusMeta, QUALITY_TIERS } from "@/lib/productStatus";
 import { Loader2, Upload, X, ArrowLeft, Save, Send } from "lucide-react";
+
 
 const schema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(140),
