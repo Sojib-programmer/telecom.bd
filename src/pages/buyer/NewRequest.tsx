@@ -12,10 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { AiDraftPanel } from "@/components/AiDraftPanel";
 import { TopNav } from "@/components/TopNav";
 import { URGENCY_OPTIONS, QUALITY_OPTIONS, BD_DISTRICTS } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2, Zap, AlertTriangle, ArrowLeft, Minus, Plus } from "lucide-react";
+
 
 const schema = z.object({
   part_description: z.string().trim().min(3, "Describe the part").max(500),
