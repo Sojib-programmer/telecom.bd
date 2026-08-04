@@ -189,7 +189,16 @@ export default function NewRequest() {
           </p>
         </div>
 
+        <AiDraftPanel mode="request" onApply={applyDraft} className="mb-5" />
+
+        {aiFilled && (
+          <p className="mb-3 text-xs text-muted-foreground">
+            AI filled the form below · নিচের তথ্য দেখে নিন, ভুল থাকলে ঠিক করুন — তারপর পাঠান।
+          </p>
+        )}
+
         <Card className="surface-card border-border/60">
+
           <CardContent className="pt-6">
             <form onSubmit={submit} className="space-y-5">
               {/* Device model */}
