@@ -353,14 +353,38 @@ export default function SellerProductForm() {
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button onClick={() => save(false)} disabled={saving}>
+        <Button onClick={() => setConfirmOpen(true)} disabled={saving}>
           {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Send className="mr-1 h-4 w-4" />}
-          {seller.is_verified ? "Save & publish" : "Save & submit for approval"}
+          {seller.is_verified ? "Review & publish" : "Review & submit for approval"}
         </Button>
         <Button variant="outline" onClick={() => save(true)} disabled={saving}>
           <Save className="mr-1 h-4 w-4" /> Save as draft
         </Button>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{seller.is_verified ? "Publish this listing?" : "Submit for approval?"}</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-1 text-sm">
+                <div><strong>{form.title || "(no title)"}</strong></div>
+                <div>{cats.find((c) => c.id === form.category_id)?.name ?? "No category"} · {QUALITY_TIERS.find((t) => t.value === form.quality_tier)?.label}</div>
+                <div>৳{form.price_bdt || 0} · stock {form.stock_qty || 0} · min order {form.min_order_qty || 1}</div>
+                <div>{universal ? "Universal / not model-specific" : `${compat.length} compatible model${compat.length === 1 ? "" : "s"}`}</div>
+                <div>{images.length} photo{images.length === 1 ? "" : "s"}</div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Edit</AlertDialogCancel>
+            <AlertDialogAction onClick={() => save(false)}>
+              {seller.is_verified ? "Confirm & publish" : "Confirm & submit"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </DashboardShell>
   );
 }
