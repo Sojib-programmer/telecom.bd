@@ -400,12 +400,35 @@ export default function NewRequest() {
               </div>
 
               <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={submitting}>
-                {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Submit request
+                {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review & send request
               </Button>
             </form>
           </CardContent>
         </Card>
+
+        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Send this request? · রিকোয়েস্ট পাঠাবেন?</AlertDialogTitle>
+              <AlertDialogDescription asChild>
+                <div className="space-y-1 text-sm">
+                  <div><strong>{form.device_model_text || "(no device)"}</strong> — {form.part_description}</div>
+                  <div>
+                    Quality: {QUALITY_OPTIONS.find((q) => q.value === form.preferred_quality)?.label ?? "Any"} · Qty: {form.quantity} · Urgency: {form.urgency}
+                  </div>
+                  <div>{form.district ? `Deliver to ${form.district}` : "No district set"}{photo ? " · 1 photo attached" : ""}</div>
+                  <div className="text-muted-foreground">Free to send. Suppliers get notified instantly.</div>
+                </div>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Edit</AlertDialogCancel>
+              <AlertDialogAction onClick={submit}>Confirm & send</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
+
     </div>
   );
 }
