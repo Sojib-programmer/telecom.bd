@@ -198,9 +198,9 @@ export default function NewRequest() {
         )}
 
         <Card className="surface-card border-border/60">
-
           <CardContent className="pt-6">
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={review} className="space-y-5">
+
               {/* Device model */}
               <div className="space-y-2 rounded-md border border-border p-3">
                 <div className="flex items-center justify-between">
