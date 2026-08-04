@@ -93,15 +93,45 @@ export default function NewRequest() {
 
   const setQty = (n: number) => setForm((f) => ({ ...f, quantity: Math.max(1, Math.min(10000, n || 1)) }));
 
-  const submit = async (e: React.FormEvent) => {
+  const applyDraft = (draft: any, files: File[]) => {
+    const model = draft.device_model_id ? models.find((m) => m.id === draft.device_model_id) : null;
+    if (model) {
+      setManualModel(false);
+      setBrand(model.brand);
+    } else if (draft.device_model_text) {
+      setManualModel(true);
+    }
+    setForm((f) => ({
+      ...f,
+      part_description: draft.part_description || f.part_description,
+      device_model_id: model?.id ?? "",
+      device_model_text: model ? `${model.brand} ${model.model_name}` : draft.device_model_text || f.device_model_text,
+      category_id: draft.category_id ?? f.category_id,
+      part_id: draft.part_id ?? f.part_id,
+      preferred_quality: draft.preferred_quality ?? f.preferred_quality,
+      quantity: draft.quantity ?? f.quantity,
+    }));
+    setAiFilled(true);
+    if (files[0] && !photo) setPhoto(files[0]);
+  };
+
+  const review = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       toast.error(parsed.error.errors[0].message);
       return;
     }
-    setSubmitting(true);
+    setConfirmOpen(true);
+  };
+
+  const submit = async () => {
+    if (!user) return;
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0].message);
+      return;
+
     const payload = {
       buyer_id: user.id,
       part_description: parsed.data.part_description,
