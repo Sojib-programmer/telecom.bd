@@ -263,11 +263,11 @@ export default function SellerProductForm() {
             <div><Label>Description{aiTag("description")}</Label><Textarea rows={4} maxLength={4000} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Brand</Label><Input value={form.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} /></div>
-              <div><Label>SKU</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} placeholder="Used as the CSV import key" /></div>
+              <div><Label>Brand{aiTag("brand")}</Label><Input value={form.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} /></div>
+              <div><Label>SKU{aiTag("sku")}</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} placeholder="Used as the CSV import key" /></div>
             </div>
             <div>
-              <Label>Catalog & category *</Label>
+              <Label>Catalog & category *{aiTag("category_id")}</Label>
               <Select value={form.category_id} onValueChange={(v) => set("category_id", v)}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>
@@ -281,8 +281,9 @@ export default function SellerProductForm() {
               </Select>
             </div>
             <div>
-              <Label>Quality tier *</Label>
+              <Label>Quality tier *{aiTag("quality_tier")}</Label>
               <Select value={form.quality_tier} onValueChange={(v) => set("quality_tier", v)}>
+
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {QUALITY_TIERS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
