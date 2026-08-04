@@ -138,6 +138,33 @@ export default function SellerProductForm() {
     setUploading(false);
   };
 
+  const applyDraft = async (draft: any, files: File[]) => {
+    const touched = new Set<string>();
+    setForm((f: any) => {
+      const next = { ...f };
+      if (draft.title) { next.title = draft.title; touched.add("title"); }
+      if (draft.description) { next.description = draft.description; touched.add("description"); }
+      if (draft.brand) { next.brand = draft.brand; touched.add("brand"); }
+      if (draft.sku && !f.sku) { next.sku = draft.sku; touched.add("sku"); }
+      if (draft.category_id) { next.category_id = draft.category_id; touched.add("category_id"); }
+      if (draft.quality_tier) { next.quality_tier = draft.quality_tier; touched.add("quality_tier"); }
+      if (draft.suggested_price_bdt && !f.price_bdt) {
+        next.price_bdt = String(draft.suggested_price_bdt); touched.add("price_bdt");
+      }
+      return next;
+    });
+    setAiFields(touched);
+    if (Array.isArray(draft.device_model_ids) && draft.device_model_ids.length) {
+      setUniversal(false);
+      setCompat(draft.device_model_ids);
+    } else if (draft.universal) {
+      setUniversal(true);
+      setCompat([]);
+    }
+    for (const f of files) await upload(f);
+  };
+
+
   const save = async (asDraft: boolean) => {
     if (!seller) return;
     if (!universal && compat.length === 0) {
