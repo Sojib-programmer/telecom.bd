@@ -5,17 +5,23 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DashboardShell } from "@/components/DashboardShell";
 import { SUPPLIER_NAV } from "../supplier/SupplierHome";
 import { CompatibilityPicker, DeviceModel } from "@/components/seller/CompatibilityPicker";
+import { AiDraftPanel } from "@/components/AiDraftPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { z } from "zod";
 import { statusMeta, QUALITY_TIERS } from "@/lib/productStatus";
 import { Loader2, Upload, X, ArrowLeft, Save, Send } from "lucide-react";
+
 
 const schema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(140),
@@ -62,8 +68,17 @@ export default function SellerProductForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [aiFields, setAiFields] = useState<Set<string>>(new Set());
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
+  const set = (k: string, v: any) => {
+    setForm((f: any) => ({ ...f, [k]: v }));
+    setAiFields((s) => { if (!s.has(k)) return s; const n = new Set(s); n.delete(k); return n; });
+  };
+
+  const aiTag = (k: string) =>
+    aiFields.has(k) ? <span className="ml-2 text-[10px] font-medium uppercase tracking-wide text-primary">AI</span> : null;
+
 
   useEffect(() => {
     if (!user) return;
@@ -122,6 +137,33 @@ export default function SellerProductForm() {
     if (data?.signedUrl) setImages((i) => [...i, data.signedUrl]);
     setUploading(false);
   };
+
+  const applyDraft = async (draft: any, files: File[]) => {
+    const touched = new Set<string>();
+    setForm((f: any) => {
+      const next = { ...f };
+      if (draft.title) { next.title = draft.title; touched.add("title"); }
+      if (draft.description) { next.description = draft.description; touched.add("description"); }
+      if (draft.brand) { next.brand = draft.brand; touched.add("brand"); }
+      if (draft.sku && !f.sku) { next.sku = draft.sku; touched.add("sku"); }
+      if (draft.category_id) { next.category_id = draft.category_id; touched.add("category_id"); }
+      if (draft.quality_tier) { next.quality_tier = draft.quality_tier; touched.add("quality_tier"); }
+      if (draft.suggested_price_bdt && !f.price_bdt) {
+        next.price_bdt = String(draft.suggested_price_bdt); touched.add("price_bdt");
+      }
+      return next;
+    });
+    setAiFields(touched);
+    if (Array.isArray(draft.device_model_ids) && draft.device_model_ids.length) {
+      setUniversal(false);
+      setCompat(draft.device_model_ids);
+    } else if (draft.universal) {
+      setUniversal(true);
+      setCompat([]);
+    }
+    for (const f of files) await upload(f);
+  };
+
 
   const save = async (asDraft: boolean) => {
     if (!seller) return;
@@ -211,19 +253,21 @@ export default function SellerProductForm() {
           </CardContent>
         </Card>
       )}
+      <AiDraftPanel mode="listing" onApply={applyDraft} className="mb-5" />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="surface-card">
           <CardHeader><CardTitle className="text-base">Basics</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div><Label>Title *</Label><Input value={form.title} maxLength={140} onChange={(e) => set("title", e.target.value)} placeholder="iPhone 12 OLED display assembly" /></div>
-            <div><Label>Description</Label><Textarea rows={4} maxLength={4000} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+            <div><Label>Title *{aiTag("title")}</Label><Input value={form.title} maxLength={140} onChange={(e) => set("title", e.target.value)} placeholder="iPhone 12 OLED display assembly" /></div>
+            <div><Label>Description{aiTag("description")}</Label><Textarea rows={4} maxLength={4000} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Brand</Label><Input value={form.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} /></div>
-              <div><Label>SKU</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} placeholder="Used as the CSV import key" /></div>
+              <div><Label>Brand{aiTag("brand")}</Label><Input value={form.brand} maxLength={60} onChange={(e) => set("brand", e.target.value)} /></div>
+              <div><Label>SKU{aiTag("sku")}</Label><Input value={form.sku} maxLength={60} onChange={(e) => set("sku", e.target.value)} placeholder="Used as the CSV import key" /></div>
             </div>
             <div>
-              <Label>Catalog & category *</Label>
+              <Label>Catalog & category *{aiTag("category_id")}</Label>
               <Select value={form.category_id} onValueChange={(v) => set("category_id", v)}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>
@@ -237,8 +281,9 @@ export default function SellerProductForm() {
               </Select>
             </div>
             <div>
-              <Label>Quality tier *</Label>
+              <Label>Quality tier *{aiTag("quality_tier")}</Label>
               <Select value={form.quality_tier} onValueChange={(v) => set("quality_tier", v)}>
+
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {QUALITY_TIERS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
@@ -267,7 +312,7 @@ export default function SellerProductForm() {
         <Card className="surface-card">
           <CardHeader><CardTitle className="text-base">Pricing & stock</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
-            <div><Label>Your price (BDT) *</Label><Input type="number" min={1} value={form.price_bdt} onChange={(e) => set("price_bdt", e.target.value)} /></div>
+            <div><Label>Your price (BDT) *{aiTag("price_bdt")}</Label><Input type="number" min={1} value={form.price_bdt} onChange={(e) => set("price_bdt", e.target.value)} /></div>
             <div><Label>Compare-at price</Label><Input type="number" min={0} value={form.compare_at_price_bdt} onChange={(e) => set("compare_at_price_bdt", e.target.value)} /></div>
             <div><Label>Stock qty *</Label><Input type="number" min={0} value={form.stock_qty} onChange={(e) => set("stock_qty", e.target.value)} /></div>
             <div><Label>Min order qty *</Label><Input type="number" min={1} value={form.min_order_qty} onChange={(e) => set("min_order_qty", e.target.value)} /></div>
@@ -308,14 +353,38 @@ export default function SellerProductForm() {
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button onClick={() => save(false)} disabled={saving}>
+        <Button onClick={() => setConfirmOpen(true)} disabled={saving}>
           {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Send className="mr-1 h-4 w-4" />}
-          {seller.is_verified ? "Save & publish" : "Save & submit for approval"}
+          {seller.is_verified ? "Review & publish" : "Review & submit for approval"}
         </Button>
         <Button variant="outline" onClick={() => save(true)} disabled={saving}>
           <Save className="mr-1 h-4 w-4" /> Save as draft
         </Button>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{seller.is_verified ? "Publish this listing?" : "Submit for approval?"}</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-1 text-sm">
+                <div><strong>{form.title || "(no title)"}</strong></div>
+                <div>{cats.find((c) => c.id === form.category_id)?.name ?? "No category"} · {QUALITY_TIERS.find((t) => t.value === form.quality_tier)?.label}</div>
+                <div>৳{form.price_bdt || 0} · stock {form.stock_qty || 0} · min order {form.min_order_qty || 1}</div>
+                <div>{universal ? "Universal / not model-specific" : `${compat.length} compatible model${compat.length === 1 ? "" : "s"}`}</div>
+                <div>{images.length} photo{images.length === 1 ? "" : "s"}</div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Edit</AlertDialogCancel>
+            <AlertDialogAction onClick={() => save(false)}>
+              {seller.is_verified ? "Confirm & publish" : "Confirm & submit"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </DashboardShell>
   );
 }

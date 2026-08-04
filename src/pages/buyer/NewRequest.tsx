@@ -12,10 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { AiDraftPanel } from "@/components/AiDraftPanel";
 import { TopNav } from "@/components/TopNav";
 import { URGENCY_OPTIONS, QUALITY_OPTIONS, BD_DISTRICTS } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2, Zap, AlertTriangle, ArrowLeft, Minus, Plus } from "lucide-react";
+
 
 const schema = z.object({
   part_description: z.string().trim().min(3, "Describe the part").max(500),
@@ -59,6 +65,10 @@ export default function NewRequest() {
   const [manualModel, setManualModel] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [aiFilled, setAiFilled] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+
 
   useEffect(() => {
     supabase.from("categories").select("id,name,slug").order("display_order").then(({ data }) => setCats(data ?? []));
@@ -83,15 +93,50 @@ export default function NewRequest() {
 
   const setQty = (n: number) => setForm((f) => ({ ...f, quantity: Math.max(1, Math.min(10000, n || 1)) }));
 
-  const submit = async (e: React.FormEvent) => {
+  const applyDraft = (draft: any, files: File[]) => {
+    const model = draft.device_model_id ? models.find((m) => m.id === draft.device_model_id) : null;
+    if (model) {
+      setManualModel(false);
+      setBrand(model.brand);
+    } else if (draft.device_model_text) {
+      setManualModel(true);
+    }
+    setForm((f) => ({
+      ...f,
+      part_description: draft.part_description || f.part_description,
+      device_model_id: model?.id ?? "",
+      device_model_text: model ? `${model.brand} ${model.model_name}` : draft.device_model_text || f.device_model_text,
+      category_id: draft.category_id ?? f.category_id,
+      part_id: draft.part_id ?? f.part_id,
+      preferred_quality: draft.preferred_quality ?? f.preferred_quality,
+      quantity: draft.quantity ?? f.quantity,
+    }));
+    setAiFilled(true);
+    if (files[0] && !photo) setPhoto(files[0]);
+  };
+
+  const review = (e: React.FormEvent) => {
     e.preventDefault();
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0].message);
+      return;
+    }
+    setConfirmOpen(true);
+  };
+
+  const submit = async () => {
     if (!user) return;
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       toast.error(parsed.error.errors[0].message);
       return;
     }
+    setConfirmOpen(false);
     setSubmitting(true);
+
+
+
     const payload = {
       buyer_id: user.id,
       part_description: parsed.data.part_description,
@@ -144,9 +189,18 @@ export default function NewRequest() {
           </p>
         </div>
 
+        <AiDraftPanel mode="request" onApply={applyDraft} className="mb-5" />
+
+        {aiFilled && (
+          <p className="mb-3 text-xs text-muted-foreground">
+            AI filled the form below · নিচের তথ্য দেখে নিন, ভুল থাকলে ঠিক করুন — তারপর পাঠান।
+          </p>
+        )}
+
         <Card className="surface-card border-border/60">
           <CardContent className="pt-6">
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={review} className="space-y-5">
+
               {/* Device model */}
               <div className="space-y-2 rounded-md border border-border p-3">
                 <div className="flex items-center justify-between">
@@ -346,12 +400,35 @@ export default function NewRequest() {
               </div>
 
               <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={submitting}>
-                {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Submit request
+                {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Review & send request
               </Button>
             </form>
           </CardContent>
         </Card>
+
+        <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Send this request? · রিকোয়েস্ট পাঠাবেন?</AlertDialogTitle>
+              <AlertDialogDescription asChild>
+                <div className="space-y-1 text-sm">
+                  <div><strong>{form.device_model_text || "(no device)"}</strong> — {form.part_description}</div>
+                  <div>
+                    Quality: {QUALITY_OPTIONS.find((q) => q.value === form.preferred_quality)?.label ?? "Any"} · Qty: {form.quantity} · Urgency: {form.urgency}
+                  </div>
+                  <div>{form.district ? `Deliver to ${form.district}` : "No district set"}{photo ? " · 1 photo attached" : ""}</div>
+                  <div className="text-muted-foreground">Free to send. Suppliers get notified instantly.</div>
+                </div>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Edit</AlertDialogCancel>
+              <AlertDialogAction onClick={submit}>Confirm & send</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
+
     </div>
   );
 }
