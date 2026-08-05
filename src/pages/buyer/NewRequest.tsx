@@ -123,7 +123,10 @@ export default function NewRequest() {
       quantity: draft.quantity ?? f.quantity,
     }));
     setAiFilled(true);
+    const fc = (draft.field_confidence ?? {}) as Record<string, string>;
+    setLowConf(new Set(Object.entries(fc).filter(([, v]) => v !== "high").map(([k]) => k)));
     if (files[0] && !photo) setPhoto(files[0]);
+
   };
 
   const review = (e: React.FormEvent) => {
