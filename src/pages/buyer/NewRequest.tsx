@@ -216,7 +216,7 @@ export default function NewRequest() {
             <form onSubmit={review} className="space-y-5">
 
               {/* Device model */}
-              <div className="space-y-2 rounded-md border border-border p-3">
+              <div className={`space-y-2 rounded-md border border-border p-3 ${flag("device_model_id")}`}>
                 <div className="flex items-center justify-between">
                   <Label>Device model *</Label>
                   <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -314,8 +314,9 @@ export default function NewRequest() {
               <div className="space-y-1.5">
                 <Label htmlFor="part">Part needed *</Label>
                 <Input id="part" placeholder="e.g. OLED screen, charging port, battery"
+                  className={flag("part_description")}
                   value={form.part_description}
-                  onChange={(e) => setForm({ ...form, part_description: e.target.value })}
+                  onChange={(e) => { clearFlag("part_description"); setForm({ ...form, part_description: e.target.value }); }}
                   maxLength={500} required />
               </div>
 
@@ -340,7 +341,7 @@ export default function NewRequest() {
                       <Minus className="h-4 w-4" />
                     </Button>
                     <Input id="qty" type="number" min={1} max={10000} inputMode="numeric"
-                      className="text-center"
+                      className={`text-center ${flag("quantity")}`}
                       value={form.quantity}
                       onChange={(e) => setQty(parseInt(e.target.value, 10))} />
                     <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0"
