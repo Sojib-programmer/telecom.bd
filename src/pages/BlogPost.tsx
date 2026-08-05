@@ -30,11 +30,14 @@ export default function BlogPost() {
 
   return (
     <PublicLayout>
-      <Seo title={`${post.title} | Telecom.bd`} description={post.description} path={`/blog/${post.slug}`} />
-      <Helmet>
-        <meta property="og:type" content="article" />
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      </Helmet>
+      <Seo
+        title={`${post.title} | Telecom.bd`}
+        description={post.description}
+        path={`/blog/${post.slug}`}
+        ogType="article"
+        jsonLd={jsonLd}
+      />
+
 
       <article className="container max-w-3xl py-16 md:py-24">
         <Link
