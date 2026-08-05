@@ -66,7 +66,18 @@ export default function NewRequest() {
   const [submitting, setSubmitting] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [aiFilled, setAiFilled] = useState(false);
+  const [lowConf, setLowConf] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const flag = (field: string) => (lowConf.has(field) ? "ring-1 ring-warning/60 rounded-md" : "");
+  const clearFlag = (field: string) =>
+    setLowConf((s) => {
+      if (!s.has(field)) return s;
+      const n = new Set(s);
+      n.delete(field);
+      return n;
+    });
+
 
 
 
