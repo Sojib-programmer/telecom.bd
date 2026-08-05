@@ -4,7 +4,10 @@ interface SeoProps {
   title: string;
   description: string;
   path: string;
+  ogType?: string;
+  jsonLd?: Record<string, unknown>;
 }
+
 
 function setMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
