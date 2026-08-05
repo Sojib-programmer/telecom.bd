@@ -19,8 +19,9 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
   el.setAttribute("content", content);
 }
 
-export function Seo({ title, description, path }: SeoProps) {
+export function Seo({ title, description, path, ogType, jsonLd }: SeoProps) {
   const url = `https://telecom.bd${path}`;
+  const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
 
   useEffect(() => {
     document.title = title;
@@ -30,6 +31,7 @@ export function Seo({ title, description, path }: SeoProps) {
     setMeta("property", "og:url", url);
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
+    if (ogType) setMeta("property", "og:type", ogType);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -38,7 +40,20 @@ export function Seo({ title, description, path }: SeoProps) {
       document.head.appendChild(canonical);
     }
     canonical.href = url;
-  }, [title, description, url]);
+  }, [title, description, url, ogType]);
+
+  useEffect(() => {
+    if (!jsonLdText) return;
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.seo = "route";
+    script.textContent = jsonLdText;
+    document.head.appendChild(script);
+    return () => {
+      script.remove();
+    };
+  }, [jsonLdText]);
+
 
   return null;
 }
