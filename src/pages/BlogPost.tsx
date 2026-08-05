@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
 import { Badge } from "@/components/ui/badge";
