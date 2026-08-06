@@ -5,36 +5,44 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/StatusBadge";
 import { formatBDT, timeAgo } from "@/lib/format";
+import { FEATURES } from "@/config/site";
 import {
-  LayoutDashboard, FilePlus2, ListChecks, ClipboardList, Star, Plus, Zap, Inbox, ArrowRight,
+  LayoutDashboard, FilePlus2, ListChecks, ClipboardList, Star, Zap, Inbox, ArrowRight, ShoppingBag,
 } from "lucide-react";
 
 const NAV = [
   { to: "/buyer", label: "Overview", icon: LayoutDashboard },
-  { to: "/request/new", label: "New request", icon: FilePlus2 },
-  { to: "/buyer/requests", label: "My requests", icon: ClipboardList },
-  { to: "/buyer/orders", label: "My orders", icon: ListChecks },
+  { to: "/shop", label: "Shop parts", icon: ShoppingBag },
+  { to: "/account/orders", label: "My orders", icon: ListChecks },
+  ...(FEATURES.requestForQuote
+    ? [
+        { to: "/request/new", label: "New request", icon: FilePlus2 },
+        { to: "/buyer/requests", label: "My requests", icon: ClipboardList },
+      ]
+    : []),
 ];
 
 export default function BuyerHome() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ openReq: 0, activeOrd: 0, delivered: 0 });
+  const [stats, setStats] = useState({ active: 0, delivered: 0, spent: 0 });
   const [recent, setRecent] = useState<any[]>([]);
 
   useEffect(() => {
     if (!user) return;
     const load = async () => {
-      const [reqs, ords] = await Promise.all([
-        supabase.from("requests").select("id,part_description,device_model_text,status,urgency,created_at").eq("buyer_id", user.id).order("created_at", { ascending: false }).limit(5),
-        supabase.from("orders").select("id,order_number,status,buyer_price,created_at").eq("buyer_id", user.id),
-      ]);
-      const open = reqs.data?.filter((r) => r.status === "open" || r.status === "quoted").length ?? 0;
-      const active = ords.data?.filter((o) => !["delivered", "cancelled"].includes(o.status)).length ?? 0;
-      const delivered = ords.data?.filter((o) => o.status === "delivered").length ?? 0;
-      setStats({ openReq: open, activeOrd: active, delivered });
-      setRecent(reqs.data ?? []);
+      const { data } = await supabase
+        .from("marketplace_orders")
+        .select("id,order_number,total_bdt,payment_status,created_at")
+        .eq("buyer_id", user.id)
+        .order("created_at", { ascending: false });
+      const rows = data ?? [];
+      setStats({
+        active: rows.filter((o) => o.payment_status !== "paid" && o.payment_status !== "cancelled").length,
+        delivered: rows.filter((o) => o.payment_status === "paid").length,
+        spent: rows.reduce((s, o) => s + Number(o.total_bdt ?? 0), 0),
+      });
+      setRecent(rows.slice(0, 5));
     };
     load();
   }, [user]);
@@ -42,15 +50,15 @@ export default function BuyerHome() {
   return (
     <DashboardShell navItems={NAV} title="Buyer dashboard">
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon={Inbox} label="Open requests" value={stats.openReq} />
-        <StatCard icon={Zap} label="Active orders" value={stats.activeOrd} />
-        <StatCard icon={Star} label="Delivered" value={stats.delivered} />
+        <StatCard icon={Zap} label="Active orders" value={stats.active} />
+        <StatCard icon={Star} label="Completed" value={stats.delivered} />
+        <StatCard icon={Inbox} label="Total spent" value={formatBDT(stats.spent)} />
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold">Recent requests</h2>
+        <h2 className="font-display text-lg font-semibold">Recent orders</h2>
         <Button asChild size="sm" className="bg-gradient-primary shadow-glow">
-          <Link to="/request/new"><Plus className="mr-1 h-4 w-4" /> New request</Link>
+          <Link to="/shop"><ShoppingBag className="mr-1 h-4 w-4" /> Shop parts</Link>
         </Button>
       </div>
 
@@ -62,29 +70,29 @@ export default function BuyerHome() {
                 <Inbox className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-medium">No requests yet</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Submit your first part request to get matched with verified suppliers.</p>
+                <h3 className="font-medium">No orders yet</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Browse screens, batteries and charging ports from verified sellers. Pay cash on delivery.
+                </p>
               </div>
               <Button asChild className="mt-2 bg-gradient-primary shadow-glow">
-                <Link to="/request/new">Request a part</Link>
+                <Link to="/shop">Browse the shop</Link>
               </Button>
             </CardContent>
           </Card>
         ) : (
-          recent.map((r) => (
-            <Link key={r.id} to={`/buyer/requests/${r.id}`} className="block">
+          recent.map((o) => (
+            <Link key={o.id} to={`/account/orders/${o.id}`} className="block">
               <Card className="surface-card group transition-all hover:border-primary/40 hover:shadow-glow">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate font-medium">{r.device_model_text}</span>
+                      <span className="truncate font-mono text-sm font-medium">{o.order_number}</span>
                       <span className="text-muted-foreground">·</span>
-                      <span className="truncate text-sm text-muted-foreground">{r.part_description}</span>
+                      <span className="text-sm">{formatBDT(Number(o.total_bdt))}</span>
                     </div>
-                    <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                      <StatusBadge kind="request" value={r.status} />
-                      <span>Urgency: {r.urgency}</span>
-                      <span>· {timeAgo(r.created_at)}</span>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {o.payment_status === "cod_pending" ? "Cash on delivery" : o.payment_status} · {timeAgo(o.created_at)}
                     </div>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
