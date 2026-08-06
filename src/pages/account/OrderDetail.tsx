@@ -6,8 +6,11 @@ import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatBDT, timeAgo } from "@/lib/format";
-import { Loader2, Package } from "lucide-react";
+import { Loader2, Package, MessageCircle } from "lucide-react";
+import { supportWaLink } from "@/config/site";
+
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -117,8 +120,32 @@ export default function OrderDetail() {
                 <div className="flex justify-between border-t border-border pt-2 font-display text-base font-bold">
                   <span>Total</span><span className="text-primary">{formatBDT(order.total_bdt)}</span>
                 </div>
+                {order.payment_method === "cod" && (
+                  <p className="pt-1 text-xs text-muted-foreground">
+                    Pay {formatBDT(order.total_bdt)} in cash to the courier on delivery.
+                  </p>
+                )}
               </CardContent>
             </Card>
+
+            <Card className="surface-card">
+              <CardContent className="space-y-3 p-4 text-sm">
+                <h2 className="font-semibold">Need help with this order?</h2>
+                <p className="text-xs text-muted-foreground">
+                  Message our support desk on WhatsApp — your order number is filled in already.
+                </p>
+                <Button asChild variant="outline" size="sm" className="w-full">
+                  <a
+                    href={supportWaLink(`Hi Telecom.bd, I need help with order ${order.order_number ?? order.id.slice(0, 8)}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className="mr-1 h-4 w-4" /> WhatsApp support
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
+
           </div>
         </div>
       </section>

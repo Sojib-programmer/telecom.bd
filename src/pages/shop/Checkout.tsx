@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
-import { Loader2, Truck, Wallet } from "lucide-react";
+import { Loader2, Truck } from "lucide-react";
+
 import { toast } from "sonner";
 
 const schema = z.object({
@@ -28,8 +28,8 @@ export default function Checkout() {
   const { session } = useAuth();
   const { lines, subtotal, refresh } = useCart();
   const nav = useNavigate();
-  const [method, setMethod] = useState<"cod" | "online">("cod");
   const [submitting, setSubmitting] = useState(false);
+
   const [form, setForm] = useState({
     full_name: "",
     phone: "",
@@ -55,7 +55,7 @@ export default function Checkout() {
     }
     setSubmitting(true);
     const { data, error } = await supabase.rpc("checkout_cart", {
-      _payment_method: method,
+      _payment_method: "cod",
       _buyer_phone: parsed.data.phone,
       _shipping_address: {
         full_name: parsed.data.full_name,
@@ -70,12 +70,9 @@ export default function Checkout() {
       return;
     }
     await refresh();
-    if (method === "online") {
-      toast.info("Online payment isn't wired yet — order placed as pending.");
-    } else {
-      toast.success("Order placed! Sellers will pack & dispatch.");
-    }
+    toast.success("Order placed! Sellers will pack & dispatch.");
     nav(`/account/orders/${data}`);
+
   };
 
   return (
@@ -117,26 +114,18 @@ export default function Checkout() {
             <Card className="surface-card">
               <CardContent className="space-y-3 p-4">
                 <h2 className="font-semibold">Payment method</h2>
-                <RadioGroup value={method} onValueChange={(v) => setMethod(v as any)} className="space-y-2">
-                  <label className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-3 hover:border-primary/40">
-                    <RadioGroupItem value="cod" />
-                    <Truck className="h-5 w-5 text-primary" />
-                    <div className="flex-1">
-                      <div className="font-medium">Cash on delivery</div>
-                      <div className="text-xs text-muted-foreground">Pay the courier in cash on receipt.</div>
+                <div className="flex items-center gap-3 rounded-md border border-primary/40 bg-primary/5 p-3">
+                  <Truck className="h-5 w-5 text-primary" />
+                  <div className="flex-1">
+                    <div className="font-medium">Cash on delivery</div>
+                    <div className="text-xs text-muted-foreground">
+                      Pay the courier in cash when your parts arrive. Inspect before you pay — no advance payment needed.
                     </div>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-3 hover:border-primary/40">
-                    <RadioGroupItem value="online" />
-                    <Wallet className="h-5 w-5 text-primary" />
-                    <div className="flex-1">
-                      <div className="font-medium">Online payment</div>
-                      <div className="text-xs text-muted-foreground">bKash / card (coming soon — placed as pending).</div>
-                    </div>
-                  </label>
-                </RadioGroup>
+                  </div>
+                </div>
               </CardContent>
             </Card>
+
           </div>
 
           <Card className="surface-card h-fit">

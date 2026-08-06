@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
-import { Loader2, Package, Truck, CheckCircle2, Boxes, Wallet, Percent } from "lucide-react";
+import { Loader2, Package, Truck, CheckCircle2, Boxes, Wallet, Percent, MessageCircle } from "lucide-react";
+import { waLink } from "@/config/site";
+
 
 const TABS = [
   { key: "pending", label: "New" },
@@ -199,7 +201,22 @@ export default function SellerOrders() {
                         <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Mark delivered
                       </Button>
                     )}
+                    {o?.buyer_phone && (
+                      <Button size="sm" variant="outline" asChild>
+                        <a
+                          href={waLink(
+                            o.buyer_phone,
+                            `Assalamu alaikum${addr.name ? " " + addr.name : ""}, this is about your Telecom.bd order ${o.order_number} — ${i.title_snapshot} × ${i.qty}.`,
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MessageCircle className="mr-1 h-3.5 w-3.5" /> WhatsApp buyer
+                        </a>
+                      </Button>
+                    )}
                   </div>
+
                 </CardContent>
               </Card>
             );

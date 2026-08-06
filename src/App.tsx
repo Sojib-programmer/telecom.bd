@@ -12,6 +12,8 @@ import Catalog from "./pages/Catalog";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import About from "./pages/About";
+import PolicyPage from "./pages/PolicyPage";
+
 import NotFound from "./pages/NotFound";
 import DashboardRouter from "./pages/DashboardRouter";
 
@@ -62,6 +64,11 @@ const App = () => (
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/about" element={<About />} />
+            <Route path="/policies/returns" element={<PolicyPage slug="returns" />} />
+            <Route path="/policies/shipping" element={<PolicyPage slug="shipping" />} />
+            <Route path="/policies/terms" element={<PolicyPage slug="terms" />} />
+            <Route path="/policies/privacy" element={<PolicyPage slug="privacy" />} />
+
 
             {/* Marketplace */}
             <Route path="/shop" element={<Shop />} />

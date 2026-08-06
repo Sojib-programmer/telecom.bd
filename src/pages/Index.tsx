@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import heroImg from "@/assets/hero-parts.jpg";
 import { Seo } from "@/components/Seo";
+import { SITE, supportWaLink } from "@/config/site";
 
 const CATEGORIES = [
   { icon: Smartphone,      label: "Screens",          desc: "LCD / OLED" },
@@ -21,10 +22,10 @@ const CATEGORIES = [
 ];
 
 const STEPS = [
-  { n: "01", title: "Submit Request", desc: "Device model + part. Set urgency. 30 seconds." },
-  { n: "02", title: "Auto-Match",     desc: "Engine ranks verified suppliers by price, speed, reliability." },
-  { n: "03", title: "Compare Quotes", desc: "Multiple suppliers respond. Pick the best price + ETA." },
-  { n: "04", title: "Pay & Receive",  desc: "bKash / Nagad / cash. Track until delivered." },
+  { n: "01", title: "Search the shop",  desc: "Filter by brand, model, part and quality tier." },
+  { n: "02", title: "Add to cart",      desc: "Buy from multiple verified sellers in one order." },
+  { n: "03", title: "Cash on delivery", desc: "Inspect the parts, then pay the courier. No advance." },
+  { n: "04", title: "Track to your door", desc: "Every item shows packed, shipped and delivered status." },
 ];
 
 export default function Index() {
@@ -33,14 +34,14 @@ export default function Index() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    nav(`/request/new?q=${encodeURIComponent(q)}`);
+    nav(`/shop?q=${encodeURIComponent(q)}`);
   };
 
   return (
     <PublicLayout>
       <Seo
-        title="Telecom.bd — Phone Part Sourcing for Repair Shops in Bangladesh"
-        description="On-demand sourcing of mobile phone repair parts in Bangladesh. Submit a request, get instant quotes from verified wholesale suppliers. Same-day delivery in Dhaka."
+        title="Telecom.bd — Buy Mobile Repair Parts Online in Bangladesh"
+        description="Marketplace for mobile phone repair parts in Bangladesh. Screens, batteries, charging ports and more from verified sellers. Cash on delivery nationwide."
         path="/"
       />
       {/* HERO */}
@@ -51,14 +52,14 @@ export default function Index() {
         <div className="container relative grid items-center gap-12 py-16 md:grid-cols-2 md:py-24">
           <div className="animate-fade-in">
             <Badge variant="secondary" className="mb-5 border border-primary/30 bg-primary/10 text-primary">
-              <Zap className="mr-1 h-3 w-3" /> Bangladesh's repair supply network
+              <Zap className="mr-1 h-3 w-3" /> Bangladesh's repair parts marketplace
             </Badge>
             <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-              Find any phone part<br />
-              in <span className="text-gradient-primary">minutes.</span>
+              Phone parts,<br />
+              <span className="text-gradient-primary">cash on delivery.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base text-muted-foreground md:text-lg">
-              On-demand sourcing for repair shops & technicians. Submit a request, get instant quotes from verified wholesale suppliers — no inventory, no market searching.
+              Screens, batteries, charging ports and boards from verified wholesale sellers across Bangladesh. Order online, inspect on arrival, pay the courier.
             </p>
 
             <form onSubmit={submit} className="mt-8 flex max-w-xl gap-2 rounded-lg border border-border bg-card p-2 shadow-elevated">
@@ -66,18 +67,19 @@ export default function Index() {
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder='e.g. "iPhone 11 screen, urgent"'
+                placeholder='e.g. "iPhone 11 screen"'
                 className="border-0 bg-transparent text-base focus-visible:ring-0"
+                aria-label="Search parts"
               />
               <Button type="submit" className="bg-gradient-primary shadow-glow hover:opacity-90">
-                Request Part <ArrowRight className="ml-1 h-4 w-4" />
+                Search parts <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
             </form>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Verified suppliers only</span>
-              <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary" /> Avg 12 min first quote</span>
-              <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-primary" /> Same-day in Dhaka</span>
+              <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Verified sellers only</span>
+              <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-primary" /> Cash on delivery</span>
+              <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary" /> Free shipping over ৳3,000</span>
             </div>
           </div>
 
@@ -96,10 +98,12 @@ export default function Index() {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card/90 p-3 backdrop-blur">
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Live request</div>
-                  <div className="text-sm font-medium">iPhone 13 OLED · Urgent · Dhanmondi</div>
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Shop now</div>
+                  <div className="text-sm font-medium">Screens · Batteries · Charging ports</div>
                 </div>
-                <Badge className="bg-status-quoted/20 text-status-quoted">3 quotes</Badge>
+                <Button size="sm" asChild className="bg-gradient-primary">
+                  <Link to="/shop">Browse</Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -109,21 +113,21 @@ export default function Index() {
       {/* TRUST STRIP */}
       <section className="border-y border-border/60 bg-secondary/30">
         <div className="container grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4">
-          <Stat value="240+" label="Verified suppliers" />
+          <Stat value="COD" label="Pay on delivery" />
           <Stat value="6" label="Part categories" />
-          <Stat value="< 15 min" label="Avg quote time" />
-          <Stat value="64" label="Districts covered" />
+          <Stat value="64" label="Districts delivered" />
+          <Stat value="৳3,000" label="Free shipping over" />
         </div>
       </section>
 
       {/* CATEGORIES */}
       <section className="container py-16 md:py-24">
-        <SectionTitle eyebrow="Catalog" title="What we source" />
+        <SectionTitle eyebrow="Catalog" title="What we stock" />
         <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
           {CATEGORIES.map((c) => (
             <Link
               key={c.label}
-              to="/catalog"
+              to={`/shop?q=${encodeURIComponent(c.label)}`}
               className="surface-card group flex flex-col items-start gap-3 p-5 transition-all hover:border-primary/50 hover:shadow-glow"
             >
               <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary group-hover:bg-primary/20">
@@ -141,7 +145,7 @@ export default function Index() {
       {/* HOW IT WORKS */}
       <section className="border-y border-border/60 bg-secondary/20 py-16 md:py-24">
         <div className="container">
-          <SectionTitle eyebrow="Workflow" title="From request to delivery" />
+          <SectionTitle eyebrow="Workflow" title="From cart to doorstep" />
           <div className="mt-12 grid gap-4 md:grid-cols-4">
             {STEPS.map((s) => (
               <div key={s.n} className="surface-card relative p-6">
@@ -159,20 +163,21 @@ export default function Index() {
         <div className="grid gap-6 md:grid-cols-2">
           <ChannelCard
             icon={MessageCircle}
-            title="Order via WhatsApp"
-            desc="Talk to our sourcing desk directly. Send photos, get quotes."
+            title="Order help on WhatsApp"
+            desc="Can't find a part? Send us a photo and we'll source it."
             cta="Open WhatsApp"
-            href="https://wa.me/8801700000000?text=I%20need%20a%20phone%20part"
+            href={supportWaLink("Hi Telecom.bd, I need help finding a phone part.")}
           />
           <ChannelCard
             icon={Send}
             title="Join Technician Network"
-            desc="Real-time market prices, urgent requests, supplier deals."
+            desc="Real-time market prices, new stock alerts, seller deals."
             cta="Join Telegram"
-            href="https://t.me/telecombd"
+            href={`https://t.me/${SITE.supportTelegram}`}
           />
         </div>
       </section>
+
 
       {/* FOR SUPPLIERS CTA */}
       <section className="container pb-16 md:pb-24">
