@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
-import { Loader2, Truck, Wallet } from "lucide-react";
+import { Loader2, Truck } from "lucide-react";
+
 import { toast } from "sonner";
 
 const schema = z.object({
