@@ -55,7 +55,7 @@ export default function Checkout() {
     }
     setSubmitting(true);
     const { data, error } = await supabase.rpc("checkout_cart", {
-      _payment_method: method,
+      _payment_method: "cod",
       _buyer_phone: parsed.data.phone,
       _shipping_address: {
         full_name: parsed.data.full_name,
