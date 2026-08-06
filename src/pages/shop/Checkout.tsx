@@ -70,12 +70,9 @@ export default function Checkout() {
       return;
     }
     await refresh();
-    if (method === "online") {
-      toast.info("Online payment isn't wired yet — order placed as pending.");
-    } else {
-      toast.success("Order placed! Sellers will pack & dispatch.");
-    }
+    toast.success("Order placed! Sellers will pack & dispatch.");
     nav(`/account/orders/${data}`);
+
   };
 
   return (
