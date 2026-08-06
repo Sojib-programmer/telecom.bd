@@ -38,7 +38,7 @@ export default function BuyerHome() {
         .order("created_at", { ascending: false });
       const rows = data ?? [];
       setStats({
-        active: rows.filter((o) => o.payment_status !== "paid" && o.payment_status !== "cancelled").length,
+        active: rows.filter((o) => o.payment_status !== "paid" && o.payment_status !== "refunded").length,
         delivered: rows.filter((o) => o.payment_status === "paid").length,
         spent: rows.reduce((s, o) => s + Number(o.total_bdt ?? 0), 0),
       });
