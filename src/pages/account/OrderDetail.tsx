@@ -6,8 +6,11 @@ import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatBDT, timeAgo } from "@/lib/format";
-import { Loader2, Package } from "lucide-react";
+import { Loader2, Package, MessageCircle } from "lucide-react";
+import { supportWaLink } from "@/config/site";
+
 
 export default function OrderDetail() {
   const { id } = useParams();
