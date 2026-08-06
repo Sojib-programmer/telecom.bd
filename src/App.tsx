@@ -12,6 +12,8 @@ import Catalog from "./pages/Catalog";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import About from "./pages/About";
+import PolicyPage from "./pages/PolicyPage";
+
 import NotFound from "./pages/NotFound";
 import DashboardRouter from "./pages/DashboardRouter";
 
