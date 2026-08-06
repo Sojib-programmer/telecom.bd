@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { MessageCircle, Send, MapPin, Mail } from "lucide-react";
+import { SITE, supportWaLink } from "@/config/site";
+
 
 export function SiteFooter() {
   return (
