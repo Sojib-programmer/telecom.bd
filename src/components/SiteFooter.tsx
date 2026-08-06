@@ -25,13 +25,35 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h4 className="mb-3 text-sm font-semibold">Channels</h4>
+          <h4 className="mb-3 text-sm font-semibold">Help & Policies</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4" /> WhatsApp Order Line</li>
-            <li className="flex items-center gap-2"><Send className="h-4 w-4" /> Telegram Network</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> support@telecom.bd</li>
+            <li>
+              <a
+                href={supportWaLink("Hi Telecom.bd, I need help with an order.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-foreground"
+              >
+                <MessageCircle className="h-4 w-4" /> WhatsApp support
+              </a>
+            </li>
+            <li>
+              <a href={`https://t.me/${SITE.supportTelegram}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-foreground">
+                <Send className="h-4 w-4" /> Telegram Network
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${SITE.supportEmail}`} className="flex items-center gap-2 hover:text-foreground">
+                <Mail className="h-4 w-4" /> {SITE.supportEmail}
+              </a>
+            </li>
+            <li><Link to="/policies/shipping" className="hover:text-foreground">Shipping & Delivery</Link></li>
+            <li><Link to="/policies/returns" className="hover:text-foreground">Return & Refund</Link></li>
+            <li><Link to="/policies/terms" className="hover:text-foreground">Terms of Service</Link></li>
+            <li><Link to="/policies/privacy" className="hover:text-foreground">Privacy Policy</Link></li>
           </ul>
         </div>
+
         <div>
           <h4 className="mb-3 text-sm font-semibold">Registered Office</h4>
           <address className="not-italic text-sm text-muted-foreground">
