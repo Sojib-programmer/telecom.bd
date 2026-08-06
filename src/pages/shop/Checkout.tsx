@@ -28,8 +28,8 @@ export default function Checkout() {
   const { session } = useAuth();
   const { lines, subtotal, refresh } = useCart();
   const nav = useNavigate();
-  const [method, setMethod] = useState<"cod" | "online">("cod");
   const [submitting, setSubmitting] = useState(false);
+
   const [form, setForm] = useState({
     full_name: "",
     phone: "",
