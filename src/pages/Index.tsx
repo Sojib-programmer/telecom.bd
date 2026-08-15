@@ -118,7 +118,7 @@ export default function Index() {
       <section className="border-y border-border/60 bg-secondary/30">
         <div className="container grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4">
           <Stat value="COD" label="Pay on delivery" />
-          <Stat value="6" label="Part categories" />
+          <Stat value="8" label="Product categories" />
           <Stat value="64" label="Districts delivered" />
           <Stat value="৳3,000" label="Free shipping over" />
         </div>
@@ -127,11 +127,12 @@ export default function Index() {
       {/* CATEGORIES */}
       <section className="container py-16 md:py-24">
         <SectionTitle eyebrow="Catalog" title="What we stock" />
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
           {CATEGORIES.map((c) => (
             <Link
               key={c.label}
-              to={`/shop?q=${encodeURIComponent(c.label)}`}
+              to={c.to}
+
               className="surface-card group flex flex-col items-start gap-3 p-5 transition-all hover:border-primary/50 hover:shadow-glow"
             >
               <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary group-hover:bg-primary/20">
