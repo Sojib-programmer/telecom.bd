@@ -87,9 +87,11 @@ export default function Shop() {
     () => (group === "all" ? categories : categories.filter((c) => c.category_group === group)),
     [categories, group],
   );
+  const groupCatIds = useMemo(() => groupCats.map((c) => c.id).join(","), [groupCats]);
 
   useEffect(() => {
     if (categories.length === 0 && group !== "all") return;
+    let cancelled = false;
     setLoading(true);
     let query = supabase
       .from("products")
@@ -100,12 +102,17 @@ export default function Shop() {
       .limit(60);
     if (q) query = query.ilike("title", `%${q}%`);
     if (category) query = query.eq("category_id", category);
-    else if (group !== "all") query = query.in("category_id", groupCats.map((c) => c.id));
+    else if (group !== "all") query = query.in("category_id", groupCatIds ? groupCatIds.split(",") : ["00000000-0000-0000-0000-000000000000"]);
     query.then(({ data }) => {
+      if (cancelled) return;
       setProducts((data as any) ?? []);
       setLoading(false);
     });
-  }, [q, category, group, categories.length, groupCats]);
+    return () => {
+      cancelled = true;
+    };
+  }, [q, category, group, categories.length, groupCatIds]);
+
 
   const update = (k: string, v: string) => {
     const next = new URLSearchParams(params);
