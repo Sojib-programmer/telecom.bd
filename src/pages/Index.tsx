@@ -7,19 +7,23 @@ import { Badge } from "@/components/ui/badge";
 import {
   Search, Zap, ShieldCheck, Truck, Smartphone, BatteryCharging,
   CircuitBoard, Camera, Cpu, Layers, ArrowRight, MessageCircle, Send, CheckCircle2,
+  Plug, Cable, Usb,
 } from "lucide-react";
 import heroImg from "@/assets/hero-parts.jpg";
 import { Seo } from "@/components/Seo";
 import { SITE, supportWaLink } from "@/config/site";
 
 const CATEGORIES = [
-  { icon: Smartphone,      label: "Screens",          desc: "LCD / OLED" },
-  { icon: BatteryCharging, label: "Batteries",        desc: "Original + copy" },
-  { icon: CircuitBoard,    label: "Charging IC",      desc: "Ports + flex" },
-  { icon: Layers,          label: "Back Panels",      desc: "Glass + housing" },
-  { icon: Camera,          label: "Cameras",          desc: "Front + rear" },
-  { icon: Cpu,             label: "Motherboard",      desc: "PMIC, audio IC" },
+  { icon: Smartphone,      label: "Phones",           desc: "New · refurb · used", to: "/shop/smartphones" },
+  { icon: Layers,          label: "Displays",         desc: "LCD / OLED",          to: "/shop?q=Display" },
+  { icon: BatteryCharging, label: "Batteries",        desc: "OEM + copy",          to: "/shop?q=Battery" },
+  { icon: Plug,            label: "Chargers",         desc: "20W – 33W fast",      to: "/shop?q=Charger" },
+  { icon: Cable,           label: "Cables",           desc: "Type-C · Lightning",  to: "/shop?q=Cable" },
+  { icon: Usb,             label: "OTG & adapters",   desc: "Dongles · readers",   to: "/shop?q=OTG" },
+  { icon: CircuitBoard,    label: "Charging IC",      desc: "Ports + flex",        to: "/shop?q=Charging" },
+  { icon: Camera,          label: "Cameras",          desc: "Front + rear",        to: "/shop?q=Camera" },
 ];
+
 
 const STEPS = [
   { n: "01", title: "Search the shop",  desc: "Filter by brand, model, part and quality tier." },
