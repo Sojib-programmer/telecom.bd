@@ -7,8 +7,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, LayoutDashboard, User as UserIcon, Wrench, ShoppingCart } from "lucide-react";
+import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import logoIcon from "@/assets/logo-icon.png";
 
 export function TopNav() {
   const { session, user, roles, signOut } = useAuth();
@@ -21,9 +22,13 @@ export function TopNav() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="container flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-8 w-8 place-items-center rounded-md bg-gradient-primary shadow-glow">
-            <Wrench className="h-4 w-4 text-primary-foreground" strokeWidth={2.5} />
-          </div>
+          <img
+            src={logoIcon}
+            alt="Telecom.bd logo"
+            className="h-9 w-9 rounded-lg shadow-glow"
+            width={36}
+            height={36}
+          />
           <span className="font-display text-lg font-bold tracking-tight">
             Telecom<span className="text-primary">.bd</span>
           </span>
