@@ -5,6 +5,7 @@ interface SeoProps {
   description: string;
   path: string;
   ogType?: string;
+  image?: string;
   jsonLd?: Record<string, unknown>;
 }
 
