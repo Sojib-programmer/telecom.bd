@@ -235,11 +235,11 @@ export default function ProductDetail() {
             {!outOfStock && (
               <div className="flex items-center gap-3">
                 <div className="flex items-center rounded-md border border-border">
-                  <Button variant="ghost" size="icon" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                  <Button variant="ghost" size="icon" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}>
                     <Minus className="h-4 w-4" />
                   </Button>
-                  <span className="w-10 text-center font-medium">{qty}</span>
-                  <Button variant="ghost" size="icon" onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
+                  <span className="w-10 text-center font-medium" aria-live="polite">{qty}</span>
+                  <Button variant="ghost" size="icon" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
