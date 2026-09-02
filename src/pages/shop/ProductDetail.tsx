@@ -158,6 +158,7 @@ export default function ProductDetail() {
                   <button
                     key={i}
                     onClick={() => setImgIdx(i)}
+                    aria-label={`Show image ${i + 1} of ${product.title}`}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded border-2 ${
                       i === imgIdx ? "border-primary" : "border-transparent"
                     }`}
