@@ -88,25 +88,25 @@ export default function Checkout() {
                 <h2 className="font-semibold">Shipping address</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <Label>Full name</Label>
-                    <Input value={form.full_name} onChange={setField("full_name")} maxLength={100} />
+                    <Label htmlFor="checkout-full-name">Full name</Label>
+                    <Input id="checkout-full-name" name="full_name" autoComplete="name" value={form.full_name} onChange={setField("full_name")} maxLength={100} />
                   </div>
                   <div>
-                    <Label>Phone (bKash preferred)</Label>
-                    <Input value={form.phone} onChange={setField("phone")} placeholder="017XXXXXXXX" maxLength={11} />
+                    <Label htmlFor="checkout-phone">Phone (bKash preferred)</Label>
+                    <Input id="checkout-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={setField("phone")} placeholder="017XXXXXXXX" maxLength={11} />
                   </div>
                   <div>
-                    <Label>District</Label>
-                    <Input value={form.district} onChange={setField("district")} maxLength={60} />
+                    <Label htmlFor="checkout-district">District</Label>
+                    <Input id="checkout-district" name="district" autoComplete="address-level1" value={form.district} onChange={setField("district")} maxLength={60} />
                   </div>
                 </div>
                 <div>
-                  <Label>Address</Label>
-                  <Textarea value={form.address} onChange={setField("address")} rows={2} maxLength={300} />
+                  <Label htmlFor="checkout-address">Address</Label>
+                  <Textarea id="checkout-address" name="address" autoComplete="street-address" value={form.address} onChange={setField("address")} rows={2} maxLength={300} />
                 </div>
                 <div>
-                  <Label>Order notes (optional)</Label>
-                  <Textarea value={form.notes} onChange={setField("notes")} rows={2} maxLength={500} />
+                  <Label htmlFor="checkout-notes">Order notes (optional)</Label>
+                  <Textarea id="checkout-notes" name="notes" value={form.notes} onChange={setField("notes")} rows={2} maxLength={500} />
                 </div>
               </CardContent>
             </Card>

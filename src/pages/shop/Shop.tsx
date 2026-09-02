@@ -122,15 +122,34 @@ export default function Shop() {
   };
 
   const path = CATALOGS.find((c) => c.key === group)?.path ?? "/shop";
+  const collectionJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: seo.heading,
+    description: seo.description,
+    url: `https://telecom.bd${path}`,
+    isPartOf: { "@type": "WebSite", name: "Telecom.bd", url: "https://telecom.bd/" },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: products.length,
+      itemListElement: products.slice(0, 20).map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `https://telecom.bd/shop/product/${p.slug ?? p.id}`,
+        name: p.title,
+      })),
+    },
+  };
 
   return (
     <PublicLayout>
-      <Seo title={seo.title} description={seo.description} path={path} />
+      <Seo title={seo.title} description={seo.description} path={path} jsonLd={collectionJsonLd} />
       <section className="container py-8">
         <div className="mb-5">
           <h1 className="font-display text-3xl font-bold tracking-tight">{seo.heading}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{seo.sub}</p>
         </div>
+
 
         <div className="mb-5 flex flex-wrap gap-1.5">
           {CATALOGS.map((c) => (
@@ -186,6 +205,10 @@ export default function Shop() {
             </CardContent>
           </Card>
         ) : (
+          <>
+          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
+            {seo.heading} · {products.length} listing{products.length === 1 ? "" : "s"}
+          </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {products.map((p) => (
               <Link key={p.id} to={`/shop/product/${p.slug ?? p.id}`}>
@@ -227,6 +250,7 @@ export default function Shop() {
               </Link>
             ))}
           </div>
+          </>
         )}
       </section>
     </PublicLayout>

@@ -100,14 +100,40 @@ export default function ProductDetail() {
 
   const outOfStock = product.stock_qty < 1;
   const canAdd = !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
+  const canonicalPath = `/shop/product/${product.slug ?? product.id}`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    image: product.images?.length ? product.images : undefined,
+    description: product.description ?? `${product.title} available in Bangladesh.`,
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
+    sku: product.sku ?? undefined,
+    offers: {
+      "@type": "Offer",
+      url: `https://telecom.bd${canonicalPath}`,
+      price: Number(product.price_bdt),
+      priceCurrency: "BDT",
+      availability: outOfStock
+        ? "https://schema.org/OutOfStock"
+        : "https://schema.org/InStock",
+      seller: seller?.business_name
+        ? { "@type": "Organization", name: seller.business_name }
+        : undefined,
+    },
+  };
 
   return (
     <PublicLayout>
       <Seo
         title={`${product.title} — Telecom.bd`}
         description={product.description?.slice(0, 155) ?? `Buy ${product.title} in Bangladesh. Verified seller, COD available.`}
-        path={`/shop/product/${product.slug ?? product.id}`}
+        path={canonicalPath}
+        ogType="product"
+        image={product.images?.[0]}
+        jsonLd={productJsonLd}
       />
+
       <section className="container py-8">
         <div className="mb-4 text-sm text-muted-foreground">
           <Link to="/shop" className="hover:text-foreground">Shop</Link>
@@ -132,6 +158,7 @@ export default function ProductDetail() {
                   <button
                     key={i}
                     onClick={() => setImgIdx(i)}
+                    aria-label={`Show image ${i + 1} of ${product.title}`}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded border-2 ${
                       i === imgIdx ? "border-primary" : "border-transparent"
                     }`}
@@ -208,11 +235,11 @@ export default function ProductDetail() {
             {!outOfStock && (
               <div className="flex items-center gap-3">
                 <div className="flex items-center rounded-md border border-border">
-                  <Button variant="ghost" size="icon" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                  <Button variant="ghost" size="icon" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}>
                     <Minus className="h-4 w-4" />
                   </Button>
-                  <span className="w-10 text-center font-medium">{qty}</span>
-                  <Button variant="ghost" size="icon" onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
+                  <span className="w-10 text-center font-medium" aria-live="polite">{qty}</span>
+                  <Button variant="ghost" size="icon" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>

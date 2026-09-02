@@ -5,6 +5,7 @@ interface SeoProps {
   description: string;
   path: string;
   ogType?: string;
+  image?: string;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -19,7 +20,7 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
   el.setAttribute("content", content);
 }
 
-export function Seo({ title, description, path, ogType, jsonLd }: SeoProps) {
+export function Seo({ title, description, path, ogType, image, jsonLd }: SeoProps) {
   const url = `https://telecom.bd${path}`;
   const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
 
@@ -32,6 +33,12 @@ export function Seo({ title, description, path, ogType, jsonLd }: SeoProps) {
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
     if (ogType) setMeta("property", "og:type", ogType);
+    if (image) {
+      const abs = image.startsWith("http") ? image : `https://telecom.bd${image}`;
+      setMeta("property", "og:image", abs);
+      setMeta("name", "twitter:image", abs);
+      setMeta("name", "twitter:card", "summary_large_image");
+    }
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -40,7 +47,8 @@ export function Seo({ title, description, path, ogType, jsonLd }: SeoProps) {
       document.head.appendChild(canonical);
     }
     canonical.href = url;
-  }, [title, description, url, ogType]);
+  }, [title, description, url, ogType, image]);
+
 
   useEffect(() => {
     if (!jsonLdText) return;
