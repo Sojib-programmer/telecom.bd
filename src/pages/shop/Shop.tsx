@@ -250,6 +250,7 @@ export default function Shop() {
               </Link>
             ))}
           </div>
+          </>
         )}
       </section>
     </PublicLayout>
