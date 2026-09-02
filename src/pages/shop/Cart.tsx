@@ -75,17 +75,17 @@ export default function Cart() {
                         </div>
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center rounded-md border border-border">
-                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => updateQty(l.id, l.qty - 1)}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Decrease quantity of ${p.title}`} onClick={() => updateQty(l.id, l.qty - 1)}>
                               <Minus className="h-3 w-3" />
                             </Button>
-                            <span className="w-8 text-center text-sm">{l.qty}</span>
-                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => updateQty(l.id, Math.min(p.stock_qty, l.qty + 1))}>
+                            <span className="w-8 text-center text-sm" aria-live="polite">{l.qty}</span>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Increase quantity of ${p.title}`} onClick={() => updateQty(l.id, Math.min(p.stock_qty, l.qty + 1))}>
                               <Plus className="h-3 w-3" />
                             </Button>
                           </div>
                           <div className="flex items-center gap-3">
                             <span className="font-display font-bold">{formatBDT(lineTotal)}</span>
-                            <Button variant="ghost" size="icon" onClick={() => removeLine(l.id)}>
+                            <Button variant="ghost" size="icon" aria-label={`Remove ${p.title} from cart`} onClick={() => removeLine(l.id)}>
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
                           </div>
