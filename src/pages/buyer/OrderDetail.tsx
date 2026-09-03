@@ -57,21 +57,16 @@ export default function OrderDetail() {
     if (!order || !user) return;
     if (!trxId.trim()) { toast.error("Enter transaction ID"); return; }
     setBusy(true);
-    const { error } = await supabase.from("orders").update({
-      payment_method: paymentMethod,
-      payment_reference: trxId.trim(),
-      status: "paid",
-      payment_confirmed_at: new Date().toISOString(),
-    }).eq("id", order.id);
-    if (!error) {
-      await supabase.from("order_status_events").insert({
-        order_id: order.id, from_status: "accepted", to_status: "paid",
-        changed_by: user.id, note: `Payment via ${paymentMethod} (${trxId.trim()})`,
-      });
-      toast.success("Payment recorded");
-    } else toast.error(error.message);
+    const { error } = await supabase.rpc("order_record_payment" as any, {
+      p_order_id: order.id,
+      p_method: paymentMethod,
+      p_reference: trxId.trim(),
+    } as any);
+    if (!error) toast.success("Payment recorded");
+    else toast.error(error.message);
     setBusy(false);
   };
+
 
   const submitRating = async () => {
     if (!order || !user) return;

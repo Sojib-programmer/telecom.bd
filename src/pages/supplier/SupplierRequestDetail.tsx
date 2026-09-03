@@ -38,12 +38,13 @@ export default function SupplierRequestDetail() {
     if (!user || !id) return;
     const load = async () => {
       const [s, r] = await Promise.all([
-        supabase.from("suppliers").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.rpc("my_supplier_profile" as any).maybeSingle(),
         supabase.from("requests").select("*").eq("id", id).maybeSingle(),
       ]);
-      setSupplier(s.data); setRequest(r.data);
-      if (s.data && r.data) {
-        const { data: existing } = await supabase.from("quotes").select("*").eq("request_id", r.data.id).eq("supplier_id", s.data.id).maybeSingle();
+      const sd = s.data as any;
+      setSupplier(sd); setRequest(r.data);
+      if (sd && r.data) {
+        const { data: existing } = await supabase.from("quotes").select("*").eq("request_id", r.data.id).eq("supplier_id", sd.id).maybeSingle();
         setExistingQuote(existing);
         // Get margin
         const { data: rules } = await supabase.from("commission_rules").select("margin_percent,urgency,category_id").eq("is_active", true);
@@ -68,7 +69,7 @@ export default function SupplierRequestDetail() {
       request_id: request.id,
       supplier_id: supplier.id,
       supplier_price: supplierPrice,
-      buyer_price: buyerPrice,
+      buyer_price: buyerPrice, // recomputed server-side by commission trigger
       margin_amount: margin,
       eta_hours: parsed.data.eta_hours,
       quality_tier: parsed.data.quality_tier,

@@ -1239,6 +1239,47 @@ export type Database = {
         Args: { _product_id: string; _qty: number }
         Returns: string
       }
+      admin_list_suppliers: {
+        Args: never
+        Returns: {
+          address: string | null
+          approval_status: Database["public"]["Enums"]["supplier_approval_status"]
+          availability_active: boolean
+          avg_response_time_minutes: number
+          banner_url: string | null
+          business_name: string
+          categories_supplied: string[]
+          cod_enabled: boolean
+          commission_percent_override: number | null
+          completed_orders: number
+          contact_phone: string
+          created_at: string
+          district: string
+          id: string
+          is_verified: boolean
+          logo_url: string | null
+          nid_url: string | null
+          on_time_orders: number
+          online_enabled: boolean
+          payout_details: Json | null
+          payout_method: string | null
+          rejection_reason: string | null
+          reliability_score: number
+          slug: string | null
+          telegram_chat_id: number | null
+          total_orders: number
+          trade_license_url: string | null
+          updated_at: string
+          user_id: string
+          whatsapp_number: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "suppliers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       checkout_cart: {
         Args: {
           _buyer_phone: string
@@ -1268,6 +1309,52 @@ export type Database = {
       mkt_commission_percent: {
         Args: { _category: string; _seller: string }
         Returns: number
+      }
+      my_supplier_profile: {
+        Args: never
+        Returns: {
+          address: string | null
+          approval_status: Database["public"]["Enums"]["supplier_approval_status"]
+          availability_active: boolean
+          avg_response_time_minutes: number
+          banner_url: string | null
+          business_name: string
+          categories_supplied: string[]
+          cod_enabled: boolean
+          commission_percent_override: number | null
+          completed_orders: number
+          contact_phone: string
+          created_at: string
+          district: string
+          id: string
+          is_verified: boolean
+          logo_url: string | null
+          nid_url: string | null
+          on_time_orders: number
+          online_enabled: boolean
+          payout_details: Json | null
+          payout_method: string | null
+          rejection_reason: string | null
+          reliability_score: number
+          slug: string | null
+          telegram_chat_id: number | null
+          total_orders: number
+          trade_license_url: string | null
+          updated_at: string
+          user_id: string
+          whatsapp_number: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "suppliers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      order_advance_status: { Args: { p_order_id: string }; Returns: string }
+      order_record_payment: {
+        Args: { p_method: string; p_order_id: string; p_reference: string }
+        Returns: undefined
       }
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
@@ -1331,12 +1418,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1360,11 +1447,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1385,11 +1472,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1410,11 +1497,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1427,11 +1514,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

@@ -40,16 +40,12 @@ export default function SupplierOrders() {
     };
     const to = next[currentStatus];
     if (!to) return;
-    const update: any = { status: to };
-    if (to === "delivered") update.delivered_at = new Date().toISOString();
-    const { error } = await supabase.from("orders").update(update).eq("id", orderId);
+    const { error } = await supabase.rpc("order_advance_status" as any, { p_order_id: orderId } as any);
     if (error) { toast.error(error.message); return; }
-    await supabase.from("order_status_events").insert({
-      order_id: orderId, from_status: currentStatus, to_status: to, changed_by: user!.id,
-    });
     toast.success(`Marked ${to}`);
     load();
   };
+
 
   return (
     <DashboardShell navItems={SUPPLIER_NAV} title="Orders">

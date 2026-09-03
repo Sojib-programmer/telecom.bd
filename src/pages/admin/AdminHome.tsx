@@ -29,15 +29,16 @@ export default function AdminHome() {
 
   const load = async () => {
     const [sup, req, ord] = await Promise.all([
-      supabase.from("suppliers").select("*", { count: "exact" }).eq("approval_status", "pending"),
+      supabase.rpc("admin_list_suppliers" as any),
       supabase.from("requests").select("id", { count: "exact", head: true }).in("status", ["open", "quoted"]),
       supabase.from("orders").select("buyer_price,status"),
     ]);
-    setPendingList(sup.data ?? []);
+    const pending = ((sup.data as any[]) ?? []).filter((s: any) => s.approval_status === "pending");
+    setPendingList(pending);
     const active = ord.data?.filter((o: any) => !["delivered","cancelled"].includes(o.status)).length ?? 0;
     const gmv = ord.data?.reduce((s: number, o: any) => s + Number(o.buyer_price), 0) ?? 0;
     setStats({
-      pendingSuppliers: sup.count ?? 0,
+      pendingSuppliers: pending.length,
       openRequests: req.count ?? 0,
       activeOrders: active,
       totalGmv: gmv,
