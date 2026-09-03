@@ -1280,6 +1280,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      buyer_dealt_with_supplier: {
+        Args: { _supplier_id: string }
+        Returns: boolean
+      }
       checkout_cart: {
         Args: {
           _buyer_phone: string
@@ -1300,6 +1304,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_my_supplier: { Args: { _supplier_id: string }; Returns: boolean }
       mark_item_delivered: { Args: { _item_id: string }; Returns: undefined }
       mark_item_packed: { Args: { _item_id: string }; Returns: undefined }
       mark_item_shipped: {
@@ -1359,6 +1364,10 @@ export type Database = {
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
         Returns: undefined
+      }
+      supplier_matched_request: {
+        Args: { _request_id: string }
+        Returns: boolean
       }
     }
     Enums: {
