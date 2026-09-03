@@ -13,7 +13,7 @@ export default function SupplierProfile() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("suppliers").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => setSupplier(data));
+    supabase.rpc("my_supplier_profile" as any).maybeSingle().then(({ data }) => setSupplier(data));
   }, [user]);
 
   const toggleAvail = async () => {

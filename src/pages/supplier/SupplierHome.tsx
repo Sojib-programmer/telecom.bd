@@ -28,7 +28,7 @@ export default function SupplierHome() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("suppliers").select("*").eq("user_id", user.id).maybeSingle()
+    supabase.rpc("my_supplier_profile" as any).maybeSingle()
       .then(({ data }) => { setSupplier(data); setLoading(false); });
   }, [user]);
 

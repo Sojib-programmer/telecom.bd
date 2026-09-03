@@ -38,7 +38,7 @@ export default function SupplierRequestDetail() {
     if (!user || !id) return;
     const load = async () => {
       const [s, r] = await Promise.all([
-        supabase.from("suppliers").select("*").eq("user_id", user.id).maybeSingle(),
+        supabase.rpc("my_supplier_profile" as any).maybeSingle(),
         supabase.from("requests").select("*").eq("id", id).maybeSingle(),
       ]);
       setSupplier(s.data); setRequest(r.data);
@@ -68,7 +68,7 @@ export default function SupplierRequestDetail() {
       request_id: request.id,
       supplier_id: supplier.id,
       supplier_price: supplierPrice,
-      buyer_price: buyerPrice,
+      buyer_price: buyerPrice, // recomputed server-side by commission trigger
       margin_amount: margin,
       eta_hours: parsed.data.eta_hours,
       quality_tier: parsed.data.quality_tier,

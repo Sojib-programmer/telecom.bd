@@ -12,7 +12,7 @@ import { ShieldCheck, Star, Pause, Play } from "lucide-react";
 export default function AdminSuppliers() {
   const [items, setItems] = useState<any[]>([]);
   const load = () =>
-    supabase.from("suppliers").select("*").order("created_at", { ascending: false }).then(({ data }) => setItems(data ?? []));
+    supabase.rpc("admin_list_suppliers" as any).then(({ data }) => setItems((data as any[]) ?? []));
   useEffect(() => { load(); }, []);
 
   const setStatus = async (s: any, status: "pending" | "approved" | "rejected" | "suspended") => {
