@@ -41,9 +41,10 @@ export default function SupplierRequestDetail() {
         supabase.rpc("my_supplier_profile" as any).maybeSingle(),
         supabase.from("requests").select("*").eq("id", id).maybeSingle(),
       ]);
-      setSupplier(s.data); setRequest(r.data);
-      if (s.data && r.data) {
-        const { data: existing } = await supabase.from("quotes").select("*").eq("request_id", r.data.id).eq("supplier_id", s.data.id).maybeSingle();
+      const sd = s.data as any;
+      setSupplier(sd); setRequest(r.data);
+      if (sd && r.data) {
+        const { data: existing } = await supabase.from("quotes").select("*").eq("request_id", r.data.id).eq("supplier_id", sd.id).maybeSingle();
         setExistingQuote(existing);
         // Get margin
         const { data: rules } = await supabase.from("commission_rules").select("margin_percent,urgency,category_id").eq("is_active", true);
