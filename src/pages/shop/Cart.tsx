@@ -13,18 +13,13 @@ export default function Cart() {
   const { lines, updateQty, removeLine, subtotal, loading } = useCart();
   const nav = useNavigate();
 
-  if (!session) {
-    return (
-      <PublicLayout>
-        <Seo title="Cart — Telecom.bd" description="Your cart" path="/cart" />
-        <div className="container flex min-h-[60vh] flex-col items-center justify-center gap-3">
-          <ShoppingCart className="h-10 w-10 text-muted-foreground" />
-          <p className="text-muted-foreground">Sign in to view your cart.</p>
-          <Button onClick={() => nav("/auth?redirect=/cart")}>Sign in</Button>
-        </div>
-      </PublicLayout>
-    );
-  }
+  const goToCheckout = () => {
+    if (!session) {
+      nav("/auth?redirect=" + encodeURIComponent("/checkout"));
+      return;
+    }
+    nav("/checkout");
+  };
 
   return (
     <PublicLayout>
@@ -112,8 +107,8 @@ export default function Cart() {
                   <span>Total</span>
                   <span className="text-primary">{formatBDT(subtotal)}</span>
                 </div>
-                <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={() => nav("/checkout")}>
-                  Checkout
+                <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
+                  {session ? "Checkout" : "Sign in to checkout"}
                 </Button>
                 <Button asChild variant="ghost" className="w-full">
                   <Link to="/shop">Continue shopping</Link>

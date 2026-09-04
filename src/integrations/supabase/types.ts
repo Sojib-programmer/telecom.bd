@@ -1361,6 +1361,17 @@ export type Database = {
         Args: { p_method: string; p_order_id: string; p_reference: string }
         Returns: undefined
       }
+      public_seller_card: {
+        Args: { _seller_id: string }
+        Returns: {
+          business_name: string
+          district: string
+          id: string
+          is_verified: boolean
+          reliability_score: number
+          slug: string
+        }[]
+      }
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
         Returns: undefined
