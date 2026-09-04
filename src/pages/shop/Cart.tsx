@@ -13,18 +13,13 @@ export default function Cart() {
   const { lines, updateQty, removeLine, subtotal, loading } = useCart();
   const nav = useNavigate();
 
-  if (!session) {
-    return (
-      <PublicLayout>
-        <Seo title="Cart — Telecom.bd" description="Your cart" path="/cart" />
-        <div className="container flex min-h-[60vh] flex-col items-center justify-center gap-3">
-          <ShoppingCart className="h-10 w-10 text-muted-foreground" />
-          <p className="text-muted-foreground">Sign in to view your cart.</p>
-          <Button onClick={() => nav("/auth?redirect=/cart")}>Sign in</Button>
-        </div>
-      </PublicLayout>
-    );
-  }
+  const goToCheckout = () => {
+    if (!session) {
+      nav("/auth?redirect=" + encodeURIComponent("/checkout"));
+      return;
+    }
+    nav("/checkout");
+  };
 
   return (
     <PublicLayout>
