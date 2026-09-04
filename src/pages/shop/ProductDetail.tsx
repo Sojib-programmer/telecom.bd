@@ -28,14 +28,15 @@ export default function ProductDetail() {
     if (!slug) return;
     (async () => {
       setLoading(true);
+      setLoadError(null);
       // Try slug first, then fall back to id
-      let { data } = await supabase
+      let { data, error } = await supabase
         .from("products")
         .select("*,category:categories(name,slug)")
         .eq("slug", slug)
         .eq("status", "active")
         .maybeSingle();
-      if (!data) {
+      if (!data && !error) {
         const res = await supabase
           .from("products")
           .select("*,category:categories(name,slug)")
@@ -43,15 +44,17 @@ export default function ProductDetail() {
           .eq("status", "active")
           .maybeSingle();
         data = res.data;
+        error = res.error;
+      }
+      if (error) {
+        setLoadError(error.message);
+        setLoading(false);
+        return;
       }
       setProduct(data);
       if (data?.seller_id) {
-        const { data: s } = await supabase
-          .from("suppliers")
-          .select("id,business_name,slug,district,reliability_score,is_verified")
-          .eq("id", data.seller_id)
-          .maybeSingle();
-        setSeller(s);
+        const { data: s } = await supabase.rpc("public_seller_card", { _seller_id: data.seller_id });
+        setSeller(Array.isArray(s) ? s[0] ?? null : s ?? null);
       }
       if (data?.id) {
         const { data: pc } = await supabase
@@ -65,10 +68,6 @@ export default function ProductDetail() {
   }, [slug]);
 
   const handleAdd = async () => {
-    if (!session) {
-      nav("/auth?redirect=" + encodeURIComponent(`/shop/product/${slug}`));
-      return;
-    }
     setAdding(true);
     const ok = await addToCart(product.id, qty);
     setAdding(false);

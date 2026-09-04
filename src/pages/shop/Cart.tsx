@@ -107,8 +107,8 @@ export default function Cart() {
                   <span>Total</span>
                   <span className="text-primary">{formatBDT(subtotal)}</span>
                 </div>
-                <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={() => nav("/checkout")}>
-                  Checkout
+                <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
+                  {session ? "Checkout" : "Sign in to checkout"}
                 </Button>
                 <Button asChild variant="ghost" className="w-full">
                   <Link to="/shop">Continue shopping</Link>
