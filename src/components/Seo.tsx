@@ -7,6 +7,7 @@ interface SeoProps {
   ogType?: string;
   image?: string;
   jsonLd?: Record<string, unknown>;
+  noIndex?: boolean;
 }
 
 
@@ -20,7 +21,7 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
   el.setAttribute("content", content);
 }
 
-export function Seo({ title, description, path, ogType, image, jsonLd }: SeoProps) {
+export function Seo({ title, description, path, ogType, image, jsonLd, noIndex }: SeoProps) {
   const url = `https://telecom.bd${path}`;
   const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : null;
 
@@ -47,7 +48,14 @@ export function Seo({ title, description, path, ogType, image, jsonLd }: SeoProp
       document.head.appendChild(canonical);
     }
     canonical.href = url;
-  }, [title, description, url, ogType, image]);
+
+    const existingRobots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (noIndex) {
+      setMeta("name", "robots", "noindex, nofollow");
+    } else if (existingRobots) {
+      existingRobots.remove();
+    }
+  }, [title, description, url, ogType, image, noIndex]);
 
 
   useEffect(() => {
