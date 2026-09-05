@@ -204,6 +204,13 @@ export default function Shop() {
               <div key={i} className="h-64 animate-pulse rounded-lg bg-secondary/40" />
             ))}
           </div>
+        ) : loadError ? (
+          <Card className="surface-card">
+            <CardContent className="py-16 text-center text-sm text-destructive">
+              We couldn't load the catalog right now. Please refresh the page.
+              <span className="mt-2 block text-xs text-muted-foreground">{loadError}</span>
+            </CardContent>
+          </Card>
         ) : products.length === 0 ? (
           <Card className="surface-card">
             <CardContent className="py-16 text-center text-sm text-muted-foreground">
