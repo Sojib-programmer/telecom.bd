@@ -22,6 +22,7 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
@@ -88,7 +89,9 @@ export default function ProductDetail() {
     return (
       <PublicLayout>
         <div className="container py-20 text-center">
-          <p className="text-muted-foreground">Product not found.</p>
+          <p className="text-muted-foreground">
+            {loadError ? `Could not load this product: ${loadError}` : "Product not found."}
+          </p>
           <Link to="/shop" className="mt-4 inline-block text-primary underline">
             Back to shop
           </Link>

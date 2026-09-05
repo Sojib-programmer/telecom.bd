@@ -69,6 +69,7 @@ export default function Shop() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string; category_group: string }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const q = params.get("q") ?? "";
   const category = params.get("cat") ?? "";
@@ -93,6 +94,7 @@ export default function Shop() {
     if (categories.length === 0 && group !== "all") return;
     let cancelled = false;
     setLoading(true);
+    setLoadError(null);
     let query = supabase
       .from("products")
       .select("id,title,slug,images,price_bdt,compare_at_price_bdt,stock_qty,quality_tier,brand,category_id")
@@ -103,8 +105,12 @@ export default function Shop() {
     if (q) query = query.ilike("title", `%${q}%`);
     if (category) query = query.eq("category_id", category);
     else if (group !== "all") query = query.in("category_id", groupCatIds ? groupCatIds.split(",") : ["00000000-0000-0000-0000-000000000000"]);
-    query.then(({ data }) => {
+    query.then(({ data, error }) => {
       if (cancelled) return;
+      if (error) {
+        setLoadError(error.message);
+        console.error("Shop product query failed", error);
+      }
       setProducts((data as any) ?? []);
       setLoading(false);
     });
