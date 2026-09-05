@@ -8,13 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatBDT } from "@/lib/format";
 import { useCart } from "@/hooks/useCart";
-import { useAuth } from "@/contexts/AuthContext";
 import { Loader2, Minus, Plus, Package, ShieldCheck, Truck, Store } from "lucide-react";
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const nav = useNavigate();
-  const { session } = useAuth();
   const { addToCart } = useCart();
   const [product, setProduct] = useState<any>(null);
   const [seller, setSeller] = useState<any>(null);
