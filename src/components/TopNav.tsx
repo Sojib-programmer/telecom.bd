@@ -7,8 +7,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart } from "lucide-react";
+import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart, Heart, MapPin, ListChecks } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import { NotificationBell } from "@/components/NotificationBell";
 import logoIcon from "@/assets/logo-icon.png";
 
 export function TopNav() {
@@ -45,7 +46,8 @@ export function TopNav() {
           )}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          {session && <NotificationBell />}
           <Button variant="ghost" size="icon" className="relative" onClick={() => nav("/cart")} aria-label="Cart">
             <ShoppingCart className="h-4 w-4" />
             {cartCount > 0 && (
