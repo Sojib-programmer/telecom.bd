@@ -90,7 +90,13 @@ export function TopNav() {
                   <UserIcon className="mr-2 h-4 w-4" /> Profile
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => nav("/account/orders")}>
-                  <ShoppingCart className="mr-2 h-4 w-4" /> My orders
+                  <ListChecks className="mr-2 h-4 w-4" /> My orders
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => nav("/account/saved")}>
+                  <Heart className="mr-2 h-4 w-4" /> Saved items
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => nav("/account/addresses")}>
+                  <MapPin className="mr-2 h-4 w-4" /> Addresses
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={async () => { await signOut(); nav("/"); }}>
