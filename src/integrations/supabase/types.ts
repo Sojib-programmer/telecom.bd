@@ -1417,6 +1417,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_marketplace_order_buyer: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
+      is_marketplace_order_seller: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
       is_my_supplier: { Args: { _supplier_id: string }; Returns: boolean }
       mark_item_delivered: { Args: { _item_id: string }; Returns: undefined }
       mark_item_packed: { Args: { _item_id: string }; Returns: undefined }
