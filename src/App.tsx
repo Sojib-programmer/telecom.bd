@@ -33,6 +33,9 @@ const Checkout = lazy(() => import("./pages/shop/Checkout"));
 const MyOrders = lazy(() => import("./pages/account/MyOrders"));
 const MyOrderDetail = lazy(() => import("./pages/account/OrderDetail"));
 const Profile = lazy(() => import("./pages/account/Profile"));
+const Saved = lazy(() => import("./pages/account/Saved"));
+const Addresses = lazy(() => import("./pages/account/Addresses"));
+const Notifications = lazy(() => import("./pages/account/Notifications"));
 
 const SupplierHome = lazy(() => import("./pages/supplier/SupplierHome"));
 const SupplierOnboarding = lazy(() => import("./pages/supplier/SupplierOnboarding"));
@@ -91,6 +94,9 @@ const App = () => (
               <Route path="/account/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/account/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
               <Route path="/account/orders/:id" element={<ProtectedRoute><MyOrderDetail /></ProtectedRoute>} />
+              <Route path="/account/saved" element={<ProtectedRoute><Saved /></ProtectedRoute>} />
+              <Route path="/account/addresses" element={<ProtectedRoute><Addresses /></ProtectedRoute>} />
+              <Route path="/account/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
 
               <Route path="/dashboard" element={<ProtectedRoute><DashboardRouter /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
