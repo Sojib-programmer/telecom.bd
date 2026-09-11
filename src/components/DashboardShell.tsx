@@ -21,9 +21,9 @@ function useNavBadges() {
       return;
     }
     let cancelled = false;
-    const calls: Promise<any>[] = [supabase.rpc("buyer_dashboard" as any)];
-    if (roles.includes("supplier")) calls.push(supabase.rpc("seller_dashboard" as any));
-    if (roles.includes("admin")) calls.push(supabase.rpc("admin_dashboard" as any));
+    const calls: Promise<any>[] = [Promise.resolve(supabase.rpc("buyer_dashboard" as any) as any)];
+    if (roles.includes("supplier")) calls.push(Promise.resolve(supabase.rpc("seller_dashboard" as any) as any));
+    if (roles.includes("admin")) calls.push(Promise.resolve(supabase.rpc("admin_dashboard" as any) as any));
     Promise.all(calls).then((results) => {
       if (cancelled) return;
       const merged: Record<string, number> = {};
