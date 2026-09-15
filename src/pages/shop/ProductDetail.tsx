@@ -87,9 +87,16 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <PublicLayout>
+        <Seo
+          title="Listing not available — Telecom.bd"
+          description="This listing is no longer available. Browse other phone parts and accessories on Telecom.bd."
+          path={location.pathname}
+          noIndex
+        />
         <div className="container py-20 text-center">
-          <p className="text-muted-foreground">
-            {loadError ? `Could not load this product: ${loadError}` : "Product not found."}
+          <h1 className="font-display text-2xl font-semibold">This listing isn't available</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            It may have sold out or been removed. Try the shop for similar parts.
           </p>
           <Link to="/shop" className="mt-4 inline-block text-primary underline">
             Back to shop
@@ -98,6 +105,7 @@ export default function ProductDetail() {
       </PublicLayout>
     );
   }
+
 
   const outOfStock = product.stock_qty < 1;
   const canAdd = !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
