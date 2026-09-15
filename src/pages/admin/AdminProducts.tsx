@@ -187,12 +187,9 @@ export default function AdminProducts() {
               <Card key={p.id} className="surface-card">
                 <CardContent className="flex flex-wrap items-center gap-4 p-4">
                   <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-secondary">
-                    {p.images?.[0] ? (
-                      <img src={p.images[0]} alt={p.title} className="h-full w-full object-cover" loading="lazy" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center"><Package className="h-5 w-5 text-muted-foreground" /></div>
-                    )}
+                    <ProductImage src={p.images?.[0]} alt={p.title} className="h-full w-full object-cover" />
                   </div>
+
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{p.title}</div>
                     <div className="text-xs text-muted-foreground">
