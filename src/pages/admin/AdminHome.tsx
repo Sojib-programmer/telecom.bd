@@ -4,18 +4,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { StatusBadge } from "@/components/StatusBadge";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
 import {
-  LayoutDashboard, Users, ListChecks, Percent, BarChart3, ShieldCheck, CheckCircle2, XCircle, Loader2, Package,
+  LayoutDashboard, Users, ListChecks, Percent, BarChart3, CheckCircle2, XCircle, Package, ShoppingBag, Tags, AlertTriangle,
 } from "lucide-react";
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard },
-  { to: "/admin/suppliers", label: "Suppliers", icon: Users },
-  { to: "/admin/products", label: "Product moderation", icon: Package },
+  { to: "/admin/suppliers", label: "Sellers", icon: Users },
+  { to: "/admin/products", label: "Listings", icon: Package },
+  { to: "/admin/categories", label: "Categories", icon: Tags },
   { to: "/admin/orders", label: "Orders", icon: ListChecks },
   { to: "/admin/commission", label: "Commission", icon: Percent },
   { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
@@ -24,25 +23,16 @@ const NAV = [
 export { NAV as ADMIN_NAV };
 
 export default function AdminHome() {
-  const [stats, setStats] = useState({ pendingSuppliers: 0, openRequests: 0, activeOrders: 0, totalGmv: 0 });
+  const [stats, setStats] = useState<Record<string, number>>({});
   const [pendingList, setPendingList] = useState<any[]>([]);
 
   const load = async () => {
-    const [sup, req, ord] = await Promise.all([
+    const [dash, sup] = await Promise.all([
+      supabase.rpc("admin_dashboard" as any),
       supabase.rpc("admin_list_suppliers" as any),
-      supabase.from("requests").select("id", { count: "exact", head: true }).in("status", ["open", "quoted"]),
-      supabase.from("orders").select("buyer_price,status"),
     ]);
-    const pending = ((sup.data as any[]) ?? []).filter((s: any) => s.approval_status === "pending");
-    setPendingList(pending);
-    const active = ord.data?.filter((o: any) => !["delivered","cancelled"].includes(o.status)).length ?? 0;
-    const gmv = ord.data?.reduce((s: number, o: any) => s + Number(o.buyer_price), 0) ?? 0;
-    setStats({
-      pendingSuppliers: pending.length,
-      openRequests: req.count ?? 0,
-      activeOrders: active,
-      totalGmv: gmv,
-    });
+    setStats((dash.data as Record<string, number>) ?? {});
+    setPendingList(((sup.data as any[]) ?? []).filter((s: any) => s.approval_status === "pending"));
   };
 
   useEffect(() => { load(); }, []);
@@ -55,23 +45,34 @@ export default function AdminHome() {
     }).eq("id", supplierId);
     if (error) { toast.error(error.message); return; }
     if (decision === "approved" && sup) {
-      // Grant supplier role
-      await supabase.from("user_roles").insert({ user_id: sup.user_id, role: "supplier" });
+      await supabase.rpc("admin_set_role" as any, { _user_id: sup.user_id, _role: "supplier", _grant: true });
     }
-    toast.success(`Supplier ${decision}`);
+    toast.success(`Seller ${decision}`);
     load();
   };
 
   return (
-    <DashboardShell navItems={NAV} title="Admin overview">
+    <DashboardShell
+      title="Admin overview"
+      subtitle="Everything happening on the marketplace today"
+      actions={
+        <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline"><Link to="/admin/products">Manage listings</Link></Button>
+          <Button asChild size="sm"><Link to="/admin/orders">Orders</Link></Button>
+        </div>
+      }
+    >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={Users} label="Pending suppliers" value={stats.pendingSuppliers} />
-        <Stat icon={ListChecks} label="Open requests" value={stats.openRequests} />
-        <Stat icon={Loader2} label="Active orders" value={stats.activeOrders} />
-        <Stat icon={Percent} label="Total GMV" value={formatBDT(stats.totalGmv)} />
+        <Stat icon={Users} label="Sellers waiting" value={stats.pending_suppliers ?? 0} />
+        <Stat icon={Package} label="Listings to review" value={stats.pending_products ?? 0} />
+        <Stat icon={AlertTriangle} label="Orders stuck 48h+" value={stats.stuck_orders ?? 0} />
+        <Stat icon={ShoppingBag} label="Sales this month" value={formatBDT(stats.month_gmv ?? 0)} />
+        <Stat icon={Percent} label="Commission this month" value={formatBDT(stats.month_commission ?? 0)} />
+        <Stat icon={Users} label="Active sellers" value={stats.sellers_active ?? 0} />
+        <Stat icon={ListChecks} label="Open part requests" value={stats.open_requests ?? 0} />
       </div>
 
-      <h2 className="mt-8 font-display text-lg font-semibold">Pending supplier approvals</h2>
+      <h2 className="mt-8 font-display text-lg font-semibold">Sellers waiting for approval</h2>
       <div className="mt-3 space-y-2">
         {pendingList.length === 0 ? (
           <Card className="surface-card"><CardContent className="py-8 text-center text-sm text-muted-foreground">No pending approvals.</CardContent></Card>
@@ -81,7 +82,7 @@ export default function AdminHome() {
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{s.business_name}</div>
                 <div className="text-xs text-muted-foreground">
-                  {s.district} · {s.contact_phone} · {(s.categories_supplied as string[]).join(", ")} · Applied {timeAgo(s.created_at)}
+                  {s.district} · {s.contact_phone} · {((s.categories_supplied as string[]) ?? []).join(", ")} · Applied {timeAgo(s.created_at)}
                 </div>
               </div>
               <Button size="sm" variant="outline" onClick={() => decide(s.id, "rejected")}>

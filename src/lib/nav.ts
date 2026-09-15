@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, ShoppingBag, ListChecks, Heart, MapPin, User as UserIcon, Bell,
-  Package, Percent, Users, BarChart3, Settings, Inbox, FilePlus2, ClipboardList,
+  Package, Percent, Users, BarChart3, Settings, Inbox, FilePlus2, ClipboardList, Tags,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/contexts/AuthContext";
@@ -53,7 +53,8 @@ export function buildNav(roles: AppRole[]): NavEntry[] {
     entries.push(
       { to: "/admin", label: "Admin home", icon: LayoutDashboard, section: "Admin" },
       { to: "/admin/suppliers", label: "Sellers", icon: Users, badgeKey: "pending_suppliers", section: "Admin" },
-      { to: "/admin/products", label: "Moderation", icon: Package, badgeKey: "pending_products", section: "Admin" },
+      { to: "/admin/products", label: "Listings", icon: Package, badgeKey: "pending_products", section: "Admin" },
+      { to: "/admin/categories", label: "Categories", icon: Tags, section: "Admin" },
       { to: "/admin/orders", label: "All orders", icon: ListChecks, section: "Admin" },
       { to: "/admin/commission", label: "Commission", icon: Percent, section: "Admin" },
       { to: "/admin/analytics", label: "Analytics", icon: BarChart3, section: "Admin" },

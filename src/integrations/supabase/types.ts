@@ -308,7 +308,9 @@ export type Database = {
           notes: string | null
           order_number: string | null
           paid_at: string | null
+          payment_channel: string | null
           payment_method: Database["public"]["Enums"]["mkt_payment_method"]
+          payment_reference: string | null
           payment_status: Database["public"]["Enums"]["mkt_payment_status"]
           placed_at: string
           shipping_address: Json
@@ -325,7 +327,9 @@ export type Database = {
           notes?: string | null
           order_number?: string | null
           paid_at?: string | null
+          payment_channel?: string | null
           payment_method: Database["public"]["Enums"]["mkt_payment_method"]
+          payment_reference?: string | null
           payment_status?: Database["public"]["Enums"]["mkt_payment_status"]
           placed_at?: string
           shipping_address: Json
@@ -342,7 +346,9 @@ export type Database = {
           notes?: string | null
           order_number?: string | null
           paid_at?: string | null
+          payment_channel?: string | null
           payment_method?: Database["public"]["Enums"]["mkt_payment_method"]
+          payment_reference?: string | null
           payment_status?: Database["public"]["Enums"]["mkt_payment_status"]
           placed_at?: string
           shipping_address?: Json
@@ -1347,6 +1353,17 @@ export type Database = {
         Returns: string
       }
       admin_dashboard: { Args: never; Returns: Json }
+      admin_delete_supplier: {
+        Args: { _supplier_id: string }
+        Returns: undefined
+      }
+      admin_find_user: {
+        Args: { _email: string }
+        Returns: {
+          email: string
+          user_id: string
+        }[]
+      }
       admin_list_suppliers: {
         Args: never
         Returns: {
@@ -1388,6 +1405,21 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      admin_set_payment_status: {
+        Args: {
+          _order_id: string
+          _status: Database["public"]["Enums"]["mkt_payment_status"]
+        }
+        Returns: undefined
+      }
+      admin_set_role: {
+        Args: {
+          _grant: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
+      }
       buyer_cancel_order: {
         Args: { _order_id: string; _reason?: string }
         Returns: undefined
@@ -1401,7 +1433,9 @@ export type Database = {
         Args: {
           _buyer_phone: string
           _notes?: string
+          _payment_channel?: string
           _payment_method: Database["public"]["Enums"]["mkt_payment_method"]
+          _payment_reference?: string
           _shipping_address: Json
         }
         Returns: string
