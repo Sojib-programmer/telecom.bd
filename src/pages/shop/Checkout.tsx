@@ -15,6 +15,7 @@ import { formatBDT } from "@/lib/format";
 import { Loader2, Truck, Smartphone } from "lucide-react";
 
 import { toast } from "sonner";
+import { WALLETS, shippingFor } from "@/config/site";
 
 const schema = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -24,7 +25,7 @@ const schema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
-import { WALLETS, shippingFor } from "@/config/site";
+
 
 
 export default function Checkout() {
