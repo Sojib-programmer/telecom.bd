@@ -45,6 +45,8 @@ export default function Checkout() {
     notes: "",
   });
 
+  const { feeFor } = useShipping();
+
   if (!session) return <Navigate to="/auth?redirect=/checkout" replace />;
 
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
