@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      cart_items: {
+        Row: {
+          cart_id: string
+          created_at: string
+          id: string
+          product_id: string
+          qty: number
+          unit_price_snapshot: number
+        }
+        Insert: {
+          cart_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+          qty: number
+          unit_price_snapshot: number
+        }
+        Update: {
+          cart_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          qty?: number
+          unit_price_snapshot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_cart_id_fkey"
+            columns: ["cart_id"]
+            isOneToOne: false
+            referencedRelation: "carts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carts: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -100,6 +163,145 @@ export type Database = {
           id?: string
           model_name?: string
           release_year?: number | null
+        }
+        Relationships: []
+      }
+      marketplace_order_items: {
+        Row: {
+          commission_amount_bdt: number
+          commission_percent: number
+          courier: string | null
+          created_at: string
+          delivered_at: string | null
+          fulfilment_status: Database["public"]["Enums"]["fulfilment_status"]
+          id: string
+          line_total_bdt: number
+          order_id: string
+          product_id: string
+          qty: number
+          seller_id: string
+          seller_payout_bdt: number
+          shipped_at: string | null
+          title_snapshot: string
+          tracking_code: string | null
+          unit_price_bdt: number
+          updated_at: string
+        }
+        Insert: {
+          commission_amount_bdt?: number
+          commission_percent?: number
+          courier?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          fulfilment_status?: Database["public"]["Enums"]["fulfilment_status"]
+          id?: string
+          line_total_bdt: number
+          order_id: string
+          product_id: string
+          qty: number
+          seller_id: string
+          seller_payout_bdt?: number
+          shipped_at?: string | null
+          title_snapshot: string
+          tracking_code?: string | null
+          unit_price_bdt: number
+          updated_at?: string
+        }
+        Update: {
+          commission_amount_bdt?: number
+          commission_percent?: number
+          courier?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          fulfilment_status?: Database["public"]["Enums"]["fulfilment_status"]
+          id?: string
+          line_total_bdt?: number
+          order_id?: string
+          product_id?: string
+          qty?: number
+          seller_id?: string
+          seller_payout_bdt?: number
+          shipped_at?: string | null
+          title_snapshot?: string
+          tracking_code?: string | null
+          unit_price_bdt?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketplace_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "marketplace_order_items_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_orders: {
+        Row: {
+          buyer_id: string
+          buyer_phone: string
+          created_at: string
+          id: string
+          notes: string | null
+          order_number: string | null
+          paid_at: string | null
+          payment_method: Database["public"]["Enums"]["mkt_payment_method"]
+          payment_status: Database["public"]["Enums"]["mkt_payment_status"]
+          placed_at: string
+          shipping_address: Json
+          shipping_fee_bdt: number
+          subtotal_bdt: number
+          total_bdt: number
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          buyer_phone: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          order_number?: string | null
+          paid_at?: string | null
+          payment_method: Database["public"]["Enums"]["mkt_payment_method"]
+          payment_status?: Database["public"]["Enums"]["mkt_payment_status"]
+          placed_at?: string
+          shipping_address: Json
+          shipping_fee_bdt?: number
+          subtotal_bdt: number
+          total_bdt: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          buyer_phone?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          order_number?: string | null
+          paid_at?: string | null
+          payment_method?: Database["public"]["Enums"]["mkt_payment_method"]
+          payment_status?: Database["public"]["Enums"]["mkt_payment_status"]
+          placed_at?: string
+          shipping_address?: Json
+          shipping_fee_bdt?: number
+          subtotal_bdt?: number
+          total_bdt?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -356,6 +558,94 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          brand: string | null
+          category_id: string | null
+          compare_at_price_bdt: number | null
+          created_at: string
+          description: string | null
+          device_model_id: string | null
+          id: string
+          images: string[]
+          min_order_qty: number
+          price_bdt: number
+          quality_tier: string | null
+          seller_id: string
+          sku: string | null
+          slug: string | null
+          status: Database["public"]["Enums"]["product_status"]
+          stock_qty: number
+          title: string
+          updated_at: string
+          weight_g: number | null
+        }
+        Insert: {
+          brand?: string | null
+          category_id?: string | null
+          compare_at_price_bdt?: number | null
+          created_at?: string
+          description?: string | null
+          device_model_id?: string | null
+          id?: string
+          images?: string[]
+          min_order_qty?: number
+          price_bdt: number
+          quality_tier?: string | null
+          seller_id: string
+          sku?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["product_status"]
+          stock_qty?: number
+          title: string
+          updated_at?: string
+          weight_g?: number | null
+        }
+        Update: {
+          brand?: string | null
+          category_id?: string | null
+          compare_at_price_bdt?: number | null
+          created_at?: string
+          description?: string | null
+          device_model_id?: string | null
+          id?: string
+          images?: string[]
+          min_order_qty?: number
+          price_bdt?: number
+          quality_tier?: string | null
+          seller_id?: string
+          sku?: string | null
+          slug?: string | null
+          status?: Database["public"]["Enums"]["product_status"]
+          stock_qty?: number
+          title?: string
+          updated_at?: string
+          weight_g?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_device_model_id_fkey"
+            columns: ["device_model_id"]
+            isOneToOne: false
+            referencedRelation: "device_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
@@ -628,24 +918,127 @@ export type Database = {
           },
         ]
       }
+      seller_commission_ledger: {
+        Row: {
+          amount_bdt: number
+          created_at: string
+          entry_type: Database["public"]["Enums"]["ledger_entry_type"]
+          id: string
+          invoice_id: string | null
+          order_item_id: string
+          period_month: string | null
+          seller_id: string
+          status: Database["public"]["Enums"]["ledger_status"]
+        }
+        Insert: {
+          amount_bdt: number
+          created_at?: string
+          entry_type: Database["public"]["Enums"]["ledger_entry_type"]
+          id?: string
+          invoice_id?: string | null
+          order_item_id: string
+          period_month?: string | null
+          seller_id: string
+          status?: Database["public"]["Enums"]["ledger_status"]
+        }
+        Update: {
+          amount_bdt?: number
+          created_at?: string
+          entry_type?: Database["public"]["Enums"]["ledger_entry_type"]
+          id?: string
+          invoice_id?: string | null
+          order_item_id?: string
+          period_month?: string | null
+          seller_id?: string
+          status?: Database["public"]["Enums"]["ledger_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_commission_ledger_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_commission_ledger_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_invoices: {
+        Row: {
+          created_at: string
+          due_date: string | null
+          id: string
+          paid_at: string | null
+          period_month: string
+          seller_id: string
+          status: Database["public"]["Enums"]["invoice_status"]
+          total_owed_bdt: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          paid_at?: string | null
+          period_month: string
+          seller_id: string
+          status?: Database["public"]["Enums"]["invoice_status"]
+          total_owed_bdt: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          paid_at?: string | null
+          period_month?: string
+          seller_id?: string
+          status?: Database["public"]["Enums"]["invoice_status"]
+          total_owed_bdt?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_invoices_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string | null
           approval_status: Database["public"]["Enums"]["supplier_approval_status"]
           availability_active: boolean
           avg_response_time_minutes: number
+          banner_url: string | null
           business_name: string
           categories_supplied: string[]
+          cod_enabled: boolean
+          commission_percent_override: number | null
           completed_orders: number
           contact_phone: string
           created_at: string
           district: string
           id: string
           is_verified: boolean
+          logo_url: string | null
           nid_url: string | null
           on_time_orders: number
+          online_enabled: boolean
+          payout_details: Json | null
+          payout_method: string | null
           rejection_reason: string | null
           reliability_score: number
+          slug: string | null
           telegram_chat_id: number | null
           total_orders: number
           trade_license_url: string | null
@@ -658,18 +1051,26 @@ export type Database = {
           approval_status?: Database["public"]["Enums"]["supplier_approval_status"]
           availability_active?: boolean
           avg_response_time_minutes?: number
+          banner_url?: string | null
           business_name: string
           categories_supplied?: string[]
+          cod_enabled?: boolean
+          commission_percent_override?: number | null
           completed_orders?: number
           contact_phone: string
           created_at?: string
           district: string
           id?: string
           is_verified?: boolean
+          logo_url?: string | null
           nid_url?: string | null
           on_time_orders?: number
+          online_enabled?: boolean
+          payout_details?: Json | null
+          payout_method?: string | null
           rejection_reason?: string | null
           reliability_score?: number
+          slug?: string | null
           telegram_chat_id?: number | null
           total_orders?: number
           trade_license_url?: string | null
@@ -682,18 +1083,26 @@ export type Database = {
           approval_status?: Database["public"]["Enums"]["supplier_approval_status"]
           availability_active?: boolean
           avg_response_time_minutes?: number
+          banner_url?: string | null
           business_name?: string
           categories_supplied?: string[]
+          cod_enabled?: boolean
+          commission_percent_override?: number | null
           completed_orders?: number
           contact_phone?: string
           created_at?: string
           district?: string
           id?: string
           is_verified?: boolean
+          logo_url?: string | null
           nid_url?: string | null
           on_time_orders?: number
+          online_enabled?: boolean
+          payout_details?: Json | null
+          payout_method?: string | null
           rejection_reason?: string | null
           reliability_score?: number
+          slug?: string | null
           telegram_chat_id?: number | null
           total_orders?: number
           trade_license_url?: string | null
@@ -775,12 +1184,38 @@ export type Database = {
     }
     Functions: {
       accept_quote: { Args: { _quote_id: string }; Returns: string }
+      add_to_cart: {
+        Args: { _product_id: string; _qty: number }
+        Returns: string
+      }
+      checkout_cart: {
+        Args: {
+          _buyer_phone: string
+          _notes?: string
+          _payment_method: Database["public"]["Enums"]["mkt_payment_method"]
+          _shipping_address: Json
+        }
+        Returns: string
+      }
+      generate_monthly_invoices: {
+        Args: { _period_month: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      mark_item_delivered: { Args: { _item_id: string }; Returns: undefined }
+      mark_item_shipped: {
+        Args: { _courier: string; _item_id: string; _tracking: string }
+        Returns: undefined
+      }
+      mkt_commission_percent: {
+        Args: { _category: string; _seller: string }
+        Returns: number
       }
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
@@ -789,7 +1224,24 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "supplier" | "buyer"
+      fulfilment_status:
+        | "pending"
+        | "packed"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+        | "returned"
+      invoice_status: "open" | "paid" | "overdue" | "void"
+      ledger_entry_type: "online_split" | "cod_owed"
+      ledger_status: "accrued" | "invoiced" | "paid" | "void"
       message_channel: "telegram" | "whatsapp" | "in_app"
+      mkt_payment_method: "online" | "cod"
+      mkt_payment_status:
+        | "pending"
+        | "paid"
+        | "cod_pending"
+        | "refunded"
+        | "failed"
       order_status:
         | "accepted"
         | "paid"
@@ -797,6 +1249,7 @@ export type Database = {
         | "dispatched"
         | "delivered"
         | "cancelled"
+      product_status: "draft" | "active" | "archived"
       quality_tier: "oem" | "high_copy" | "copy"
       quote_status: "pending" | "accepted" | "rejected" | "withdrawn"
       request_status: "open" | "quoted" | "accepted" | "closed" | "cancelled"
@@ -934,7 +1387,26 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "supplier", "buyer"],
+      fulfilment_status: [
+        "pending",
+        "packed",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "returned",
+      ],
+      invoice_status: ["open", "paid", "overdue", "void"],
+      ledger_entry_type: ["online_split", "cod_owed"],
+      ledger_status: ["accrued", "invoiced", "paid", "void"],
       message_channel: ["telegram", "whatsapp", "in_app"],
+      mkt_payment_method: ["online", "cod"],
+      mkt_payment_status: [
+        "pending",
+        "paid",
+        "cod_pending",
+        "refunded",
+        "failed",
+      ],
       order_status: [
         "accepted",
         "paid",
@@ -943,6 +1415,7 @@ export const Constants = {
         "delivered",
         "cancelled",
       ],
+      product_status: ["draft", "active", "archived"],
       quality_tier: ["oem", "high_copy", "copy"],
       quote_status: ["pending", "accepted", "rejected", "withdrawn"],
       request_status: ["open", "quoted", "accepted", "closed", "cancelled"],
