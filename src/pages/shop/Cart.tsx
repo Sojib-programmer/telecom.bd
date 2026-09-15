@@ -10,7 +10,7 @@ import { Minus, Plus, ShoppingCart, Trash2, Package } from "lucide-react";
 
 export default function Cart() {
   const { session } = useAuth();
-  const { lines, updateQty, removeLine, subtotal, loading } = useCart();
+  const { lines, updateQty, removeLine, subtotal, loading, error, refresh } = useCart();
   const nav = useNavigate();
 
   const goToCheckout = () => {
