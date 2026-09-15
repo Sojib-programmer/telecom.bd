@@ -154,7 +154,7 @@ export default function Auth() {
             <CardHeader>
               <CardTitle>{tab === "signin" ? "Welcome back" : "Create your account"}</CardTitle>
               <CardDescription>
-                {tab === "signin" ? "Sign in to manage requests and orders" : "Free for repair shops & technicians"}
+                {tab === "signin" ? "Sign in to track your orders and shop" : "Free for repair shops & technicians"}
               </CardDescription>
             </CardHeader>
             <CardContent>
