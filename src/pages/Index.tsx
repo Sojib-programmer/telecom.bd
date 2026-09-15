@@ -49,74 +49,76 @@ export default function Index() {
         path="/"
       />
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 grid-bg opacity-30" />
-        <div className="absolute right-[-10%] top-1/2 h-[600px] w-[600px] -translate-y-1/2 rounded-full bg-primary/10 blur-3xl" />
+      <section className="relative overflow-hidden border-b border-border/60">
+        <div className="absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.06),transparent_65%)]" />
 
-        <div className="container relative grid items-center gap-12 py-16 md:grid-cols-2 md:py-24">
-          <div className="animate-fade-in">
-            <Badge variant="secondary" className="mb-5 border border-primary/30 bg-primary/10 text-primary">
-              <Zap className="mr-1 h-3 w-3" /> Bangladesh's repair parts marketplace
-            </Badge>
-            <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-              Phone parts,<br />
-              <span className="text-gradient-primary">cash on delivery.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base text-muted-foreground md:text-lg">
-              Screens, batteries, charging ports and boards from verified wholesale sellers across Bangladesh. Order online, inspect on arrival, pay the courier.
-            </p>
+        <div className="container relative flex flex-col items-center py-20 text-center md:py-28">
+          <span className="inline-flex items-center rounded-full border border-border bg-secondary/60 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Bangladesh's repair parts marketplace
+          </span>
 
-            <form onSubmit={submit} className="mt-8 flex max-w-xl gap-2 rounded-lg border border-border bg-card p-2 shadow-elevated">
-              <Search className="ml-2 h-5 w-5 self-center text-muted-foreground" />
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder='e.g. "iPhone 11 screen"'
-                className="border-0 bg-transparent text-base focus-visible:ring-0"
-                aria-label="Search parts"
-              />
-              <Button type="submit" className="bg-gradient-primary shadow-glow hover:opacity-90">
-                Search parts <ArrowRight className="ml-1 h-4 w-4" />
-              </Button>
-            </form>
+          <h1 className="mt-7 max-w-3xl font-display text-4xl font-light leading-[1.08] tracking-tight md:text-6xl">
+            Authentic phone parts.
+            <br />
+            <span className="text-muted-foreground">Cash on delivery.</span>
+          </h1>
 
-            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Verified sellers only</span>
-              <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-primary" /> Cash on delivery</span>
-              <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-primary" /> Free shipping over ৳3,000</span>
-            </div>
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
+            Screens, batteries, charging ports and boards from verified wholesale sellers across Bangladesh. Order online, inspect on arrival, pay the courier.
+          </p>
+
+          <form onSubmit={submit} className="relative mt-9 w-full max-w-xl">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder='Search components or phones — e.g. "iPhone 11 screen"'
+              className="h-14 rounded-xl border-border bg-secondary/40 pl-11 pr-32 text-sm placeholder:text-muted-foreground/70"
+              aria-label="Search parts"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="secondary"
+              className="absolute right-2 top-1/2 h-10 -translate-y-1/2 rounded-lg border border-border px-4 text-xs font-medium"
+            >
+              Search <ArrowRight className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          </form>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] text-muted-foreground">
+            <span className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Verified sellers only</span>
+            <span className="flex items-center gap-1.5"><Truck className="h-3.5 w-3.5" /> Cash on delivery</span>
+            <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5" /> Free shipping over ৳3,000</span>
           </div>
 
-          <div className="relative animate-slide-up">
-            <div className="absolute -inset-4 rounded-2xl bg-gradient-primary opacity-20 blur-2xl" />
-            <div className="surface-card relative overflow-hidden">
-              <img
-                src={heroImg}
-                alt="Mobile phone repair parts on a workbench"
-                width={1536}
-                height={1024}
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-[3/2] w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card/90 p-3 backdrop-blur">
-                <div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Shop now</div>
-                  <div className="text-sm font-medium">Screens · Batteries · Charging ports</div>
-                </div>
-                <Button size="sm" asChild className="bg-gradient-primary">
-                  <Link to="/shop">Browse</Link>
-                </Button>
+          <div className="relative mt-16 w-full max-w-4xl overflow-hidden rounded-2xl border border-border">
+            <img
+              src={heroImg}
+              alt="Mobile phone repair parts on a workbench"
+              width={1536}
+              height={1024}
+              fetchPriority="high"
+              decoding="async"
+              className="aspect-[16/9] w-full object-cover opacity-90"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 bg-background/70 p-4 text-left backdrop-blur">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Shop now</div>
+                <div className="mt-1 text-sm">Screens · Batteries · Charging ports</div>
               </div>
+              <Button size="sm" variant="secondary" asChild className="border border-border">
+                <Link to="/shop">Browse</Link>
+              </Button>
             </div>
           </div>
         </div>
       </section>
 
       {/* TRUST STRIP */}
-      <section className="border-y border-border/60 bg-secondary/30">
-        <div className="container grid grid-cols-2 gap-y-6 py-8 md:grid-cols-4">
+      <section className="container py-10 md:py-14">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
           <Stat value="COD" label="Pay on delivery" />
           <Stat value="8" label="Product categories" />
           <Stat value="64" label="Districts delivered" />
@@ -125,27 +127,32 @@ export default function Index() {
       </section>
 
       {/* CATEGORIES */}
-      <section className="container py-16 md:py-24">
-        <SectionTitle eyebrow="Catalog" title="What we stock" />
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section className="container py-10 md:py-16">
+        <div className="flex items-end justify-between">
+          <h2 className="font-display text-xl font-medium md:text-2xl">What we stock</h2>
+          <Link to="/shop" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+            View all
+          </Link>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
           {CATEGORIES.map((c) => (
             <Link
               key={c.label}
               to={c.to}
-
-              className="surface-card group flex flex-col items-start gap-3 p-5 transition-all hover:border-primary/50 hover:shadow-glow"
+              className="group flex flex-col justify-between gap-8 rounded-2xl border border-border bg-card/40 p-5 transition-colors hover:border-border hover:bg-card"
             >
-              <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary group-hover:bg-primary/20">
-                <c.icon className="h-5 w-5" />
+              <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-secondary/60 text-muted-foreground transition-colors group-hover:text-foreground">
+                <c.icon className="h-4.5 w-4.5" strokeWidth={1.5} />
               </div>
               <div>
-                <div className="font-display font-semibold">{c.label}</div>
-                <div className="text-xs text-muted-foreground">{c.desc}</div>
+                <div className="text-sm font-medium">{c.label}</div>
+                <div className="mt-0.5 text-xs text-muted-foreground">{c.desc}</div>
               </div>
             </Link>
           ))}
         </div>
       </section>
+
 
       {/* HOW IT WORKS */}
       <section className="border-y border-border/60 bg-secondary/20 py-16 md:py-24">
