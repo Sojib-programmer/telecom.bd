@@ -23,6 +23,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     if (!slug) return;
