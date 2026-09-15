@@ -27,7 +27,16 @@ export default function Cart() {
       <section className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-bold">Your cart</h1>
 
-        {loading ? (
+        {error ? (
+          <Card className="surface-card">
+            <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+              <p className="text-sm text-muted-foreground">
+                We couldn't load your cart just now. Check your connection and try again.
+              </p>
+              <Button variant="outline" onClick={() => refresh()}>Try again</Button>
+            </CardContent>
+          </Card>
+        ) : loading ? (
           <div className="h-32 animate-pulse rounded-lg bg-secondary/40" />
         ) : lines.length === 0 ? (
           <Card className="surface-card">
