@@ -50,7 +50,7 @@ export default function Checkout() {
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const shipping = subtotal >= 3000 ? 0 : 80;
+  const shipping = shippingFor(subtotal);
 
   const submit = async () => {
     const parsed = schema.safeParse(form);
