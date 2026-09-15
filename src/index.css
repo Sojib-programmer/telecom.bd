@@ -69,14 +69,14 @@
 
 
     /* Sidebar (admin) */
-    --sidebar-background: 220 20% 6%;
-    --sidebar-foreground: 200 15% 90%;
-    --sidebar-primary: 184 95% 50%;
-    --sidebar-primary-foreground: 220 30% 8%;
-    --sidebar-accent: 220 16% 12%;
-    --sidebar-accent-foreground: 200 15% 96%;
-    --sidebar-border: 220 14% 14%;
-    --sidebar-ring: 184 95% 50%;
+    --sidebar-background: 220 10% 4%;
+    --sidebar-foreground: 210 10% 88%;
+    --sidebar-primary: 188 22% 80%;
+    --sidebar-primary-foreground: 220 14% 7%;
+    --sidebar-accent: 220 8% 10%;
+    --sidebar-accent-foreground: 210 12% 94%;
+    --sidebar-border: 220 8% 14%;
+    --sidebar-ring: 188 22% 70%;
   }
 
   /* Light mode kept for system pages (errors etc) but app defaults to dark */
