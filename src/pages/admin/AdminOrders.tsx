@@ -145,6 +145,11 @@ export default function AdminOrders() {
                       </div>
                     </div>
                     <Badge variant="outline" className={payTone[o.payment_status] ?? ""}>{o.payment_status}</Badge>
+                    {isDuplicate(o) && (
+                      <Badge variant="outline" className="border-destructive/40 bg-destructive/10 text-destructive">
+                        Duplicate transaction ID
+                      </Badge>
+                    )}
                     {o.payment_status !== "paid" && (
                       <Button size="sm" disabled={busy === o.id} onClick={() => setPayment(o.id, "paid")}>
                         <Check className="mr-1 h-3.5 w-3.5" /> Confirm payment
