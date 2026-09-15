@@ -24,11 +24,8 @@ const schema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
-const WALLETS = [
-  { value: "bkash", label: "bKash", number: "01700-000000" },
-  { value: "nagad", label: "Nagad", number: "01700-000000" },
-  { value: "rocket", label: "Rocket", number: "017000000001" },
-];
+import { WALLETS, shippingFor } from "@/config/site";
+
 
 export default function Checkout() {
   const { session } = useAuth();
