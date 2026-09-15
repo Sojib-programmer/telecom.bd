@@ -180,8 +180,17 @@ export default function Auth() {
                     <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
                       {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Sign in
                     </Button>
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      disabled={loading}
+                      className="w-full text-center text-xs text-muted-foreground underline hover:text-foreground"
+                    >
+                      Forgot password?
+                    </button>
                   </form>
                 </TabsContent>
+
 
                 <TabsContent value="signup">
                   <form onSubmit={handleSignUp} className="space-y-4 pt-4">
