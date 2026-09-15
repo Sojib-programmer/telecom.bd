@@ -29,6 +29,8 @@ export default function Auth() {
   const [tab, setTab] = useState(initialMode);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "" });
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+
   const { session } = useAuth();
   const nav = useNavigate();
 
@@ -133,8 +135,15 @@ export default function Auth() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {pendingEmail && (
+                <div className="mb-4 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-muted-foreground">
+                  We sent a confirmation link to <span className="font-medium text-foreground">{pendingEmail}</span>.
+                  Open it to activate your account, then sign in here.
+                </div>
+              )}
               <Tabs value={tab} onValueChange={setTab}>
                 <TabsList className="grid w-full grid-cols-2">
+
                   <TabsTrigger value="signin">Sign in</TabsTrigger>
                   <TabsTrigger value="signup">Sign up</TabsTrigger>
                 </TabsList>
