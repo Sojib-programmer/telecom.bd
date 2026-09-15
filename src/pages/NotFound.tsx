@@ -17,7 +17,7 @@ const NotFound = () => {
         title="Page not found — Telecom.bd"
         description="This page doesn't exist. Browse phone parts, batteries, displays and accessories on Telecom.bd."
         path={location.pathname}
-        noindex
+        noIndex
       />
       <section className="container flex min-h-[60vh] flex-col items-center justify-center gap-4 py-16 text-center">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">404</p>
