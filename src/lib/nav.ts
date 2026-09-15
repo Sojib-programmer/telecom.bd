@@ -42,6 +42,7 @@ export function buildNav(roles: AppRole[]): NavEntry[] {
       { to: "/supplier", label: "Seller home", icon: LayoutDashboard, section: "Selling" },
       { to: "/seller/products", label: "My listings", icon: Package, badgeKey: "pending_review", section: "Selling" },
       { to: "/seller/orders", label: "Orders to fulfil", icon: ListChecks, badgeKey: "to_pack", section: "Selling" },
+      { to: "/seller/payouts", label: "Payouts & commission", icon: Wallet, section: "Selling" },
       ...(FEATURES.requestForQuote
         ? [{ to: "/supplier/requests", label: "Open requests", icon: Inbox, section: "Selling" as const }]
         : []),
