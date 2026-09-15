@@ -172,14 +172,16 @@ export default function Index() {
 
       {/* CHANNELS */}
       <section className="container py-16 md:py-24">
-        <div className="grid gap-6 md:grid-cols-2">
-          <ChannelCard
-            icon={MessageCircle}
-            title="Order help on WhatsApp"
-            desc="Can't find a part? Send us a photo and we'll source it."
-            cta="Open WhatsApp"
-            href={supportWaLink("Hi Telecom.bd, I need help finding a phone part.")}
-          />
+        <div className={`grid gap-6 ${SUPPORT_WHATSAPP_IS_PLACEHOLDER ? "" : "md:grid-cols-2"}`}>
+          {!SUPPORT_WHATSAPP_IS_PLACEHOLDER && (
+            <ChannelCard
+              icon={MessageCircle}
+              title="Order help on WhatsApp"
+              desc="Can't find a part? Send us a photo and we'll source it."
+              cta="Open WhatsApp"
+              href={supportWaLink("Hi Telecom.bd, I need help finding a phone part.")}
+            />
+          )}
           <ChannelCard
             icon={Send}
             title="Join Technician Network"
@@ -191,27 +193,28 @@ export default function Index() {
       </section>
 
 
-      {/* FOR SUPPLIERS CTA */}
+      {/* FOR SELLERS CTA */}
       <section className="container pb-16 md:pb-24">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card/40 p-8 md:p-12">
-          <div className="relative grid items-center gap-8 md:grid-cols-[2fr_1fr]">
+        <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-primary/[0.04] p-7 md:p-10">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+          <div className="relative grid items-center gap-6 md:grid-cols-[2fr_1fr]">
             <div>
-              <Badge variant="secondary" className="mb-4 border border-border text-[10px] uppercase tracking-[0.16em]">For wholesale suppliers</Badge>
-              <h2 className="font-display text-2xl font-light md:text-4xl">Sell without showrooms.</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                Receive matched buyer requests in real time. Quote prices, fulfill orders, get paid. We handle demand, you handle stock.
+              <Badge variant="secondary" className="mb-3 border border-primary/30 bg-primary/10 text-[10px] uppercase tracking-[0.16em] text-primary">For sellers</Badge>
+              <h2 className="font-display text-2xl font-light md:text-4xl">Sell without a showroom.</h2>
+              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                List your stock, set your price, ship your own orders. Buyers pay cash on delivery and you settle commission monthly.
               </p>
-              <ul className="mt-6 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-                {["Free supplier listing", "Verified buyer leads", "Reliability score boosts visibility", "Telegram + WhatsApp alerts"].map((f) => (
+              <ul className="mt-5 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                {["Free to list, no monthly fee", "Commission only on what sells", "You ship, you keep the customer", "Monthly invoice, cash on delivery"].map((f) => (
                   <li key={f} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} /> {f}
+                    <CheckCircle2 className="h-4 w-4 text-primary/70" strokeWidth={1.5} /> {f}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="flex md:justify-end">
               <Button size="lg" asChild>
-                <Link to="/auth?mode=signup&role=supplier">Become a supplier <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/auth?mode=signup&role=supplier">Start selling <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
             </div>
           </div>
