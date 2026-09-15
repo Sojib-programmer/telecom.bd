@@ -108,10 +108,14 @@ const App = () => (
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
               {/* Buyer */}
-              <Route path="/request/new" element={<ProtectedRoute><NewRequest /></ProtectedRoute>} />
               <Route path="/buyer" element={<ProtectedRoute><BuyerHome /></ProtectedRoute>} />
-              <Route path="/buyer/requests" element={<ProtectedRoute><BuyerRequests /></ProtectedRoute>} />
-              <Route path="/buyer/requests/:id" element={<ProtectedRoute><RequestDetail /></ProtectedRoute>} />
+              {FEATURES.requestForQuote && (
+                <>
+                  <Route path="/request/new" element={<ProtectedRoute><NewRequest /></ProtectedRoute>} />
+                  <Route path="/buyer/requests" element={<ProtectedRoute><BuyerRequests /></ProtectedRoute>} />
+                  <Route path="/buyer/requests/:id" element={<ProtectedRoute><RequestDetail /></ProtectedRoute>} />
+                </>
+              )}
               <Route path="/buyer/orders" element={<ProtectedRoute><BuyerOrders /></ProtectedRoute>} />
               <Route path="/buyer/orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
 
