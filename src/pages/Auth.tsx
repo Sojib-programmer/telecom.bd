@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -24,6 +24,7 @@ const signUpSchema = signInSchema.extend({
 
 export default function Auth() {
   const [params] = useSearchParams();
+  const location = useLocation();
   const initialMode = params.get("mode") === "signup" ? "signup" : "signin";
   const intendedRole = params.get("role"); // "supplier" or "buyer"
   const [tab, setTab] = useState(initialMode);
@@ -34,12 +35,34 @@ export default function Auth() {
   const { session } = useAuth();
   const nav = useNavigate();
 
+  // Where the visitor was heading before they were asked to sign in.
+  const fromState = (location.state as { from?: string } | null)?.from;
+  const redirectParam = params.get("redirect");
+  const returnTo =
+    [redirectParam, fromState].find((p) => typeof p === "string" && p.startsWith("/") && !p.startsWith("//")) ?? null;
+
   useEffect(() => {
     if (session) {
-      const dest = intendedRole === "supplier" ? "/supplier/onboarding" : "/dashboard";
+      const dest = returnTo ?? (intendedRole === "supplier" ? "/supplier/onboarding" : "/dashboard");
       nav(dest, { replace: true });
     }
-  }, [session, nav, intendedRole]);
+  }, [session, nav, intendedRole, returnTo]);
+
+  const handleForgotPassword = async () => {
+    const email = form.email.trim();
+    if (!z.string().email().safeParse(email).success) {
+      toast.error("Enter your email address first, then tap Forgot password.");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) toast.error(error.message);
+    else toast.success("Password reset link sent — check your email.");
+  };
+
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
