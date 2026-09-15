@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/ProductImage";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";

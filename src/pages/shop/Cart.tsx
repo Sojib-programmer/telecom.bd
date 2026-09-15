@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/ProductImage";
 import { Link, useNavigate } from "react-router-dom";
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
