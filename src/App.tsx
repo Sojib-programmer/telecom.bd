@@ -49,6 +49,7 @@ const SellerProducts = lazy(() => import("./pages/seller/SellerProducts"));
 const SellerProductForm = lazy(() => import("./pages/seller/SellerProductForm"));
 const SellerImport = lazy(() => import("./pages/seller/SellerImport"));
 const SellerOrders = lazy(() => import("./pages/seller/SellerOrders"));
+const SellerPayouts = lazy(() => import("./pages/seller/SellerPayouts"));
 
 const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
 const AdminSuppliers = lazy(() => import("./pages/admin/AdminSuppliers"));
