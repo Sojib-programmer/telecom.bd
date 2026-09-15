@@ -83,9 +83,11 @@ export default function Auth() {
       if (error.message.includes("already")) toast.error("Email already registered. Try signing in.");
       else toast.error(error.message);
     } else {
-      toast.success("Account created");
+      setPendingEmail(parsed.data.email);
+      toast.success("Account created — check your email to confirm before signing in.");
     }
   };
+
 
   const handleGoogle = async () => {
     setLoading(true);
