@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { FEATURES } from "@/config/site";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Loader2 } from "lucide-react";
 
@@ -108,18 +109,26 @@ const App = () => (
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
               {/* Buyer */}
-              <Route path="/request/new" element={<ProtectedRoute><NewRequest /></ProtectedRoute>} />
               <Route path="/buyer" element={<ProtectedRoute><BuyerHome /></ProtectedRoute>} />
-              <Route path="/buyer/requests" element={<ProtectedRoute><BuyerRequests /></ProtectedRoute>} />
-              <Route path="/buyer/requests/:id" element={<ProtectedRoute><RequestDetail /></ProtectedRoute>} />
+              {FEATURES.requestForQuote && (
+                <>
+                  <Route path="/request/new" element={<ProtectedRoute><NewRequest /></ProtectedRoute>} />
+                  <Route path="/buyer/requests" element={<ProtectedRoute><BuyerRequests /></ProtectedRoute>} />
+                  <Route path="/buyer/requests/:id" element={<ProtectedRoute><RequestDetail /></ProtectedRoute>} />
+                </>
+              )}
               <Route path="/buyer/orders" element={<ProtectedRoute><BuyerOrders /></ProtectedRoute>} />
               <Route path="/buyer/orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
 
               {/* Supplier */}
               <Route path="/supplier/onboarding" element={<ProtectedRoute><SupplierOnboarding /></ProtectedRoute>} />
               <Route path="/supplier" element={<ProtectedRoute><SupplierHome /></ProtectedRoute>} />
-              <Route path="/supplier/requests" element={<ProtectedRoute><SupplierRequests /></ProtectedRoute>} />
-              <Route path="/supplier/requests/:id" element={<ProtectedRoute><SupplierRequestDetail /></ProtectedRoute>} />
+              {FEATURES.requestForQuote && (
+                <>
+                  <Route path="/supplier/requests" element={<ProtectedRoute><SupplierRequests /></ProtectedRoute>} />
+                  <Route path="/supplier/requests/:id" element={<ProtectedRoute><SupplierRequestDetail /></ProtectedRoute>} />
+                </>
+              )}
               <Route path="/supplier/orders" element={<ProtectedRoute><SupplierOrders /></ProtectedRoute>} />
               <Route path="/supplier/profile" element={<ProtectedRoute><SupplierProfile /></ProtectedRoute>} />
 

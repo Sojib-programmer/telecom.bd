@@ -15,7 +15,8 @@ import { formatBDT } from "@/lib/format";
 import { Loader2, Truck, Smartphone } from "lucide-react";
 
 import { toast } from "sonner";
-import { WALLETS, shippingFor } from "@/config/site";
+import { WALLETS } from "@/config/site";
+import { useShipping } from "@/hooks/useShipping";
 
 const schema = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -45,12 +46,14 @@ export default function Checkout() {
     notes: "",
   });
 
+  const { feeFor } = useShipping();
+
   if (!session) return <Navigate to="/auth?redirect=/checkout" replace />;
 
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const shipping = shippingFor(subtotal);
+  const shipping = feeFor(subtotal);
 
   const submit = async () => {
     const parsed = schema.safeParse(form);

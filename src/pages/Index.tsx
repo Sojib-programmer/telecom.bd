@@ -98,7 +98,7 @@ export default function Index() {
               alt="Mobile phone repair parts on a workbench"
               width={1536}
               height={1024}
-              fetchPriority="high"
+              {...{ fetchpriority: "high" }}
               decoding="async"
               className="aspect-[16/9] w-full object-cover opacity-90"
             />
