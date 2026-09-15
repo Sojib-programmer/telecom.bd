@@ -129,6 +129,7 @@ const App = () => (
               <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminHome /></ProtectedRoute>} />
               <Route path="/admin/suppliers" element={<ProtectedRoute requireRole="admin"><AdminSuppliers /></ProtectedRoute>} />
               <Route path="/admin/products" element={<ProtectedRoute requireRole="admin"><AdminProducts /></ProtectedRoute>} />
+              <Route path="/admin/categories" element={<ProtectedRoute requireRole="admin"><AdminCategories /></ProtectedRoute>} />
               <Route path="/admin/orders" element={<ProtectedRoute requireRole="admin"><AdminOrders /></ProtectedRoute>} />
               <Route path="/admin/commission" element={<ProtectedRoute requireRole="admin"><AdminCommission /></ProtectedRoute>} />
               <Route path="/admin/analytics" element={<ProtectedRoute requireRole="admin"><AdminAnalytics /></ProtectedRoute>} />
