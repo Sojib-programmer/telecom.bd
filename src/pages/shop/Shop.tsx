@@ -78,17 +78,27 @@ export default function Shop() {
   const seo = SEO[group] ?? SEO.all;
 
   useEffect(() => {
-    supabase
-      .from("categories")
-      .select("id,name,slug,category_group")
-      .order("display_order")
-      .then(({ data }) => setCategories((data as any) ?? []));
+    let cancelled = false;
+    (async () => {
+      const [{ data: cats }, { data: stocked }] = await Promise.all([
+        supabase.from("categories").select("id,name,slug,category_group").order("display_order"),
+        supabase.from("products").select("category_id").eq("status", "active"),
+      ]);
+      if (cancelled) return;
+      // Only offer categories that actually have something to buy.
+      const withStock = new Set((stocked ?? []).map((p: any) => p.category_id).filter(Boolean));
+      setCategories(((cats as any[]) ?? []).filter((c) => withStock.has(c.id)) as any);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const groupCats = useMemo(
     () => (group === "all" ? categories : categories.filter((c) => c.category_group === group)),
     [categories, group],
   );
+
   const groupCatIds = useMemo(() => groupCats.map((c) => c.id).join(","), [groupCats]);
 
   useEffect(() => {
