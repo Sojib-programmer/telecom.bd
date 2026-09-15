@@ -79,6 +79,7 @@ export type Database = {
       }
       categories: {
         Row: {
+          category_group: string
           created_at: string
           description: string | null
           display_order: number
@@ -87,6 +88,7 @@ export type Database = {
           slug: string
         }
         Insert: {
+          category_group?: string
           created_at?: string
           description?: string | null
           display_order?: number
@@ -95,6 +97,7 @@ export type Database = {
           slug: string
         }
         Update: {
+          category_group?: string
           created_at?: string
           description?: string | null
           display_order?: number
@@ -562,8 +565,45 @@ export type Database = {
           },
         ]
       }
+      product_compatibility: {
+        Row: {
+          created_at: string
+          device_model_id: string
+          id: string
+          product_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_model_id: string
+          id?: string
+          product_id: string
+        }
+        Update: {
+          created_at?: string
+          device_model_id?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_compatibility_device_model_id_fkey"
+            columns: ["device_model_id"]
+            isOneToOne: false
+            referencedRelation: "device_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_compatibility_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
+          approved_at: string | null
           brand: string | null
           category_id: string | null
           compare_at_price_bdt: number | null
@@ -573,8 +613,10 @@ export type Database = {
           id: string
           images: string[]
           min_order_qty: number
+          moderated_at: string | null
           price_bdt: number
           quality_tier: string | null
+          rejection_reason: string | null
           seller_id: string
           sku: string | null
           slug: string | null
@@ -585,6 +627,7 @@ export type Database = {
           weight_g: number | null
         }
         Insert: {
+          approved_at?: string | null
           brand?: string | null
           category_id?: string | null
           compare_at_price_bdt?: number | null
@@ -594,8 +637,10 @@ export type Database = {
           id?: string
           images?: string[]
           min_order_qty?: number
+          moderated_at?: string | null
           price_bdt: number
           quality_tier?: string | null
+          rejection_reason?: string | null
           seller_id: string
           sku?: string | null
           slug?: string | null
@@ -606,6 +651,7 @@ export type Database = {
           weight_g?: number | null
         }
         Update: {
+          approved_at?: string | null
           brand?: string | null
           category_id?: string | null
           compare_at_price_bdt?: number | null
@@ -615,8 +661,10 @@ export type Database = {
           id?: string
           images?: string[]
           min_order_qty?: number
+          moderated_at?: string | null
           price_bdt?: number
           quality_tier?: string | null
+          rejection_reason?: string | null
           seller_id?: string
           sku?: string | null
           slug?: string | null
@@ -851,6 +899,7 @@ export type Database = {
           part_id: string | null
           photo_url: string | null
           preferred_quality: Database["public"]["Enums"]["quality_tier"] | null
+          quantity: number
           short_code: string | null
           status: Database["public"]["Enums"]["request_status"]
           updated_at: string
@@ -870,6 +919,7 @@ export type Database = {
           part_id?: string | null
           photo_url?: string | null
           preferred_quality?: Database["public"]["Enums"]["quality_tier"] | null
+          quantity?: number
           short_code?: string | null
           status?: Database["public"]["Enums"]["request_status"]
           updated_at?: string
@@ -889,6 +939,7 @@ export type Database = {
           part_id?: string | null
           photo_url?: string | null
           preferred_quality?: Database["public"]["Enums"]["quality_tier"] | null
+          quantity?: number
           short_code?: string | null
           status?: Database["public"]["Enums"]["request_status"]
           updated_at?: string
@@ -1209,6 +1260,7 @@ export type Database = {
         Returns: boolean
       }
       mark_item_delivered: { Args: { _item_id: string }; Returns: undefined }
+      mark_item_packed: { Args: { _item_id: string }; Returns: undefined }
       mark_item_shipped: {
         Args: { _courier: string; _item_id: string; _tracking: string }
         Returns: undefined
@@ -1249,7 +1301,12 @@ export type Database = {
         | "dispatched"
         | "delivered"
         | "cancelled"
-      product_status: "draft" | "active" | "archived"
+      product_status:
+        | "draft"
+        | "active"
+        | "archived"
+        | "pending_review"
+        | "rejected"
       quality_tier: "oem" | "high_copy" | "copy"
       quote_status: "pending" | "accepted" | "rejected" | "withdrawn"
       request_status: "open" | "quoted" | "accepted" | "closed" | "cancelled"
@@ -1415,7 +1472,13 @@ export const Constants = {
         "delivered",
         "cancelled",
       ],
-      product_status: ["draft", "active", "archived"],
+      product_status: [
+        "draft",
+        "active",
+        "archived",
+        "pending_review",
+        "rejected",
+      ],
       quality_tier: ["oem", "high_copy", "copy"],
       quote_status: ["pending", "accepted", "rejected", "withdrawn"],
       request_status: ["open", "quoted", "accepted", "closed", "cancelled"],
