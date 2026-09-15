@@ -227,19 +227,13 @@ export default function Shop() {
               <Link key={p.id} to={`/shop/product/${p.slug ?? p.id}`}>
                 <Card className="surface-card group h-full overflow-hidden transition-all hover:border-primary/40 hover:shadow-glow">
                   <div className="aspect-square overflow-hidden bg-secondary/30">
-                    {p.images?.[0] ? (
-                      <img
-                        src={p.images[0]}
-                        alt={p.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <Package className="h-10 w-10 text-muted-foreground/40" />
-                      </div>
-                    )}
+                    <ProductImage
+                      src={p.images?.[0]}
+                      alt={p.title}
+                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                    />
                   </div>
+
                   <CardContent className="space-y-1 p-3">
                     <div className="flex items-center gap-1">
                       {p.quality_tier && (

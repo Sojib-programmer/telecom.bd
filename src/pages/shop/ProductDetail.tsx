@@ -144,12 +144,13 @@ export default function ProductDetail() {
           {/* Gallery */}
           <div>
             <div className="aspect-square overflow-hidden rounded-lg border border-border bg-secondary/30">
-              {product.images?.[imgIdx] ? (
-                <img src={product.images[imgIdx]} alt={product.title} className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full items-center justify-center">
-                  <Package className="h-16 w-16 text-muted-foreground/40" />
-                </div>
+              <ProductImage
+                src={product.images?.[imgIdx]}
+                alt={product.title}
+                loading="eager"
+                className="h-full w-full object-cover"
+              />
+
               )}
             </div>
             {product.images?.length > 1 && (

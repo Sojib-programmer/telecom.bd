@@ -60,12 +60,8 @@ export default function Cart() {
                         to={`/shop/product/${p.slug ?? p.id}`}
                         className="h-20 w-20 shrink-0 overflow-hidden rounded bg-secondary/30"
                       >
-                        {p.images?.[0] ? (
-                          <img src={p.images[0]} alt={p.title} className="h-full w-full object-cover" />
-                        ) : (
-                          <div className="flex h-full items-center justify-center">
-                            <Package className="h-6 w-6 text-muted-foreground/40" />
-                          </div>
+                        <ProductImage src={p.images?.[0]} alt={p.title} className="h-full w-full object-cover" />
+
                         )}
                       </Link>
                       <div className="flex flex-1 flex-col justify-between">
