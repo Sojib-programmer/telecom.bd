@@ -142,7 +142,7 @@ export default function Index() {
               className="group flex flex-col justify-between gap-8 rounded-2xl border border-border bg-card/40 p-5 transition-colors hover:border-border hover:bg-card"
             >
               <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-secondary/60 text-muted-foreground transition-colors group-hover:text-foreground">
-                <c.icon className="h-4.5 w-4.5" strokeWidth={1.5} />
+                <c.icon className="h-4 w-4" strokeWidth={1.5} />
               </div>
               <div>
                 <div className="text-sm font-medium">{c.label}</div>
