@@ -14,504 +14,752 @@ export type Database = {
   }
   public: {
     Tables: {
-      contact_submissions: {
+      categories: {
         Row: {
           created_at: string
-          email: string | null
+          description: string | null
+          display_order: number
           id: string
-          message: string
           name: string
-          phone: string
-          subject: string
+          slug: string
         }
         Insert: {
           created_at?: string
-          email?: string | null
+          description?: string | null
+          display_order?: number
           id?: string
-          message: string
           name: string
-          phone: string
-          subject: string
+          slug: string
         }
         Update: {
           created_at?: string
-          email?: string | null
+          description?: string | null
+          display_order?: number
           id?: string
-          message?: string
           name?: string
-          phone?: string
-          subject?: string
+          slug?: string
         }
         Relationships: []
       }
-      escrow_transactions: {
+      commission_rules: {
         Row: {
-          amount: number
-          buyer_id: string
+          category_id: string | null
           created_at: string
           id: string
-          listing_id: string
-          payment_method: string | null
-          seller_id: string
-          status: string
-          trx_id: string | null
+          is_active: boolean
+          margin_percent: number
           updated_at: string
+          urgency: Database["public"]["Enums"]["urgency_level"] | null
         }
         Insert: {
-          amount: number
-          buyer_id: string
+          category_id?: string | null
           created_at?: string
           id?: string
-          listing_id: string
-          payment_method?: string | null
-          seller_id: string
-          status?: string
-          trx_id?: string | null
+          is_active?: boolean
+          margin_percent?: number
           updated_at?: string
+          urgency?: Database["public"]["Enums"]["urgency_level"] | null
         }
         Update: {
-          amount?: number
-          buyer_id?: string
+          category_id?: string | null
           created_at?: string
           id?: string
-          listing_id?: string
-          payment_method?: string | null
-          seller_id?: string
-          status?: string
-          trx_id?: string | null
+          is_active?: boolean
+          margin_percent?: number
           updated_at?: string
+          urgency?: Database["public"]["Enums"]["urgency_level"] | null
         }
         Relationships: [
           {
-            foreignKeyName: "escrow_transactions_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "commission_rules_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
-            referencedRelation: "listings"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "escrow_transactions_listing_id_fkey"
-            columns: ["listing_id"]
-            isOneToOne: false
-            referencedRelation: "listings_public"
+            referencedRelation: "categories"
             referencedColumns: ["id"]
           },
         ]
       }
-      listings: {
+      device_models: {
         Row: {
-          category: string
-          condition: string
-          contact_method: string | null
-          contact_phone: string | null
+          brand: string
           created_at: string
-          description: string | null
-          district: string
-          featured: boolean
           id: string
-          images: string[]
-          is_dummy: boolean
-          is_sold: boolean
-          landmark: string | null
-          lead_time_days: number
-          location: string
-          moq: number
-          negotiable: boolean
-          price: number
-          price_tiers: Json
-          status: string
-          stock_quantity: number
-          thana: string | null
-          title: string
-          unit: string
-          updated_at: string
-          user_id: string
-          views: number
-          whatsapp_number: string | null
-          youtube_url: string | null
+          model_name: string
+          release_year: number | null
         }
         Insert: {
-          category: string
-          condition: string
-          contact_method?: string | null
-          contact_phone?: string | null
+          brand: string
           created_at?: string
-          description?: string | null
-          district: string
-          featured?: boolean
           id?: string
-          images?: string[]
-          is_dummy?: boolean
-          is_sold?: boolean
-          landmark?: string | null
-          lead_time_days?: number
-          location: string
-          moq?: number
-          negotiable?: boolean
-          price: number
-          price_tiers?: Json
-          status?: string
-          stock_quantity?: number
-          thana?: string | null
-          title: string
-          unit?: string
-          updated_at?: string
-          user_id: string
-          views?: number
-          whatsapp_number?: string | null
-          youtube_url?: string | null
+          model_name: string
+          release_year?: number | null
         }
         Update: {
-          category?: string
-          condition?: string
-          contact_method?: string | null
-          contact_phone?: string | null
+          brand?: string
           created_at?: string
-          description?: string | null
-          district?: string
-          featured?: boolean
           id?: string
-          images?: string[]
-          is_dummy?: boolean
-          is_sold?: boolean
-          landmark?: string | null
-          lead_time_days?: number
-          location?: string
-          moq?: number
-          negotiable?: boolean
-          price?: number
-          price_tiers?: Json
-          status?: string
-          stock_quantity?: number
-          thana?: string | null
-          title?: string
-          unit?: string
-          updated_at?: string
-          user_id?: string
-          views?: number
-          whatsapp_number?: string | null
-          youtube_url?: string | null
+          model_name?: string
+          release_year?: number | null
         }
         Relationships: []
       }
       messages: {
         Row: {
-          content: string
+          body: string
+          channel: Database["public"]["Enums"]["message_channel"]
           created_at: string
+          direction: string
+          from_label: string | null
           id: string
-          listing_id: string | null
-          read: boolean
-          receiver_id: string
-          sender_id: string
+          order_id: string | null
+          raw: Json | null
+          request_id: string | null
+          to_label: string | null
         }
         Insert: {
-          content: string
+          body: string
+          channel: Database["public"]["Enums"]["message_channel"]
           created_at?: string
+          direction: string
+          from_label?: string | null
           id?: string
-          listing_id?: string | null
-          read?: boolean
-          receiver_id: string
-          sender_id: string
+          order_id?: string | null
+          raw?: Json | null
+          request_id?: string | null
+          to_label?: string | null
         }
         Update: {
-          content?: string
+          body?: string
+          channel?: Database["public"]["Enums"]["message_channel"]
           created_at?: string
+          direction?: string
+          from_label?: string | null
           id?: string
-          listing_id?: string | null
-          read?: boolean
-          receiver_id?: string
-          sender_id?: string
+          order_id?: string | null
+          raw?: Json | null
+          request_id?: string | null
+          to_label?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "messages_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "messages_order_id_fkey"
+            columns: ["order_id"]
             isOneToOne: false
-            referencedRelation: "listings"
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "messages_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "messages_request_id_fkey"
+            columns: ["request_id"]
             isOneToOne: false
-            referencedRelation: "listings_public"
+            referencedRelation: "requests"
             referencedColumns: ["id"]
           },
         ]
       }
-      nid_verifications: {
+      order_status_events: {
         Row: {
-          admin_notes: string | null
+          changed_by: string | null
           created_at: string
+          from_status: Database["public"]["Enums"]["order_status"] | null
           id: string
-          nid_back_url: string
-          nid_front_url: string
-          phone: string | null
-          status: string
-          updated_at: string
-          user_id: string
+          note: string | null
+          order_id: string
+          to_status: Database["public"]["Enums"]["order_status"]
         }
         Insert: {
-          admin_notes?: string | null
+          changed_by?: string | null
           created_at?: string
+          from_status?: Database["public"]["Enums"]["order_status"] | null
           id?: string
-          nid_back_url: string
-          nid_front_url: string
-          phone?: string | null
-          status?: string
-          updated_at?: string
-          user_id: string
+          note?: string | null
+          order_id: string
+          to_status: Database["public"]["Enums"]["order_status"]
         }
         Update: {
-          admin_notes?: string | null
+          changed_by?: string | null
           created_at?: string
+          from_status?: Database["public"]["Enums"]["order_status"] | null
           id?: string
-          nid_back_url?: string
-          nid_front_url?: string
-          phone?: string | null
-          status?: string
-          updated_at?: string
-          user_id?: string
+          note?: string | null
+          order_id?: string
+          to_status?: Database["public"]["Enums"]["order_status"]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "order_status_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          buyer_id: string
+          buyer_price: number
+          courier_info: string | null
+          created_at: string
+          delivered_at: string | null
+          id: string
+          margin_amount: number
+          order_number: string
+          payment_confirmed_at: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          promised_delivery_at: string | null
+          quote_id: string
+          request_id: string
+          status: Database["public"]["Enums"]["order_status"]
+          supplier_id: string
+          supplier_price: number
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          buyer_price: number
+          courier_info?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          margin_amount: number
+          order_number: string
+          payment_confirmed_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          promised_delivery_at?: string | null
+          quote_id: string
+          request_id: string
+          status?: Database["public"]["Enums"]["order_status"]
+          supplier_id: string
+          supplier_price: number
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          buyer_price?: number
+          courier_info?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          margin_amount?: number
+          order_number?: string
+          payment_confirmed_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          promised_delivery_at?: string | null
+          quote_id?: string
+          request_id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+          supplier_id?: string
+          supplier_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: true
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      part_compatibility: {
+        Row: {
+          device_model_id: string
+          id: string
+          part_id: string
+        }
+        Insert: {
+          device_model_id: string
+          id?: string
+          part_id: string
+        }
+        Update: {
+          device_model_id?: string
+          id?: string
+          part_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_compatibility_device_model_id_fkey"
+            columns: ["device_model_id"]
+            isOneToOne: false
+            referencedRelation: "device_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "part_compatibility_part_id_fkey"
+            columns: ["part_id"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parts: {
+        Row: {
+          category_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          price_max: number | null
+          price_min: number | null
+          quality_tier: Database["public"]["Enums"]["quality_tier"]
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          price_max?: number | null
+          price_min?: number | null
+          quality_tier?: Database["public"]["Enums"]["quality_tier"]
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_max?: number | null
+          price_min?: number | null
+          quality_tier?: Database["public"]["Enums"]["quality_tier"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parts_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
-          avatar_url: string | null
-          bio: string | null
           created_at: string
           display_name: string | null
           district: string | null
           id: string
+          is_vip: boolean
           phone: string | null
-          trust_score: number
+          shop_name: string | null
+          telegram_chat_id: number | null
           updated_at: string
-          user_id: string
-          verification_status: boolean
-          verified: boolean
+          whatsapp_number: string | null
         }
         Insert: {
-          avatar_url?: string | null
-          bio?: string | null
           created_at?: string
           display_name?: string | null
           district?: string | null
-          id?: string
+          id: string
+          is_vip?: boolean
           phone?: string | null
-          trust_score?: number
+          shop_name?: string | null
+          telegram_chat_id?: number | null
           updated_at?: string
-          user_id: string
-          verification_status?: boolean
-          verified?: boolean
+          whatsapp_number?: string | null
         }
         Update: {
-          avatar_url?: string | null
-          bio?: string | null
           created_at?: string
           display_name?: string | null
           district?: string | null
           id?: string
+          is_vip?: boolean
           phone?: string | null
-          trust_score?: number
+          shop_name?: string | null
+          telegram_chat_id?: number | null
           updated_at?: string
-          user_id?: string
-          verification_status?: boolean
-          verified?: boolean
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
-      reports: {
+      quotes: {
         Row: {
+          buyer_price: number
           created_at: string
-          details: string | null
+          eta_hours: number
           id: string
-          listing_id: string | null
-          reason: string
-          reporter_id: string
-          status: string
+          margin_amount: number
+          notes: string | null
+          quality_tier: Database["public"]["Enums"]["quality_tier"]
+          request_id: string
+          status: Database["public"]["Enums"]["quote_status"]
+          supplier_id: string
+          supplier_price: number
+          updated_at: string
         }
         Insert: {
+          buyer_price: number
           created_at?: string
-          details?: string | null
+          eta_hours: number
           id?: string
-          listing_id?: string | null
-          reason: string
-          reporter_id: string
-          status?: string
+          margin_amount?: number
+          notes?: string | null
+          quality_tier: Database["public"]["Enums"]["quality_tier"]
+          request_id: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          supplier_id: string
+          supplier_price: number
+          updated_at?: string
         }
         Update: {
+          buyer_price?: number
           created_at?: string
-          details?: string | null
+          eta_hours?: number
           id?: string
-          listing_id?: string | null
-          reason?: string
-          reporter_id?: string
-          status?: string
+          margin_amount?: number
+          notes?: string | null
+          quality_tier?: Database["public"]["Enums"]["quality_tier"]
+          request_id?: string
+          status?: Database["public"]["Enums"]["quote_status"]
+          supplier_id?: string
+          supplier_price?: number
+          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "reports_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "quotes_request_id_fkey"
+            columns: ["request_id"]
             isOneToOne: false
-            referencedRelation: "listings"
+            referencedRelation: "requests"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "reports_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "quotes_supplier_id_fkey"
+            columns: ["supplier_id"]
             isOneToOne: false
-            referencedRelation: "listings_public"
+            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
       }
-      reviews: {
+      ratings: {
         Row: {
+          buyer_id: string
           comment: string | null
           created_at: string
-          helpful_count: number
           id: string
-          listing_id: string | null
-          rating: number
-          reviewer_id: string
-          seller_id: string
+          order_id: string
+          stars: number
+          supplier_id: string
         }
         Insert: {
+          buyer_id: string
           comment?: string | null
           created_at?: string
-          helpful_count?: number
           id?: string
-          listing_id?: string | null
-          rating: number
-          reviewer_id: string
-          seller_id: string
+          order_id: string
+          stars: number
+          supplier_id: string
         }
         Update: {
+          buyer_id?: string
           comment?: string | null
           created_at?: string
-          helpful_count?: number
           id?: string
-          listing_id?: string | null
-          rating?: number
-          reviewer_id?: string
-          seller_id?: string
+          order_id?: string
+          stars?: number
+          supplier_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "reviews_listing_id_fkey"
-            columns: ["listing_id"]
-            isOneToOne: false
-            referencedRelation: "listings"
+            foreignKeyName: "ratings_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "reviews_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "ratings_supplier_id_fkey"
+            columns: ["supplier_id"]
             isOneToOne: false
-            referencedRelation: "listings_public"
+            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
       }
-      saved_items: {
+      request_matches: {
         Row: {
           created_at: string
           id: string
-          listing_id: string
-          user_id: string
+          match_score: number
+          notified_at: string | null
+          request_id: string
+          supplier_id: string
         }
         Insert: {
           created_at?: string
           id?: string
-          listing_id: string
-          user_id: string
+          match_score?: number
+          notified_at?: string | null
+          request_id: string
+          supplier_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          listing_id?: string
-          user_id?: string
+          match_score?: number
+          notified_at?: string | null
+          request_id?: string
+          supplier_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "saved_items_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "request_matches_request_id_fkey"
+            columns: ["request_id"]
             isOneToOne: false
-            referencedRelation: "listings"
+            referencedRelation: "requests"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "saved_items_listing_id_fkey"
-            columns: ["listing_id"]
+            foreignKeyName: "request_matches_supplier_id_fkey"
+            columns: ["supplier_id"]
             isOneToOne: false
-            referencedRelation: "listings_public"
+            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           },
         ]
       }
-      seller_profiles: {
+      requests: {
         Row: {
-          business_name: string | null
-          business_type: string | null
-          business_verified: boolean
-          country: string | null
+          buyer_id: string
+          category_id: string | null
           created_at: string
+          device_model_id: string | null
+          device_model_text: string | null
+          district: string | null
+          expires_at: string | null
           id: string
-          rating: number
-          registration_number: string | null
-          response_rate: number
-          shop_name: string | null
-          total_listings: number
-          total_sales: number
+          notes: string | null
+          part_description: string
+          part_id: string | null
+          photo_url: string | null
+          preferred_quality: Database["public"]["Enums"]["quality_tier"] | null
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+          urgency: Database["public"]["Enums"]["urgency_level"]
+        }
+        Insert: {
+          buyer_id: string
+          category_id?: string | null
+          created_at?: string
+          device_model_id?: string | null
+          device_model_text?: string | null
+          district?: string | null
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          part_description: string
+          part_id?: string | null
+          photo_url?: string | null
+          preferred_quality?: Database["public"]["Enums"]["quality_tier"] | null
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["urgency_level"]
+        }
+        Update: {
+          buyer_id?: string
+          category_id?: string | null
+          created_at?: string
+          device_model_id?: string | null
+          device_model_text?: string | null
+          district?: string | null
+          expires_at?: string | null
+          id?: string
+          notes?: string | null
+          part_description?: string
+          part_id?: string | null
+          photo_url?: string | null
+          preferred_quality?: Database["public"]["Enums"]["quality_tier"] | null
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["urgency_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "requests_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "requests_device_model_id_fkey"
+            columns: ["device_model_id"]
+            isOneToOne: false
+            referencedRelation: "device_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "requests_part_id_fkey"
+            columns: ["part_id"]
+            isOneToOne: false
+            referencedRelation: "parts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      suppliers: {
+        Row: {
+          address: string | null
+          approval_status: Database["public"]["Enums"]["supplier_approval_status"]
+          availability_active: boolean
+          avg_response_time_minutes: number
+          business_name: string
+          categories_supplied: string[]
+          completed_orders: number
+          contact_phone: string
+          created_at: string
+          district: string
+          id: string
+          is_verified: boolean
+          nid_url: string | null
+          on_time_orders: number
+          rejection_reason: string | null
+          reliability_score: number
+          telegram_chat_id: number | null
+          total_orders: number
+          trade_license_url: string | null
           updated_at: string
           user_id: string
+          whatsapp_number: string | null
         }
         Insert: {
-          business_name?: string | null
-          business_type?: string | null
-          business_verified?: boolean
-          country?: string | null
+          address?: string | null
+          approval_status?: Database["public"]["Enums"]["supplier_approval_status"]
+          availability_active?: boolean
+          avg_response_time_minutes?: number
+          business_name: string
+          categories_supplied?: string[]
+          completed_orders?: number
+          contact_phone: string
           created_at?: string
+          district: string
           id?: string
-          rating?: number
-          registration_number?: string | null
-          response_rate?: number
-          shop_name?: string | null
-          total_listings?: number
-          total_sales?: number
+          is_verified?: boolean
+          nid_url?: string | null
+          on_time_orders?: number
+          rejection_reason?: string | null
+          reliability_score?: number
+          telegram_chat_id?: number | null
+          total_orders?: number
+          trade_license_url?: string | null
           updated_at?: string
           user_id: string
+          whatsapp_number?: string | null
         }
         Update: {
-          business_name?: string | null
-          business_type?: string | null
-          business_verified?: boolean
-          country?: string | null
+          address?: string | null
+          approval_status?: Database["public"]["Enums"]["supplier_approval_status"]
+          availability_active?: boolean
+          avg_response_time_minutes?: number
+          business_name?: string
+          categories_supplied?: string[]
+          completed_orders?: number
+          contact_phone?: string
           created_at?: string
+          district?: string
           id?: string
-          rating?: number
-          registration_number?: string | null
-          response_rate?: number
-          shop_name?: string | null
-          total_listings?: number
-          total_sales?: number
+          is_verified?: boolean
+          nid_url?: string | null
+          on_time_orders?: number
+          rejection_reason?: string | null
+          reliability_score?: number
+          telegram_chat_id?: number | null
+          total_orders?: number
+          trade_license_url?: string | null
           updated_at?: string
           user_id?: string
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
+      telegram_bot_state: {
+        Row: {
+          id: number
+          update_offset: number
+          updated_at: string
+        }
+        Insert: {
+          id: number
+          update_offset?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          update_offset?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      telegram_messages: {
+        Row: {
+          chat_id: number
+          created_at: string
+          processed: boolean
+          raw_update: Json
+          text: string | null
+          update_id: number
+        }
+        Insert: {
+          chat_id: number
+          created_at?: string
+          processed?: boolean
+          raw_update: Json
+          text?: string | null
+          update_id: number
+        }
+        Update: {
+          chat_id?: number
+          created_at?: string
+          processed?: boolean
+          raw_update?: Json
+          text?: string | null
+          update_id?: number
         }
         Relationships: []
       }
       user_roles: {
         Row: {
+          created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
+          created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
+          created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
@@ -520,129 +768,7 @@ export type Database = {
       }
     }
     Views: {
-      listings_public: {
-        Row: {
-          category: string | null
-          condition: string | null
-          contact_method: string | null
-          created_at: string | null
-          description: string | null
-          district: string | null
-          featured: boolean | null
-          id: string | null
-          images: string[] | null
-          is_dummy: boolean | null
-          is_sold: boolean | null
-          landmark: string | null
-          lead_time_days: number | null
-          location: string | null
-          moq: number | null
-          negotiable: boolean | null
-          price: number | null
-          price_tiers: Json | null
-          status: string | null
-          stock_quantity: number | null
-          thana: string | null
-          title: string | null
-          unit: string | null
-          updated_at: string | null
-          user_id: string | null
-          views: number | null
-          youtube_url: string | null
-        }
-        Insert: {
-          category?: string | null
-          condition?: string | null
-          contact_method?: string | null
-          created_at?: string | null
-          description?: string | null
-          district?: string | null
-          featured?: boolean | null
-          id?: string | null
-          images?: string[] | null
-          is_dummy?: boolean | null
-          is_sold?: boolean | null
-          landmark?: string | null
-          lead_time_days?: number | null
-          location?: string | null
-          moq?: number | null
-          negotiable?: boolean | null
-          price?: number | null
-          price_tiers?: Json | null
-          status?: string | null
-          stock_quantity?: number | null
-          thana?: string | null
-          title?: string | null
-          unit?: string | null
-          updated_at?: string | null
-          user_id?: string | null
-          views?: number | null
-          youtube_url?: string | null
-        }
-        Update: {
-          category?: string | null
-          condition?: string | null
-          contact_method?: string | null
-          created_at?: string | null
-          description?: string | null
-          district?: string | null
-          featured?: boolean | null
-          id?: string | null
-          images?: string[] | null
-          is_dummy?: boolean | null
-          is_sold?: boolean | null
-          landmark?: string | null
-          lead_time_days?: number | null
-          location?: string | null
-          moq?: number | null
-          negotiable?: boolean | null
-          price?: number | null
-          price_tiers?: Json | null
-          status?: string | null
-          stock_quantity?: number | null
-          thana?: string | null
-          title?: string | null
-          unit?: string | null
-          updated_at?: string | null
-          user_id?: string | null
-          views?: number | null
-          youtube_url?: string | null
-        }
-        Relationships: []
-      }
-      profiles_public: {
-        Row: {
-          avatar_url: string | null
-          bio: string | null
-          created_at: string | null
-          display_name: string | null
-          district: string | null
-          trust_score: number | null
-          user_id: string | null
-          verified: boolean | null
-        }
-        Insert: {
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          district?: string | null
-          trust_score?: number | null
-          user_id?: string | null
-          verified?: boolean | null
-        }
-        Update: {
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          district?: string | null
-          trust_score?: number | null
-          user_id?: string | null
-          verified?: boolean | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       has_role: {
@@ -652,37 +778,26 @@ export type Database = {
         }
         Returns: boolean
       }
-      increment_listing_views: {
-        Args: { listing_id: string }
-        Returns: undefined
-      }
-      publish_listing: {
-        Args: {
-          p_category: string
-          p_condition: string
-          p_contact_method?: string
-          p_contact_phone?: string
-          p_description: string
-          p_district: string
-          p_featured?: boolean
-          p_images: string[]
-          p_landmark?: string
-          p_lead_time_days?: number
-          p_location: string
-          p_moq?: number
-          p_negotiable: boolean
-          p_price: number
-          p_price_tiers?: Json
-          p_stock_quantity?: number
-          p_title: string
-          p_unit?: string
-          p_whatsapp_number?: string
-        }
-        Returns: string
-      }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "supplier" | "buyer"
+      message_channel: "telegram" | "whatsapp" | "in_app"
+      order_status:
+        | "accepted"
+        | "paid"
+        | "processing"
+        | "dispatched"
+        | "delivered"
+        | "cancelled"
+      quality_tier: "oem" | "high_copy" | "copy"
+      quote_status: "pending" | "accepted" | "rejected" | "withdrawn"
+      request_status: "open" | "quoted" | "accepted" | "closed" | "cancelled"
+      supplier_approval_status:
+        | "pending"
+        | "approved"
+        | "rejected"
+        | "suspended"
+      urgency_level: "normal" | "urgent" | "emergency"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -810,7 +925,26 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "supplier", "buyer"],
+      message_channel: ["telegram", "whatsapp", "in_app"],
+      order_status: [
+        "accepted",
+        "paid",
+        "processing",
+        "dispatched",
+        "delivered",
+        "cancelled",
+      ],
+      quality_tier: ["oem", "high_copy", "copy"],
+      quote_status: ["pending", "accepted", "rejected", "withdrawn"],
+      request_status: ["open", "quoted", "accepted", "closed", "cancelled"],
+      supplier_approval_status: [
+        "pending",
+        "approved",
+        "rejected",
+        "suspended",
+      ],
+      urgency_level: ["normal", "urgent", "emergency"],
     },
   },
 } as const
