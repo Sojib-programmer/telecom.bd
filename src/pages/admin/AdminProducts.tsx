@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/ProductImage";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell } from "@/components/DashboardShell";
