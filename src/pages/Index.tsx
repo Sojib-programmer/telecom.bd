@@ -193,25 +193,24 @@ export default function Index() {
 
       {/* FOR SUPPLIERS CTA */}
       <section className="container pb-16 md:pb-24">
-        <div className="surface-card relative overflow-hidden p-8 md:p-12">
-          <div className="absolute right-0 top-0 h-full w-1/2 bg-gradient-primary opacity-10 blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card/40 p-8 md:p-12">
           <div className="relative grid items-center gap-8 md:grid-cols-[2fr_1fr]">
             <div>
-              <Badge variant="secondary" className="mb-4">For wholesale suppliers</Badge>
-              <h2 className="font-display text-3xl font-bold md:text-4xl">Sell without showrooms.</h2>
-              <p className="mt-3 max-w-2xl text-muted-foreground">
+              <Badge variant="secondary" className="mb-4 border border-border text-[10px] uppercase tracking-[0.16em]">For wholesale suppliers</Badge>
+              <h2 className="font-display text-2xl font-light md:text-4xl">Sell without showrooms.</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 Receive matched buyer requests in real time. Quote prices, fulfill orders, get paid. We handle demand, you handle stock.
               </p>
               <ul className="mt-6 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
                 {["Free supplier listing", "Verified buyer leads", "Reliability score boosts visibility", "Telegram + WhatsApp alerts"].map((f) => (
                   <li key={f} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" /> {f}
+                    <CheckCircle2 className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} /> {f}
                   </li>
                 ))}
               </ul>
             </div>
             <div className="flex md:justify-end">
-              <Button size="lg" asChild className="bg-gradient-primary shadow-glow">
+              <Button size="lg" asChild>
                 <Link to="/auth?mode=signup&role=supplier">Become a supplier <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
             </div>
@@ -224,9 +223,9 @@ export default function Index() {
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="text-center md:text-left">
-      <div className="font-display text-2xl font-bold text-foreground md:text-3xl">{value}</div>
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+    <div className="bg-card/60 px-5 py-6 text-center md:text-left">
+      <div className="font-display text-xl font-medium text-foreground md:text-2xl">{value}</div>
+      <div className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
     </div>
   );
 }
@@ -234,23 +233,23 @@ function Stat({ value, label }: { value: string; label: string }) {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="max-w-2xl">
-      <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{eyebrow}</div>
-      <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">{title}</h2>
+      <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{eyebrow}</div>
+      <h2 className="mt-3 font-display text-2xl font-light md:text-4xl">{title}</h2>
     </div>
   );
 }
 
 function ChannelCard({ icon: Icon, title, desc, cta, href }: { icon: any; title: string; desc: string; cta: string; href: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="surface-card group flex items-center gap-5 p-6 transition-all hover:border-primary/50 hover:shadow-glow">
-      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20">
-        <Icon className="h-6 w-6" />
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={cta} className="group flex items-center gap-5 rounded-2xl border border-border bg-card/40 p-6 transition-colors hover:bg-card">
+      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-border bg-secondary/60 text-muted-foreground transition-colors group-hover:text-foreground">
+        <Icon className="h-5 w-5" strokeWidth={1.5} />
       </div>
       <div className="flex-1">
-        <h3 className="font-display text-lg font-semibold">{title}</h3>
+        <h3 className="font-display text-base font-medium">{title}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
       </div>
-      <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+      <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
     </a>
   );
 }
