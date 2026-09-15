@@ -114,10 +114,11 @@
     min-height: 100vh;
   }
   h1, h2, h3, h4, h5 {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     @apply tracking-tight;
+    font-weight: 500;
   }
-  .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+  .font-display { font-family: 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; }
   .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
   /* Selection */
