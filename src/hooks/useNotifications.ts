@@ -37,11 +37,15 @@ export function useNotifications() {
     void refresh();
   }, [refresh]);
 
-  // Live updates while the tab is open
+  // Live updates while the tab is open. Channel name must be unique per hook
+  // instance: `supabase.channel()` returns an already-subscribed channel when
+  // the name collides (e.g. TopNav bell + Notifications page), and adding
+  // callbacks to it afterwards throws.
   useEffect(() => {
     if (!user) return;
+    const channelName = `notifications-${user.id}-${Math.random().toString(36).slice(2)}`;
     const channel = supabase
-      .channel("notifications-" + user.id)
+      .channel(channelName)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
