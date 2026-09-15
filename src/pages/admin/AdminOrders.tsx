@@ -44,7 +44,27 @@ export default function AdminOrders() {
 
   useEffect(() => { load(); }, []);
 
+  /** Transaction references used by more than one order — a sign of a reused or fake payment proof. */
+  const duplicateRefs = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const o of rows) {
+      const ref = (o.payment_reference ?? "").trim().toLowerCase();
+      if (ref) counts.set(ref, (counts.get(ref) ?? 0) + 1);
+    }
+    return new Set([...counts.entries()].filter(([, n]) => n > 1).map(([r]) => r));
+  }, [rows]);
+
+  const isDuplicate = (o: any) =>
+    duplicateRefs.has((o.payment_reference ?? "").trim().toLowerCase());
+
   const setPayment = async (id: string, status: string) => {
+    const order = rows.find((o) => o.id === id);
+    if (status === "paid" && order && isDuplicate(order)) {
+      const ok = window.confirm(
+        `Transaction ID "${order.payment_reference}" is already used on another order. Confirm this payment anyway?`
+      );
+      if (!ok) return;
+    }
     setBusy(id);
     const { error } = await supabase.rpc("admin_set_payment_status" as any, { _order_id: id, _status: status });
     setBusy(null);
@@ -52,6 +72,7 @@ export default function AdminOrders() {
     toast.success("Payment updated");
     load();
   };
+
 
   const advance = async (item: any) => {
     const next = item.fulfilment_status === "pending" ? "packed" : item.fulfilment_status === "packed" ? "shipped" : "delivered";
@@ -124,6 +145,11 @@ export default function AdminOrders() {
                       </div>
                     </div>
                     <Badge variant="outline" className={payTone[o.payment_status] ?? ""}>{o.payment_status}</Badge>
+                    {isDuplicate(o) && (
+                      <Badge variant="outline" className="border-destructive/40 bg-destructive/10 text-destructive">
+                        Duplicate transaction ID
+                      </Badge>
+                    )}
                     {o.payment_status !== "paid" && (
                       <Button size="sm" disabled={busy === o.id} onClick={() => setPayment(o.id, "paid")}>
                         <Check className="mr-1 h-3.5 w-3.5" /> Confirm payment

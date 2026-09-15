@@ -1,5 +1,6 @@
+import { ProductImage } from "@/components/ProductImage";
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
@@ -22,6 +23,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     if (!slug) return;
@@ -86,9 +88,16 @@ export default function ProductDetail() {
   if (!product) {
     return (
       <PublicLayout>
+        <Seo
+          title="Listing not available — Telecom.bd"
+          description="This listing is no longer available. Browse other phone parts and accessories on Telecom.bd."
+          path={location.pathname}
+          noIndex
+        />
         <div className="container py-20 text-center">
-          <p className="text-muted-foreground">
-            {loadError ? `Could not load this product: ${loadError}` : "Product not found."}
+          <h1 className="font-display text-2xl font-semibold">This listing isn't available</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            It may have sold out or been removed. Try the shop for similar parts.
           </p>
           <Link to="/shop" className="mt-4 inline-block text-primary underline">
             Back to shop
@@ -97,6 +106,7 @@ export default function ProductDetail() {
       </PublicLayout>
     );
   }
+
 
   const outOfStock = product.stock_qty < 1;
   const canAdd = !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
@@ -144,13 +154,12 @@ export default function ProductDetail() {
           {/* Gallery */}
           <div>
             <div className="aspect-square overflow-hidden rounded-lg border border-border bg-secondary/30">
-              {product.images?.[imgIdx] ? (
-                <img src={product.images[imgIdx]} alt={product.title} className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full items-center justify-center">
-                  <Package className="h-16 w-16 text-muted-foreground/40" />
-                </div>
-              )}
+              <ProductImage
+                src={product.images?.[imgIdx]}
+                alt={product.title}
+                loading="eager"
+                className="h-full w-full object-cover"
+              />
             </div>
             {product.images?.length > 1 && (
               <div className="mt-3 flex gap-2 overflow-x-auto">
@@ -163,7 +172,7 @@ export default function ProductDetail() {
                       i === imgIdx ? "border-primary" : "border-transparent"
                     }`}
                   >
-                    <img src={src} alt="" className="h-full w-full object-cover" />
+                    <ProductImage src={src} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

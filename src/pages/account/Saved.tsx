@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/ProductImage";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,13 +68,8 @@ export default function Saved() {
               <Card key={r.id} className="surface-card">
                 <CardContent className="flex gap-3 p-3">
                   <Link to={`/shop/product/${p.slug ?? p.id}`} className="shrink-0">
-                    {p.images?.[0] ? (
-                      <img src={p.images[0]} alt={p.title} className="h-20 w-20 rounded-md object-cover" loading="lazy" />
-                    ) : (
-                      <div className="grid h-20 w-20 place-items-center rounded-md bg-secondary">
-                        <Package className="h-6 w-6 text-muted-foreground" />
-                      </div>
-                    )}
+                    <ProductImage src={p.images?.[0]} alt={p.title} className="h-20 w-20 rounded-md object-cover" />
+
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary">

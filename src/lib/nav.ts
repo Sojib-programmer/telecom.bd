@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, ShoppingBag, ListChecks, Heart, MapPin, User as UserIcon, Bell,
-  Package, Percent, Users, BarChart3, Settings, Inbox, FilePlus2, ClipboardList, Tags,
+  Package, Percent, Users, BarChart3, Settings, Inbox, FilePlus2, ClipboardList, Tags, Wallet,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/contexts/AuthContext";
@@ -42,6 +42,7 @@ export function buildNav(roles: AppRole[]): NavEntry[] {
       { to: "/supplier", label: "Seller home", icon: LayoutDashboard, section: "Selling" },
       { to: "/seller/products", label: "My listings", icon: Package, badgeKey: "pending_review", section: "Selling" },
       { to: "/seller/orders", label: "Orders to fulfil", icon: ListChecks, badgeKey: "to_pack", section: "Selling" },
+      { to: "/seller/payouts", label: "Payouts & commission", icon: Wallet, section: "Selling" },
       ...(FEATURES.requestForQuote
         ? [{ to: "/supplier/requests", label: "Open requests", icon: Inbox, section: "Selling" as const }]
         : []),
