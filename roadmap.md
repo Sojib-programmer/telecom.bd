@@ -1,8 +1,12 @@
 # In progress
-- Grant admin role — waiting on the user to name the admin email
 - Enable leaked-password protection in Supabase Auth settings (user action)
 
 # Done
 - Rebuilt the telecom database inside bigmarket5 (schema, security rules, server functions, storage buckets)
 - Seeded 15 categories, 30 device models, 3 approved seller shops, 54 live products with images and BDT pricing
 - Verified shop, category filters and product pages render for visitors
+- Admin role granted to lucadan777@gmail.com; test buyer accounts created
+- Fixed broken sign-in on the seeded accounts (blank auth fields caused a server error)
+- Full admin panel: add/edit/remove products, sellers, categories; confirm payments; pack/ship/deliver
+- Checkout supports cash on delivery and bKash/Nagad/Rocket with a transaction reference
+- End-to-end verified: signup, sign-in, browse, add to cart, order, payment confirm, packed
