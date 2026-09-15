@@ -123,8 +123,12 @@ const App = () => (
               {/* Supplier */}
               <Route path="/supplier/onboarding" element={<ProtectedRoute><SupplierOnboarding /></ProtectedRoute>} />
               <Route path="/supplier" element={<ProtectedRoute><SupplierHome /></ProtectedRoute>} />
-              <Route path="/supplier/requests" element={<ProtectedRoute><SupplierRequests /></ProtectedRoute>} />
-              <Route path="/supplier/requests/:id" element={<ProtectedRoute><SupplierRequestDetail /></ProtectedRoute>} />
+              {FEATURES.requestForQuote && (
+                <>
+                  <Route path="/supplier/requests" element={<ProtectedRoute><SupplierRequests /></ProtectedRoute>} />
+                  <Route path="/supplier/requests/:id" element={<ProtectedRoute><SupplierRequestDetail /></ProtectedRoute>} />
+                </>
+              )}
               <Route path="/supplier/orders" element={<ProtectedRoute><SupplierOrders /></ProtectedRoute>} />
               <Route path="/supplier/profile" element={<ProtectedRoute><SupplierProfile /></ProtectedRoute>} />
 
