@@ -150,8 +150,6 @@ export default function ProductDetail() {
                 loading="eager"
                 className="h-full w-full object-cover"
               />
-
-              )}
             </div>
             {product.images?.length > 1 && (
               <div className="mt-3 flex gap-2 overflow-x-auto">
@@ -164,7 +162,7 @@ export default function ProductDetail() {
                       i === imgIdx ? "border-primary" : "border-transparent"
                     }`}
                   >
-                    <img src={src} alt="" className="h-full w-full object-cover" />
+                    <ProductImage src={src} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

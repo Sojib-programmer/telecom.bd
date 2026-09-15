@@ -61,8 +61,6 @@ export default function Cart() {
                         className="h-20 w-20 shrink-0 overflow-hidden rounded bg-secondary/30"
                       >
                         <ProductImage src={p.images?.[0]} alt={p.title} className="h-full w-full object-cover" />
-
-                        )}
                       </Link>
                       <div className="flex flex-1 flex-col justify-between">
                         <div>
