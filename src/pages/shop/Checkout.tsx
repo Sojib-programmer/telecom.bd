@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
-import { Loader2, Truck } from "lucide-react";
+import { Loader2, Truck, Smartphone } from "lucide-react";
 
 import { toast } from "sonner";
 
@@ -24,11 +24,20 @@ const schema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
+const WALLETS = [
+  { value: "bkash", label: "bKash", number: "01700-000000" },
+  { value: "nagad", label: "Nagad", number: "01700-000000" },
+  { value: "rocket", label: "Rocket", number: "017000000001" },
+];
+
 export default function Checkout() {
   const { session } = useAuth();
   const { lines, subtotal, refresh } = useCart();
   const nav = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [method, setMethod] = useState<"cod" | "online">("cod");
+  const [wallet, setWallet] = useState("bkash");
+  const [txn, setTxn] = useState("");
 
   const [form, setForm] = useState({
     full_name: "",
@@ -43,6 +52,8 @@ export default function Checkout() {
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const shipping = subtotal >= 3000 ? 0 : 80;
+
   const submit = async () => {
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
@@ -53,9 +64,13 @@ export default function Checkout() {
       toast.error("Your cart is empty");
       return;
     }
+    if (method === "online" && txn.trim().length < 6) {
+      toast.error("Enter the transaction ID from your payment app");
+      return;
+    }
     setSubmitting(true);
     const { data, error } = await supabase.rpc("checkout_cart", {
-      _payment_method: "cod",
+      _payment_method: method,
       _buyer_phone: parsed.data.phone,
       _shipping_address: {
         full_name: parsed.data.full_name,
@@ -63,14 +78,16 @@ export default function Checkout() {
         address: parsed.data.address,
       },
       _notes: parsed.data.notes ?? null,
-    });
+      _payment_channel: method === "online" ? wallet : null,
+      _payment_reference: method === "online" ? txn.trim() : null,
+    } as any);
     setSubmitting(false);
     if (error) {
       toast.error(error.message);
       return;
     }
     await refresh();
-    toast.success("Order placed! Sellers will pack & dispatch.");
+    toast.success(method === "cod" ? "Order placed! Pay the courier on delivery." : "Order placed! We will confirm your payment shortly.");
     nav(`/account/orders/${data}`);
 
   };
@@ -114,15 +131,66 @@ export default function Checkout() {
             <Card className="surface-card">
               <CardContent className="space-y-3 p-4">
                 <h2 className="font-semibold">Payment method</h2>
-                <div className="flex items-center gap-3 rounded-md border border-primary/40 bg-primary/5 p-3">
+
+                <button
+                  type="button"
+                  onClick={() => setMethod("cod")}
+                  className={`flex w-full items-center gap-3 rounded-md border p-3 text-left ${method === "cod" ? "border-primary/40 bg-primary/5" : "border-border"}`}
+                >
                   <Truck className="h-5 w-5 text-primary" />
                   <div className="flex-1">
                     <div className="font-medium">Cash on delivery</div>
                     <div className="text-xs text-muted-foreground">
-                      Pay the courier in cash when your parts arrive. Inspect before you pay — no advance payment needed.
+                      Pay the courier in cash when your parts arrive. Inspect before you pay.
                     </div>
                   </div>
-                </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMethod("online")}
+                  className={`flex w-full items-center gap-3 rounded-md border p-3 text-left ${method === "online" ? "border-primary/40 bg-primary/5" : "border-border"}`}
+                >
+                  <Smartphone className="h-5 w-5 text-primary" />
+                  <div className="flex-1">
+                    <div className="font-medium">bKash / Nagad / Rocket</div>
+                    <div className="text-xs text-muted-foreground">
+                      Send the total, then enter the transaction ID. We confirm it before dispatch.
+                    </div>
+                  </div>
+                </button>
+
+                {method === "online" && (
+                  <div className="space-y-3 rounded-md border border-border p-3">
+                    <div className="flex flex-wrap gap-2">
+                      {WALLETS.map((w) => (
+                        <Button
+                          key={w.value}
+                          type="button"
+                          size="sm"
+                          variant={wallet === w.value ? "default" : "outline"}
+                          onClick={() => setWallet(w.value)}
+                        >
+                          {w.label}
+                        </Button>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Send <strong>{formatBDT(subtotal + shipping)}</strong> to{" "}
+                      <strong>{WALLETS.find((w) => w.value === wallet)?.number}</strong> (Send Money), then paste the transaction ID below.
+                    </p>
+                    <div>
+                      <Label htmlFor="checkout-txn">Transaction ID</Label>
+                      <Input
+                        id="checkout-txn"
+                        value={txn}
+                        onChange={(e) => setTxn(e.target.value)}
+                        placeholder="e.g. 8N7A2K9QX1"
+                        maxLength={40}
+                      />
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -147,12 +215,13 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Shipping</span>
-                <span className="text-muted-foreground">Paid on delivery</span>
+                <span>{shipping === 0 ? "Free" : formatBDT(shipping)}</span>
               </div>
               <div className="flex justify-between border-t border-border pt-2 font-display text-lg font-bold">
                 <span>Total</span>
-                <span className="text-primary">{formatBDT(subtotal)}</span>
+                <span className="text-primary">{formatBDT(subtotal + shipping)}</span>
               </div>
+
               <Button
                 onClick={submit}
                 disabled={submitting || lines.length === 0}

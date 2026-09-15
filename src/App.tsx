@@ -54,6 +54,7 @@ const AdminOrders = lazy(() => import("./pages/admin/AdminOrders"));
 const AdminCommission = lazy(() => import("./pages/admin/AdminCommission"));
 const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
+const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 
 const queryClient = new QueryClient();
 
