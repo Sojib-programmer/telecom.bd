@@ -20,7 +20,7 @@ export function ProtectedRoute({ children, requireRole }: Props) {
   }
 
   if (!session) {
-    return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/auth" state={{ from: location.pathname + location.search }} replace />;
   }
 
   if (requireRole && !hasRole(roles, requireRole)) {

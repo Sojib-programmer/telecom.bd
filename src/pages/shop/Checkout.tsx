@@ -15,6 +15,7 @@ import { formatBDT } from "@/lib/format";
 import { Loader2, Truck, Smartphone } from "lucide-react";
 
 import { toast } from "sonner";
+import { WALLETS, shippingFor } from "@/config/site";
 
 const schema = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -24,11 +25,8 @@ const schema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
-const WALLETS = [
-  { value: "bkash", label: "bKash", number: "01700-000000" },
-  { value: "nagad", label: "Nagad", number: "01700-000000" },
-  { value: "rocket", label: "Rocket", number: "017000000001" },
-];
+
+
 
 export default function Checkout() {
   const { session } = useAuth();
@@ -52,7 +50,7 @@ export default function Checkout() {
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const shipping = subtotal >= 3000 ? 0 : 80;
+  const shipping = shippingFor(subtotal);
 
   const submit = async () => {
     const parsed = schema.safeParse(form);
