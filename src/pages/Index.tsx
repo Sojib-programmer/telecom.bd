@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import heroImg from "@/assets/hero-parts.jpg";
 import { Seo } from "@/components/Seo";
-import { SITE, supportWaLink } from "@/config/site";
+import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 
 const CATEGORIES = [
   { icon: Smartphone,      label: "Phones",           desc: "New · refurb · used", to: "/shop/smartphones" },
