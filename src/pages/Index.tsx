@@ -155,15 +155,15 @@ export default function Index() {
 
 
       {/* HOW IT WORKS */}
-      <section className="border-y border-border/60 bg-secondary/20 py-16 md:py-24">
+      <section className="border-y border-border/60 py-16 md:py-24">
         <div className="container">
           <SectionTitle eyebrow="Workflow" title="From cart to doorstep" />
-          <div className="mt-12 grid gap-4 md:grid-cols-4">
+          <div className="mt-10 grid gap-3 md:grid-cols-4">
             {STEPS.map((s) => (
-              <div key={s.n} className="surface-card relative p-6">
-                <div className="font-mono text-xs text-primary">{s.n}</div>
-                <h3 className="mt-2 font-display text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
+              <div key={s.n} className="rounded-2xl border border-border bg-card/40 p-6">
+                <div className="font-mono text-xs text-muted-foreground">{s.n}</div>
+                <h3 className="mt-3 font-display text-base font-medium">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
               </div>
             ))}
           </div>
