@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      addresses: {
+        Row: {
+          area: string | null
+          buyer_id: string
+          created_at: string
+          district: string
+          id: string
+          is_default: boolean
+          label: string
+          phone: string
+          recipient: string
+          street: string
+          updated_at: string
+        }
+        Insert: {
+          area?: string | null
+          buyer_id: string
+          created_at?: string
+          district: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone: string
+          recipient: string
+          street: string
+          updated_at?: string
+        }
+        Update: {
+          area?: string | null
+          buyer_id?: string
+          created_at?: string
+          district?: string
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone?: string
+          recipient?: string
+          street?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cart_items: {
         Row: {
           cart_id: string
@@ -171,6 +213,7 @@ export type Database = {
       }
       marketplace_order_items: {
         Row: {
+          cancel_reason: string | null
           commission_amount_bdt: number
           commission_percent: number
           courier: string | null
@@ -191,6 +234,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          cancel_reason?: string | null
           commission_amount_bdt?: number
           commission_percent?: number
           courier?: string | null
@@ -211,6 +255,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          cancel_reason?: string | null
           commission_amount_bdt?: number
           commission_percent?: number
           courier?: string | null
@@ -361,6 +406,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       order_status_events: {
         Row: {
@@ -969,6 +1047,35 @@ export type Database = {
           },
         ]
       }
+      saved_items: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          product_id: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seller_commission_ledger: {
         Row: {
           amount_bdt: number
@@ -1239,6 +1346,7 @@ export type Database = {
         Args: { _product_id: string; _qty: number }
         Returns: string
       }
+      admin_dashboard: { Args: never; Returns: Json }
       admin_list_suppliers: {
         Args: never
         Returns: {
@@ -1280,6 +1388,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      buyer_cancel_order: {
+        Args: { _order_id: string; _reason?: string }
+        Returns: undefined
+      }
+      buyer_dashboard: { Args: never; Returns: Json }
       buyer_dealt_with_supplier: {
         Args: { _supplier_id: string }
         Returns: boolean
@@ -1302,6 +1415,14 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_marketplace_order_buyer: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
+      is_marketplace_order_seller: {
+        Args: { _order_id: string }
         Returns: boolean
       }
       is_my_supplier: { Args: { _supplier_id: string }; Returns: boolean }
@@ -1356,6 +1477,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      notify_user: {
+        Args: {
+          _body: string
+          _link: string
+          _title: string
+          _type: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       order_advance_status: { Args: { p_order_id: string }; Returns: string }
       order_record_payment: {
         Args: { p_method: string; p_order_id: string; p_reference: string }
@@ -1372,6 +1503,11 @@ export type Database = {
           slug: string
         }[]
       }
+      seller_cancel_item: {
+        Args: { _item_id: string; _reason: string }
+        Returns: undefined
+      }
+      seller_dashboard: { Args: never; Returns: Json }
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
         Returns: undefined
