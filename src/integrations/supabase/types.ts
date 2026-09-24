@@ -1209,6 +1209,7 @@ export type Database = {
           completed_orders: number
           contact_phone: string
           created_at: string
+          description: string | null
           district: string
           id: string
           is_verified: boolean
@@ -1241,6 +1242,7 @@ export type Database = {
           completed_orders?: number
           contact_phone: string
           created_at?: string
+          description?: string | null
           district: string
           id?: string
           is_verified?: boolean
@@ -1273,6 +1275,7 @@ export type Database = {
           completed_orders?: number
           contact_phone?: string
           created_at?: string
+          description?: string | null
           district?: string
           id?: string
           is_verified?: boolean
@@ -1397,6 +1400,7 @@ export type Database = {
           completed_orders: number
           contact_phone: string
           created_at: string
+          description: string | null
           district: string
           id: string
           is_verified: boolean
@@ -1458,6 +1462,23 @@ export type Database = {
         }
         Returns: string
       }
+      create_supplier_application: {
+        Args: {
+          _address: string
+          _banner_url: string
+          _business_name: string
+          _categories: string[]
+          _contact_phone: string
+          _description: string
+          _district: string
+          _logo_url: string
+          _nid_url: string
+          _slug: string
+          _trade_license_url: string
+          _whatsapp: string
+        }
+        Returns: string
+      }
       generate_monthly_invoices: {
         Args: { _period_month: string }
         Returns: number
@@ -1503,6 +1524,7 @@ export type Database = {
           completed_orders: number
           contact_phone: string
           created_at: string
+          description: string | null
           district: string
           id: string
           is_verified: boolean
@@ -1555,11 +1577,43 @@ export type Database = {
           slug: string
         }[]
       }
+      public_shop: {
+        Args: { _slug: string }
+        Returns: {
+          banner_url: string
+          business_name: string
+          created_at: string
+          description: string
+          district: string
+          id: string
+          is_verified: boolean
+          live_listings: number
+          logo_url: string
+          reliability_score: number
+          slug: string
+        }[]
+      }
+      public_shops: {
+        Args: never
+        Returns: {
+          banner_url: string
+          business_name: string
+          description: string
+          district: string
+          id: string
+          is_verified: boolean
+          live_listings: number
+          logo_url: string
+          reliability_score: number
+          slug: string
+        }[]
+      }
       seller_cancel_item: {
         Args: { _item_id: string; _reason: string }
         Returns: undefined
       }
       seller_dashboard: { Args: never; Returns: Json }
+      shop_slug_available: { Args: { _slug: string }; Returns: boolean }
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
         Returns: undefined
