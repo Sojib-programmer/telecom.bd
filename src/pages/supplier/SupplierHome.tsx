@@ -111,12 +111,12 @@ export default function SupplierHome() {
   ];
 
   const cards = [
-    { label: "To pack", value: toPack, icon: PackageCheck },
-    { label: "To ship", value: toShip, icon: Truck },
-    { label: "Out of stock", value: outOfStock, icon: Package },
-    { label: "Low stock", value: lowStock, icon: Package },
-    { label: "Sales this month", value: formatBDT(Number(stats.month_sales ?? stats.gross_month ?? 0)) },
-    { label: "Commission owed", value: formatBDT(Number(stats.commission_owed ?? stats.owed ?? 0)) },
+    { label: "To pack", value: stats.to_pack ?? toPack, icon: PackageCheck },
+    { label: "To ship", value: stats.to_ship ?? toShip, icon: Truck },
+    { label: "Out of stock", value: stats.out_of_stock ?? outOfStock, icon: Package },
+    { label: "Low stock", value: stats.low_stock ?? lowStock, icon: Package },
+    { label: "Sales this month", value: formatBDT(Number(stats.month_sales ?? 0)) },
+    { label: "Commission owed", value: formatBDT(Number(stats.commission_owed ?? 0)) },
   ];
 
   return (
