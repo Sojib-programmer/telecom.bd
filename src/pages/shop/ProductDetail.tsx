@@ -230,11 +230,15 @@ export default function ProductDetail() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{seller.business_name}</span>
+                      {seller.slug ? (
+                        <Link to={`/shop/seller/${seller.slug}`} className="font-medium hover:text-primary hover:underline">{seller.business_name}</Link>
+                      ) : (
+                        <span className="font-medium">{seller.business_name}</span>
+                      )}
                       {seller.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {seller.district ?? "Bangladesh"} · Reliability {Math.round((seller.reliability_score ?? 0) * 100)}%
+                      {seller.district ?? "Bangladesh"} · Reliability {Number(seller.reliability_score ?? 0).toFixed(1)}/5
                     </div>
                   </div>
                 </CardContent>

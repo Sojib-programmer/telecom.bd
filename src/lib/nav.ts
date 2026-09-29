@@ -46,7 +46,8 @@ export function buildNav(roles: AppRole[]): NavEntry[] {
       ...(FEATURES.requestForQuote
         ? [{ to: "/supplier/requests", label: "Open requests", icon: Inbox, section: "Selling" as const }]
         : []),
-      { to: "/supplier/profile", label: "Business profile", icon: Settings, section: "Selling" },
+      { to: "/shop/sellers", label: "Shop directory", icon: ShoppingBag, section: "Selling" },
+      { to: "/supplier/profile", label: "Shop settings", icon: Settings, section: "Selling" },
     );
   }
 
