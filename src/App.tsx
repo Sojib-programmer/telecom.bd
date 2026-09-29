@@ -31,6 +31,8 @@ const OrderDetail = lazy(() => import("./pages/buyer/OrderDetail"));
 
 const Shop = lazy(() => import("./pages/shop/Shop"));
 const ProductDetail = lazy(() => import("./pages/shop/ProductDetail"));
+const SellerShop = lazy(() => import("./pages/shop/SellerShop"));
+const SellerDirectory = lazy(() => import("./pages/shop/SellerDirectory"));
 const Cart = lazy(() => import("./pages/shop/Cart"));
 const Checkout = lazy(() => import("./pages/shop/Checkout"));
 const MyOrders = lazy(() => import("./pages/account/MyOrders"));
@@ -96,6 +98,8 @@ const App = () => (
               <Route path="/shop/handsets" element={<Shop />} />
               <Route path="/shop/parts" element={<Shop />} />
               <Route path="/shop/product/:slug" element={<ProductDetail />} />
+              <Route path="/shop/sellers" element={<SellerDirectory />} />
+              <Route path="/shop/seller/:slug" element={<SellerShop />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
               <Route path="/account/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

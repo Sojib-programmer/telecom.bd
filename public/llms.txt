@@ -27,3 +27,4 @@ Telecom.bd connects repair technicians with verified wholesale suppliers of mobi
 - [Motherboard Repair vs Replace](/blog/motherboard-repair-vs-replace-bd)
 - [Accepting bKash and Nagad for Repair Shops](/blog/bkash-nagad-for-repair-shops)
 - [Telecom.bd vs Patuatuli: Honest Comparison](/blog/telecombd-vs-patuatuli-comparison)
+- Seller shops directory: https://telecom.bd/shop/sellers (each seller has /shop/seller/<slug>)
