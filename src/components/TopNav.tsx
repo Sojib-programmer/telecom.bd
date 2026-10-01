@@ -36,7 +36,8 @@ export function TopNav() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          <NavItem to="/shop" active={loc.pathname.startsWith("/shop")}>Shop</NavItem>
+          <NavItem to="/shop" active={loc.pathname.startsWith("/shop") && !loc.pathname.startsWith("/shop/seller")}>Shop</NavItem>
+          <NavItem to="/shop/sellers" active={loc.pathname.startsWith("/shop/seller")}>Sellers</NavItem>
           <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>Catalog</NavItem>
           <NavItem to="/blog" active={loc.pathname.startsWith("/blog")}>Blog</NavItem>
           <NavItem to="/about" active={loc.pathname.startsWith("/about")}>About</NavItem>
