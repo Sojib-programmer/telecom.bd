@@ -241,9 +241,7 @@ export default function SellerProductForm() {
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Button asChild variant="ghost" size="sm"><Link to="/seller/products"><ArrowLeft className="mr-1 h-4 w-4" /> Back</Link></Button>
         {editing && <Badge variant="outline" className={meta.className}>{meta.label}</Badge>}
-        {!seller.is_verified && (
-          <span className="text-xs text-muted-foreground">Unverified sellers: listings go to admin review before going live.</span>
-        )}
+        <span className="text-xs text-muted-foreground">Listings publish instantly. Breaking the rules gets them removed.</span>
       </div>
 
       {rejection && (
@@ -355,7 +353,7 @@ export default function SellerProductForm() {
       <div className="mt-5 flex flex-wrap gap-2">
         <Button onClick={() => setConfirmOpen(true)} disabled={saving}>
           {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Send className="mr-1 h-4 w-4" />}
-          {seller.is_verified ? "Review & publish" : "Review & submit for approval"}
+          Review & publish
         </Button>
         <Button variant="outline" onClick={() => save(true)} disabled={saving}>
           <Save className="mr-1 h-4 w-4" /> Save as draft
@@ -365,7 +363,7 @@ export default function SellerProductForm() {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{seller.is_verified ? "Publish this listing?" : "Submit for approval?"}</AlertDialogTitle>
+            <AlertDialogTitle>Publish this listing?</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-1 text-sm">
                 <div><strong>{form.title || "(no title)"}</strong></div>

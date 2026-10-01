@@ -102,7 +102,7 @@ export default function SupplierHome() {
   const toShip = pending.filter((p) => p.fulfilment_status === "packed").length;
 
   const checklist = [
-    { ok: supplier.approval_status === "approved", label: "Shop approved by admin" },
+    { ok: supplier.approval_status === "approved", label: "Shop live" },
     { ok: !!supplier.is_verified, label: "Identity verified" },
     { ok: !!supplier.nid_url, label: "NID uploaded" },
     { ok: !!supplier.logo_url, label: "Shop logo added" },
@@ -141,7 +141,7 @@ export default function SupplierHome() {
       {supplier.approval_status === "pending" && (
         <Card className="surface-card mb-5 border-warning/30">
           <CardContent className="p-5 text-sm">
-            <strong>Under review.</strong> You can prepare listings now; your shop page goes public once an admin approves you and at least one listing is live.
+            <strong>Shop paused.</strong> Contact support to reactivate.
           </CardContent>
         </Card>
       )}

@@ -163,7 +163,7 @@ export default function SupplierOnboarding() {
       });
       if (error) { toast.error(error.message); setBusy(false); return; }
 
-      toast.success("Shop created — our team reviews it within 24 hours");
+      toast.success("Your shop is live — start listing products");
       await refreshRoles();
       nav("/supplier");
     } finally {
@@ -192,8 +192,7 @@ export default function SupplierOnboarding() {
       <main className="container max-w-2xl py-8">
         <h1 className="font-display text-2xl font-bold md:text-3xl">Open your shop</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Three short steps. You get your own shop page and can start listing stock right away — listings go live once
-          our team approves your ID.
+          Three short steps. You get your own shop page and can start listing stock right away — your shop and listings go live instantly. Upload your ID to earn the Verified badge.
         </p>
 
         <div className="mt-6 flex items-center gap-2">
@@ -223,7 +222,7 @@ export default function SupplierOnboarding() {
                 ? "Buyers see this on your public shop page."
                 : step === 2
                 ? "Pick every catalog you stock — this controls where your listings appear."
-                : "Your ID stays private. Only our review team can open it."}
+                : "Your ID stays private. Only our team can open it — it earns your Verified badge."}
             </CardDescription>
           </CardHeader>
           <CardContent>
