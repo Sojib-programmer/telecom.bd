@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatBDT } from "@/lib/format";
-import { Package, Search } from "lucide-react";
+import { Package, Search, ShieldCheck, Store } from "lucide-react";
+
+interface SellerRef { slug: string; business_name: string; is_verified: boolean }
 
 interface Product {
   id: string;
@@ -23,6 +25,7 @@ interface Product {
   quality_tier: string | null;
   brand: string | null;
   category_id: string | null;
+  seller_id: string | null;
 }
 
 export const CATALOGS = [
@@ -71,6 +74,7 @@ export default function Shop() {
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string; category_group: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [sellers, setSellers] = useState<Record<string, SellerRef>>({});
 
   const q = params.get("q") ?? "";
   const category = params.get("cat") ?? "";
@@ -80,11 +84,15 @@ export default function Shop() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [{ data: cats }, { data: stocked }] = await Promise.all([
+      const [{ data: cats }, { data: stocked }, { data: shops }] = await Promise.all([
         supabase.from("categories").select("id,name,slug,category_group").order("display_order"),
         supabase.from("products").select("category_id").eq("status", "active"),
+        supabase.rpc("public_shops" as any),
       ]);
       if (cancelled) return;
+      const map: Record<string, SellerRef> = {};
+      for (const s of (shops as any[]) ?? []) if (s.slug) map[s.id] = { slug: s.slug, business_name: s.business_name, is_verified: !!s.is_verified };
+      setSellers(map);
       // Only offer categories that actually have something to buy.
       const withStock = new Set((stocked ?? []).map((p: any) => p.category_id).filter(Boolean));
       setCategories(((cats as any[]) ?? []).filter((c) => withStock.has(c.id)) as any);
@@ -108,7 +116,7 @@ export default function Shop() {
     setLoadError(null);
     let query = supabase
       .from("products")
-      .select("id,title,slug,images,price_bdt,compare_at_price_bdt,stock_qty,quality_tier,brand,category_id")
+      .select("id,title,slug,images,price_bdt,compare_at_price_bdt,stock_qty,quality_tier,brand,category_id,seller_id")
       .eq("status", "active")
       .gt("stock_qty", 0)
       .order("created_at", { ascending: false })
@@ -235,8 +243,8 @@ export default function Shop() {
           </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {products.map((p) => (
-              <Link key={p.id} to={`/shop/product/${p.slug ?? p.id}`}>
-                <Card className="surface-card group h-full overflow-hidden transition-all hover:border-primary/40 hover:shadow-glow">
+                <Card key={p.id} className="surface-card group flex h-full flex-col overflow-hidden transition-all hover:border-primary/40 hover:shadow-glow">
+                  <Link to={`/shop/product/${p.slug ?? p.id}`} className="flex-1">
                   <div className="aspect-square overflow-hidden bg-secondary/30">
                     <ProductImage
                       src={p.images?.[0]}
@@ -264,8 +272,18 @@ export default function Shop() {
                       )}
                     </div>
                   </CardContent>
+                  </Link>
+                  {p.seller_id && sellers[p.seller_id] && (
+                    <Link
+                      to={`/shop/seller/${sellers[p.seller_id].slug}`}
+                      className="flex items-center gap-1 truncate px-3 pb-3 text-[11px] text-muted-foreground hover:text-primary hover:underline"
+                    >
+                      <Store className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{sellers[p.seller_id].business_name}</span>
+                      {sellers[p.seller_id].is_verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" />}
+                    </Link>
+                  )}
                 </Card>
-              </Link>
             ))}
           </div>
           </>
