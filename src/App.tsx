@@ -53,6 +53,7 @@ const SellerProductForm = lazy(() => import("./pages/seller/SellerProductForm"))
 const SellerImport = lazy(() => import("./pages/seller/SellerImport"));
 const SellerOrders = lazy(() => import("./pages/seller/SellerOrders"));
 const SellerPayouts = lazy(() => import("./pages/seller/SellerPayouts"));
+const SellerStock = lazy(() => import("./pages/seller/SellerStock"));
 
 const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
 const AdminSuppliers = lazy(() => import("./pages/admin/AdminSuppliers"));
@@ -143,6 +144,7 @@ const App = () => (
               <Route path="/seller/products/:id/edit" element={<ProtectedRoute><SellerProductForm /></ProtectedRoute>} />
               <Route path="/seller/orders" element={<ProtectedRoute><SellerOrders /></ProtectedRoute>} />
               <Route path="/seller/payouts" element={<ProtectedRoute><SellerPayouts /></ProtectedRoute>} />
+              <Route path="/seller/stock" element={<ProtectedRoute><SellerStock /></ProtectedRoute>} />
 
               {/* Admin */}
               <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminHome /></ProtectedRoute>} />
