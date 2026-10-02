@@ -274,14 +274,22 @@ export default function Shop() {
                   </CardContent>
                   </Link>
                   {p.seller_id && sellers[p.seller_id] && (
-                    <Link
-                      to={`/shop/seller/${sellers[p.seller_id].slug}`}
-                      className="flex items-center gap-1 truncate px-3 pb-3 text-[11px] text-muted-foreground hover:text-primary hover:underline"
-                    >
-                      <Store className="h-3 w-3 shrink-0" />
-                      <span className="truncate">{sellers[p.seller_id].business_name}</span>
-                      {sellers[p.seller_id].is_verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" />}
-                    </Link>
+                    <div className="flex items-center gap-2 px-3 pb-3">
+                      <Link
+                        to={`/shop/seller/${sellers[p.seller_id].slug}`}
+                        className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-muted-foreground hover:text-primary hover:underline"
+                      >
+                        <span className="truncate">{sellers[p.seller_id].business_name}</span>
+                        {sellers[p.seller_id].is_verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label="Verified seller" />}
+                      </Link>
+                      <Link
+                        to={`/shop/seller/${sellers[p.seller_id].slug}`}
+                        aria-label={`Open ${sellers[p.seller_id].business_name} shop`}
+                        className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] font-medium hover:border-primary hover:text-primary"
+                      >
+                        <Store className="h-3 w-3" /> Shop
+                      </Link>
+                    </div>
                   )}
                 </Card>
             ))}

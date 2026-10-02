@@ -8,7 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { formatBDT } from "@/lib/format";
-import { Loader2, MapPin, Search, ShieldCheck, Star, Store } from "lucide-react";
+import { Loader2, MapPin, Search, ShieldCheck, Star, Store, LayoutDashboard } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Shop {
   id: string;
@@ -31,6 +33,14 @@ export default function SellerShop() {
   const [products, setProducts] = useState<any[]>([]);
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    if (!user || !shop) { setIsOwner(false); return; }
+    supabase.from("suppliers").select("id").eq("id", shop.id).eq("user_id", user.id).maybeSingle()
+      .then(({ data }) => setIsOwner(!!data));
+  }, [user, shop]);
 
   useEffect(() => {
     let cancelled = false;
@@ -151,6 +161,11 @@ export default function SellerShop() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
+              {isOwner && (
+                <Button asChild size="sm">
+                  <Link to="/supplier"><LayoutDashboard className="mr-1 h-3.5 w-3.5" /> Manage shop</Link>
+                </Button>
+              )}
               {shop.is_verified && (
                 <Badge className="border-primary/30 bg-primary/10 text-primary">
                   <ShieldCheck className="mr-1 h-3 w-3" /> Verified seller

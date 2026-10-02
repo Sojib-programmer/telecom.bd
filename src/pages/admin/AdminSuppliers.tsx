@@ -39,6 +39,13 @@ export default function AdminSuppliers() {
     if (error) toast.error(error.message); else { toast.success("Updated"); load(); }
   };
 
+  const openDoc = async (path: string) => {
+    if (/^https?:/.test(path)) return window.open(path, "_blank", "noopener");
+    const { data, error } = await supabase.storage.from("supplier-docs").createSignedUrl(path, 300);
+    if (error || !data) return toast.error(error?.message ?? "Cannot open document");
+    window.open(data.signedUrl, "_blank", "noopener");
+  };
+
   const remove = async (s: any) => {
     if (!confirm(`Delete "${s.business_name}" and all of its listings? This cannot be undone.`)) return;
     const { error } = await supabase.rpc("admin_delete_supplier" as any, { _supplier_id: s.id });
@@ -109,6 +116,11 @@ export default function AdminSuppliers() {
                   <span className="text-xs text-muted-foreground"><Star className="mr-0.5 inline h-3 w-3 fill-warning text-warning" /> {Number(s.reliability_score).toFixed(1)}</span>
                 </div>
                 <div className="text-xs text-muted-foreground">{s.district} · {s.contact_phone} · {s.completed_orders}/{s.total_orders} orders</div>
+                <div className="mt-1 flex gap-3 text-xs">
+                  {s.nid_url ? <button className="text-primary underline" onClick={() => openDoc(s.nid_url)}>View NID</button> : <span className="text-muted-foreground">No NID</span>}
+                  {s.trade_license_url && <button className="text-primary underline" onClick={() => openDoc(s.trade_license_url)}>View trade licence</button>}
+                  {s.nid_url && !s.is_verified && <span className="text-warning">Awaiting verification</span>}
+                </div>
               </div>
               <StatusBadge kind="approval" value={s.approval_status} />
               <Button size="sm" variant="outline" onClick={() => toggleVerified(s)}>{s.is_verified ? "Unverify" : "Verify"}</Button>
