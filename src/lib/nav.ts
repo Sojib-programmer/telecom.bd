@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, ShoppingBag, ListChecks, Heart, MapPin, User as UserIcon, Bell,
-  Package, Percent, Users, BarChart3, Settings, Inbox, FilePlus2, ClipboardList, Tags, Wallet,
+  Package, Percent, Users, BarChart3, Settings, Inbox, FilePlus2, ClipboardList, Tags, Wallet, PackageX,
   type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "@/contexts/AuthContext";
