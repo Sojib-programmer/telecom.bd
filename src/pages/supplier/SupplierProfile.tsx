@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { toast } from "sonner";
-import { Loader2, ExternalLink } from "lucide-react";
+import { Loader2, ExternalLink, ShieldCheck } from "lucide-react";
 
 const BD_PHONE = /^(\+?880|0)1[3-9]\d{8}$/;
 
@@ -115,10 +115,54 @@ export default function SupplierProfile() {
           </div>
         </CardContent>
       </Card>
+      <VerificationCard supplier={s} userId={user!.id} onChange={(patch) => setS({ ...s, ...patch })} />
     </DashboardShell>
   );
 }
 
 function F({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
   return <div className="space-y-1.5"><Label htmlFor={id}>{label}</Label>{children}</div>;
+}
+
+function VerificationCard({ supplier, userId, onChange }: { supplier: any; userId: string; onChange: (p: any) => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const upload = async (col: "nid_url" | "trade_license_url", file?: File) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) return toast.error("Max 10 MB");
+    setBusy(col);
+    const ext = file.name.split(".").pop() || "pdf";
+    const path = `${userId}/${col === "nid_url" ? "nid" : "license"}-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from("supplier-docs").upload(path, file, { upsert: true });
+    if (upErr) { setBusy(null); return toast.error(upErr.message); }
+    const { error } = await supabase.from("suppliers").update({ [col]: path } as any).eq("id", supplier.id);
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    onChange({ [col]: path, is_verified: false });
+    toast.success("Document submitted for review");
+  };
+  const state = supplier.is_verified ? "verified" : supplier.nid_url ? "review" : "none";
+  return (
+    <Card className="surface-card mt-4">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <ShieldCheck className="h-4 w-4 text-primary" /> Verified seller badge
+        </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {state === "verified" && "Your shop is verified. Buyers see the badge on your shop and listings."}
+          {state === "review" && "Documents received. We'll review them and award the badge. Your listings stay live meanwhile."}
+          {state === "none" && "Upload your NID (and trade licence if you have one) to earn the Verified badge. Optional — your listings are live either way."}
+        </p>
+        <p className="text-xs text-muted-foreground">Documents are private and only visible to Telecom.bd admins. Replacing a document removes the badge until it is re-checked.</p>
+      </CardHeader>
+      <CardContent className="grid gap-4 md:grid-cols-2">
+        <F label={`National ID (NID)${supplier.nid_url ? " — uploaded" : ""}`} id="nid">
+          <Input id="nid" type="file" accept="image/*,application/pdf" disabled={!!busy} onChange={(e) => upload("nid_url", e.target.files?.[0])} />
+        </F>
+        <F label={`Trade licence (optional)${supplier.trade_license_url ? " — uploaded" : ""}`} id="tl">
+          <Input id="tl" type="file" accept="image/*,application/pdf" disabled={!!busy} onChange={(e) => upload("trade_license_url", e.target.files?.[0])} />
+        </F>
+        {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+      </CardContent>
+    </Card>
+  );
 }
