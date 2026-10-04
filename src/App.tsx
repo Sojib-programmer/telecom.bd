@@ -62,6 +62,7 @@ const AdminCommission = lazy(() => import("./pages/admin/AdminCommission"));
 const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
 const AdminProducts = lazy(() => import("./pages/admin/AdminProducts"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
+const AdminModeration = lazy(() => import("./pages/admin/AdminModeration"));
 
 const queryClient = new QueryClient();
 
@@ -148,6 +149,7 @@ const App = () => (
 
               {/* Admin */}
               <Route path="/admin" element={<ProtectedRoute requireRole="admin"><AdminHome /></ProtectedRoute>} />
+              <Route path="/admin/moderation" element={<ProtectedRoute requireRole="admin"><AdminModeration /></ProtectedRoute>} />
               <Route path="/admin/suppliers" element={<ProtectedRoute requireRole="admin"><AdminSuppliers /></ProtectedRoute>} />
               <Route path="/admin/products" element={<ProtectedRoute requireRole="admin"><AdminProducts /></ProtectedRoute>} />
               <Route path="/admin/categories" element={<ProtectedRoute requireRole="admin"><AdminCategories /></ProtectedRoute>} />

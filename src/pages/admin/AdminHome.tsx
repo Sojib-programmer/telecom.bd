@@ -12,6 +12,7 @@ import {
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard },
+  { to: "/admin/moderation", label: "Moderation", icon: CheckCircle2 },
   { to: "/admin/suppliers", label: "Sellers", icon: Users },
   { to: "/admin/products", label: "Listings", icon: Package },
   { to: "/admin/categories", label: "Categories", icon: Tags },
