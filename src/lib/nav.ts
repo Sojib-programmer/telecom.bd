@@ -55,6 +55,7 @@ export function buildNav(roles: AppRole[]): NavEntry[] {
   if (isAdmin) {
     entries.push(
       { to: "/admin", label: "Admin home", icon: LayoutDashboard, section: "Admin" },
+      { to: "/admin/moderation", label: "Moderation", icon: Package, badgeKey: "pending_suppliers", section: "Admin" },
       { to: "/admin/suppliers", label: "Sellers", icon: Users, badgeKey: "pending_suppliers", section: "Admin" },
       { to: "/admin/products", label: "Listings", icon: Package, badgeKey: "pending_products", section: "Admin" },
       { to: "/admin/categories", label: "Categories", icon: Tags, section: "Admin" },
