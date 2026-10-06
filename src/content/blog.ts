@@ -11,6 +11,68 @@ export interface BlogPost {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "samsung-display-price-bangladesh",
+    title: "Samsung Display Price in Bangladesh: Full A-Series & S-Series Guide (2026)",
+    description:
+      "Current Samsung display prices in Bangladesh for A-series, M-series and S-series. Service Pack AMOLED vs aftermarket OLED vs TFT compared, with wholesale and retail ranges and live stock on Telecom.bd.",
+    date: "2026-10-06",
+    readMin: 8,
+    tags: ["Samsung", "Pricing", "Displays"],
+    body: `
+## What "Samsung display price" actually means in BD
+
+Search for a Samsung display price in Bangladesh and you'll get three different numbers for the same phone — because there are three different panels being sold as "original". Before any price list makes sense, fix the grade:
+
+- **Service Pack (GH82-xxxx)** — genuine Samsung panel with frame, in the sealed Samsung box. Best color, full brightness, Always-On Display and under-display fingerprint work. Most expensive.
+- **Aftermarket OLED** — third-party OLED. Close color match, fingerprint usually works, AOD sometimes missing. Roughly half the service pack price.
+- **TFT / Incell** — LCD replacement. Washed-out blacks, no under-display fingerprint, higher battery drain. Cheapest by far.
+
+Every price below is quoted per grade. If a shop quotes you one flat number without naming the grade, ask.
+
+## Galaxy A-series display prices (October 2026)
+
+The A-series is the volume king of Bangladesh repair. Indicative ranges:
+
+- **Galaxy A14 / A15** — TFT: BDT 1,800–2,400 · Service Pack: BDT 4,200–5,200
+- **Galaxy A24 / A25** — TFT: BDT 2,200–2,800 · Aftermarket OLED: BDT 4,500–5,500 · Service Pack: BDT 7,000–8,500
+- **Galaxy A34** — TFT: BDT 2,800–3,500 · Aftermarket OLED: BDT 6,000–7,200 · Service Pack: BDT 10,500–12,500
+- **Galaxy A54** — TFT: BDT 3,000–3,800 · Aftermarket OLED: BDT 6,500–7,800 · Service Pack: BDT 11,500–13,500
+- **Galaxy A55** — Aftermarket OLED: BDT 7,500–9,000 · Service Pack: BDT 13,000–15,500
+
+These are walk-in retail ranges in Dhaka. Wholesale for shops buying 5+ units a week runs 20–30% lower.
+
+## Galaxy M-series display prices
+
+M-series panels are interchangeable with some A-series frames but not all — check the part number, not the phone name.
+
+- **Galaxy M14 / M15** — TFT: BDT 1,900–2,500 · Service Pack: BDT 4,500–5,500
+- **Galaxy M34** — TFT: BDT 2,900–3,600 · Aftermarket OLED: BDT 6,200–7,500 · Service Pack: BDT 10,800–12,800
+
+## Galaxy S-series display prices
+
+Flagship panels are where the grade gap hurts most. A TFT in an S23 is a downgrade the customer will feel instantly.
+
+- **Galaxy S21 FE** — Aftermarket OLED: BDT 8,500–10,500 · Service Pack: BDT 15,000–18,000
+- **Galaxy S22** — Aftermarket OLED: BDT 11,000–13,500 · Service Pack: BDT 19,000–23,000
+- **Galaxy S23** — Aftermarket OLED: BDT 13,000–16,000 · Service Pack: BDT 22,000–27,000
+- **Galaxy S23 Ultra** — Service Pack only, realistically: BDT 32,000–40,000. Curved-edge aftermarket panels exist but fail at the edges within months.
+
+## Why prices move week to week
+
+1. **Dollar rate** — panels are imported; BDT/USD shifts land in retail within two weeks.
+2. **Stock cycles** — when a container of A54 service packs hits Patuatuli, prices dip for a fortnight.
+3. **Model age** — panels for phones 3+ years old get scarcer and more expensive, not cheaper.
+
+## How to check today's live price
+
+The ranges above are a snapshot. For the live number, check the Samsung display listings on Telecom.bd — verified sellers in Dhaka, Rajshahi and Sylhet list current stock with grade labeled, so you can compare service pack against aftermarket before you commit. If your model isn't listed, post a request and suppliers quote back, usually within minutes.
+
+## What to write on the job ticket
+
+Panel grade, fingerprint support, AOD support, and the warranty window. A customer who paid for AMOLED and got TFT will come back angry — and they'll be right. The two minutes of paperwork is the cheapest insurance in the repair business.
+    `,
+  },
+  {
     slug: "iphone-screen-price-bangladesh-2026",
     title: "iPhone Screen Replacement Price in Bangladesh (2026 Guide)",
     description:
