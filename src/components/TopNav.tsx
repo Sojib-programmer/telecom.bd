@@ -11,12 +11,15 @@ import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart, Heart, MapPin,
 import { useCart } from "@/hooks/useCart";
 import { NotificationBell } from "@/components/NotificationBell";
 import logoIcon from "@/assets/logo-icon.png";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useTranslation } from "@/contexts/LanguageContext";
 
 export function TopNav() {
   const { session, user, roles, signOut } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const { count: cartCount } = useCart();
+  const { t } = useTranslation();
   const initials = (user?.email ?? "?").slice(0, 2).toUpperCase();
 
   return (
@@ -36,20 +39,21 @@ export function TopNav() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          <NavItem to="/shop" active={loc.pathname.startsWith("/shop") && !loc.pathname.startsWith("/shop/seller")}>Shop</NavItem>
-          <NavItem to="/shop/sellers" active={loc.pathname.startsWith("/shop/seller")}>Sellers</NavItem>
-          <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>Catalog</NavItem>
-          <NavItem to="/blog" active={loc.pathname.startsWith("/blog")}>Blog</NavItem>
-          <NavItem to="/about" active={loc.pathname.startsWith("/about")}>About</NavItem>
-          {session && <NavItem to="/dashboard" active={loc.pathname.startsWith("/dashboard")}>Dashboard</NavItem>}
+          <NavItem to="/shop" active={loc.pathname.startsWith("/shop") && !loc.pathname.startsWith("/shop/seller")}>{t("nav.shop")}</NavItem>
+          <NavItem to="/shop/sellers" active={loc.pathname.startsWith("/shop/seller")}>{t("nav.sellers")}</NavItem>
+          <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>{t("nav.catalog")}</NavItem>
+          <NavItem to="/blog" active={loc.pathname.startsWith("/blog")}>{t("nav.blog")}</NavItem>
+          <NavItem to="/about" active={loc.pathname.startsWith("/about")}>{t("nav.about")}</NavItem>
+          {session && <NavItem to="/dashboard" active={loc.pathname.startsWith("/dashboard")}>{t("nav.dashboard")}</NavItem>}
           {session && hasRole(roles, "admin") && (
-            <NavItem to="/admin" active={loc.pathname.startsWith("/admin")}>Admin</NavItem>
+            <NavItem to="/admin" active={loc.pathname.startsWith("/admin")}>{t("nav.admin")}</NavItem>
           )}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <LanguageSwitcher />
           {session && <NotificationBell />}
-          <Button variant="ghost" size="icon" className="relative" onClick={() => nav("/cart")} aria-label="Cart">
+          <Button variant="ghost" size="icon" className="relative" onClick={() => nav("/cart")} aria-label={t("nav.cart")}>
             <ShoppingCart className="h-4 w-4" />
             {cartCount > 0 && (
               <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
@@ -59,9 +63,9 @@ export function TopNav() {
           </Button>
           {!session ? (
             <>
-              <Button variant="ghost" size="sm" onClick={() => nav("/auth")}>Sign in</Button>
+              <Button variant="ghost" size="sm" onClick={() => nav("/auth")}>{t("nav.signIn")}</Button>
               <Button size="sm" onClick={() => nav("/auth?mode=signup")} className="bg-gradient-primary shadow-glow hover:opacity-90">
-                Get started
+                {t("nav.getStarted")}
               </Button>
             </>
           ) : (
@@ -85,23 +89,23 @@ export function TopNav() {
                 <DropdownMenuLabel className="text-xs">{user?.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => nav("/dashboard")}>
-                  <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                  <LayoutDashboard className="mr-2 h-4 w-4" /> {t("nav.dashboard")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => nav("/account/profile")}>
-                  <UserIcon className="mr-2 h-4 w-4" /> Profile
+                  <UserIcon className="mr-2 h-4 w-4" /> {t("nav.profile")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => nav("/account/orders")}>
-                  <ListChecks className="mr-2 h-4 w-4" /> My orders
+                  <ListChecks className="mr-2 h-4 w-4" /> {t("nav.myOrders")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => nav("/account/saved")}>
-                  <Heart className="mr-2 h-4 w-4" /> Saved items
+                  <Heart className="mr-2 h-4 w-4" /> {t("nav.saved")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => nav("/account/addresses")}>
-                  <MapPin className="mr-2 h-4 w-4" /> Addresses
+                  <MapPin className="mr-2 h-4 w-4" /> {t("nav.addresses")}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={async () => { await signOut(); nav("/"); }}>
-                  <LogOut className="mr-2 h-4 w-4" /> Sign out
+                  <LogOut className="mr-2 h-4 w-4" /> {t("nav.signOut")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
