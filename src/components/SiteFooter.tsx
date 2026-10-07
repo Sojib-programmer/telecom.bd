@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { MessageCircle, Send, MapPin, Mail } from "lucide-react";
 import { SITE, supportWaLink } from "@/config/site";
-import logoIcon from "@/assets/logo-icon.png";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useTranslation } from "@/contexts/LanguageContext";
 
 
@@ -11,11 +11,8 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-border/60 bg-background/40">
       <div className="container grid gap-8 py-12 md:grid-cols-4">
         <div>
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logoIcon} alt="Telecom.bd logo" className="h-10 w-10 rounded-lg" width={40} height={40} loading="lazy" />
-            <span className="font-display text-lg font-bold">
-              Telecom<span className="text-primary">.bd</span>
-            </span>
+          <Link to="/" aria-label="Telecom.bd home">
+            <BrandLogo size={38} />
           </Link>
           <p className="mt-2 text-sm text-muted-foreground">
             {t("footer.tagline")}

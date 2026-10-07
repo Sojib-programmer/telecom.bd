@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart, Heart, MapPin, ListChecks } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { NotificationBell } from "@/components/NotificationBell";
-import logoIcon from "@/assets/logo-icon.png";
+import { BrandLogo } from "@/components/BrandLogo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/contexts/LanguageContext";
 
@@ -25,17 +25,8 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="container flex h-16 items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2">
-          <img
-            src={logoIcon}
-            alt="Telecom.bd logo"
-            className="h-9 w-9 rounded-lg shadow-glow"
-            width={36}
-            height={36}
-          />
-          <span className="font-display text-lg font-bold tracking-tight">
-            Telecom<span className="text-primary">.bd</span>
-          </span>
+        <Link to="/" aria-label="Telecom.bd home">
+          <BrandLogo size={34} />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
