@@ -139,11 +139,9 @@ export default function Auth() {
       <div className="container flex flex-1 items-center justify-center py-8">
         <div className="w-full max-w-md">
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-lg bg-gradient-primary shadow-glow">
-              <Wrench className="h-5 w-5 text-primary-foreground" strokeWidth={2.5} />
-            </div>
+            <BrandMark size={52} className="mx-auto mb-4" />
             <h1 className="font-display text-2xl font-bold">
-              Telecom<span className="text-primary">.bd</span>
+              telecom<span className="text-primary">.bd</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {intendedRole === "supplier" ? "Supplier onboarding" : "Repair shop access"}
