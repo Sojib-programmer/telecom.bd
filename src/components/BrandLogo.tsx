@@ -6,18 +6,11 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} className={className} role="img" aria-label="Telecom.bd">
-      <defs>
-        <linearGradient id={`t${id}`} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1A4EB0" />
-          <stop offset="100%" stopColor="#123C8C" />
-        </linearGradient>
-      </defs>
-      <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9" fill={`url(#t${id})`} stroke="rgba(255,255,255,0.16)" strokeWidth="1.5" />
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="#0A0A0C" stroke="#3A3A3E" strokeWidth="1.5" />
+      {/* signal arc */}
+      <path d="M12 11.5a4 4 0 0 1 8 0" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" fill="none" data-id={id} />
       {/* T glyph */}
-      <path d="M9.5 10.5h13M16 10.5v12" stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" />
-      {/* signal accent */}
-      <path d="M21.6 18.4a4 4 0 0 1 0 5.2" stroke="#5EE6C8" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <circle cx="24.6" cy="8" r="1.6" fill="#5EE6C8" />
+      <path d="M11 15.5h10M16 15.5v8" stroke="#fff" strokeWidth="3" strokeLinecap="butt" fill="none" />
     </svg>
   );
 }
