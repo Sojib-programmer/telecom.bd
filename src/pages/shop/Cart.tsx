@@ -1,3 +1,5 @@
+import { useTranslation } from "@/contexts/LanguageContext";
+import { buyerLabel, buyerError } from "@/lib/i18n";
 import { ProductImage } from "@/components/ProductImage";
 import { Link, useNavigate } from "react-router-dom";
 import { PublicLayout } from "@/components/PublicLayout";
@@ -10,6 +12,8 @@ import { formatBDT } from "@/lib/format";
 import { Minus, Plus, ShoppingCart, Trash2, Package } from "lucide-react";
 
 export default function Cart() {
+  const { t, num, lang } = useTranslation();
+  const money = (amount: Parameters<typeof formatBDT>[0]) => num(formatBDT(amount));
   const { session } = useAuth();
   const { lines, updateQty, removeLine, subtotal, loading, error, refresh } = useCart();
   const nav = useNavigate();
@@ -24,17 +28,17 @@ export default function Cart() {
 
   return (
     <PublicLayout>
-      <Seo title="Cart — Telecom.bd" description="Your cart" path="/cart" />
+      <Seo title={`${t("buyer.Your cart")} — Telecom.bd`} description={t("buyer.Your cart")} path="/cart" />
       <section className="container py-8">
-        <h1 className="mb-6 font-display text-3xl font-bold">Your cart</h1>
+        <h1 className="mb-6 font-display text-3xl font-bold">{t("buyer.Your cart")}</h1>
 
         {error ? (
           <Card className="surface-card">
             <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
               <p className="text-sm text-muted-foreground">
-                We couldn't load your cart just now. Check your connection and try again.
+                {t("buyer.We couldn't load your cart just now. Check your connection and try again.")}
               </p>
-              <Button variant="outline" onClick={() => refresh()}>Try again</Button>
+              <Button variant="outline" onClick={() => refresh()}>{t("buyer.Try again")}</Button>
             </CardContent>
           </Card>
         ) : loading ? (
@@ -43,8 +47,8 @@ export default function Cart() {
           <Card className="surface-card">
             <CardContent className="flex flex-col items-center gap-2 py-16 text-center">
               <ShoppingCart className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Your cart is empty.</p>
-              <Button asChild variant="link"><Link to="/shop">Browse products</Link></Button>
+              <p className="text-sm text-muted-foreground">{t("buyer.Your cart is empty.")}</p>
+              <Button asChild variant="link"><Link to="/shop">{t("buyer.Browse products")}</Link></Button>
             </CardContent>
           </Card>
         ) : (
@@ -69,22 +73,22 @@ export default function Cart() {
                             {p.title}
                           </Link>
                           <div className="mt-0.5 text-xs text-muted-foreground">
-                            {formatBDT(l.unit_price_snapshot)} each
+                            {t("buyer.{price} each", {price: money(l.unit_price_snapshot)})}
                           </div>
                         </div>
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center rounded-md border border-border">
-                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Decrease quantity of ${p.title}`} onClick={() => updateQty(l.id, l.qty - 1)}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t("buyer.Decrease quantity of {name}", {name: p.title})} onClick={() => updateQty(l.id, l.qty - 1)}>
                               <Minus className="h-3 w-3" />
                             </Button>
-                            <span className="w-8 text-center text-sm" aria-live="polite">{l.qty}</span>
-                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Increase quantity of ${p.title}`} onClick={() => updateQty(l.id, Math.min(p.stock_qty, l.qty + 1))}>
+                            <span className="w-8 text-center text-sm" aria-live="polite">{num(l.qty)}</span>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t("buyer.Increase quantity of {name}", {name: p.title})} onClick={() => updateQty(l.id, Math.min(p.stock_qty, l.qty + 1))}>
                               <Plus className="h-3 w-3" />
                             </Button>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-display font-bold">{formatBDT(lineTotal)}</span>
-                            <Button variant="ghost" size="icon" aria-label={`Remove ${p.title} from cart`} onClick={() => removeLine(l.id)}>
+                            <span className="font-display font-bold">{money(lineTotal)}</span>
+                            <Button variant="ghost" size="icon" aria-label={t("buyer.Remove {name} from cart", {name: p.title})} onClick={() => removeLine(l.id)}>
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
                           </div>
@@ -98,24 +102,24 @@ export default function Cart() {
 
             <Card className="surface-card h-fit">
               <CardContent className="space-y-3 p-4">
-                <h2 className="font-semibold">Order summary</h2>
+                <h2 className="font-semibold">{t("buyer.Order summary")}</h2>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>{formatBDT(subtotal)}</span>
+                  <span className="text-muted-foreground">{t("buyer.Subtotal")}</span>
+                  <span>{money(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span className="text-muted-foreground">Calculated at checkout</span>
+                  <span className="text-muted-foreground">{t("buyer.Shipping")}</span>
+                  <span className="text-muted-foreground">{t("buyer.Calculated at checkout")}</span>
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold">
-                  <span>Total</span>
-                  <span className="text-primary">{formatBDT(subtotal)}</span>
+                  <span>{t("buyer.Total")}</span>
+                  <span className="text-primary">{money(subtotal)}</span>
                 </div>
                 <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
-                  {session ? "Checkout" : "Sign in to checkout"}
+                  {session ? t("buyer.Checkout") : t("buyer.Sign in to checkout")}
                 </Button>
                 <Button asChild variant="ghost" className="w-full">
-                  <Link to="/shop">Continue shopping</Link>
+                  <Link to="/shop">{t("buyer.Continue shopping")}</Link>
                 </Button>
               </CardContent>
             </Card>

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/contexts/LanguageContext";
+import { buyerLabel, buyerError } from "@/lib/i18n";
 import { ProductImage } from "@/components/ProductImage";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams, useLocation } from "react-router-dom";
@@ -67,6 +69,8 @@ const SEO: Record<string, { title: string; description: string; heading: string;
 };
 
 export default function Shop() {
+  const { t, num, lang } = useTranslation();
+  const money = (amount: Parameters<typeof formatBDT>[0]) => num(formatBDT(amount));
   const { pathname } = useLocation();
   const routeGroup = ["smartphones", "handsets", "parts"].find((g) => pathname === `/shop/${g}`);
   const [params, setParams] = useSearchParams();
@@ -168,11 +172,11 @@ export default function Shop() {
 
   return (
     <PublicLayout>
-      <Seo title={seo.title} description={seo.description} path={path} jsonLd={collectionJsonLd} />
+      <Seo title={lang === "bn" ? `${buyerLabel(seo.heading, lang)} — Telecom.bd` : seo.title} description={seo.description} path={path} jsonLd={collectionJsonLd} />
       <section className="container py-8">
         <div className="mb-5">
-          <h1 className="font-display text-3xl font-bold tracking-tight">{seo.heading}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{seo.sub}</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{buyerLabel(seo.heading, lang)}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{buyerLabel(seo.sub, lang)}</p>
         </div>
 
 
@@ -185,7 +189,7 @@ export default function Shop() {
               variant={group === c.key ? "default" : "outline"}
               className="h-8 px-3 text-xs"
             >
-              <Link to={c.path}>{c.label}</Link>
+              <Link to={c.path}>{buyerLabel(c.label, lang)}</Link>
             </Button>
           ))}
         </div>
@@ -204,13 +208,13 @@ export default function Shop() {
           </div>
           <Select value={category || "all"} onValueChange={(v) => update("cat", v === "all" ? "" : v)}>
             <SelectTrigger className="w-full sm:w-56">
-              <SelectValue placeholder="Category" />
+              <SelectValue placeholder={t("buyer.Category")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
+              <SelectItem value="all">{t("buyer.All categories")}</SelectItem>
               {groupCats.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
-                  {c.name}
+                  {buyerLabel(c.name, lang)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -226,20 +230,20 @@ export default function Shop() {
         ) : loadError ? (
           <Card className="surface-card">
             <CardContent className="py-16 text-center text-sm text-destructive">
-              We couldn't load the catalog right now. Please refresh the page.
-              <span className="mt-2 block text-xs text-muted-foreground">{loadError}</span>
+              {t("buyer.We couldn't load the catalog right now. Please refresh the page.")}
+              
             </CardContent>
           </Card>
         ) : products.length === 0 ? (
           <Card className="surface-card">
             <CardContent className="py-16 text-center text-sm text-muted-foreground">
-              No products found in this catalog yet. Check back soon — new sellers are onboarding daily.
+              {t("buyer.No products found in this catalog yet. Check back soon — new sellers are onboarding daily.")}
             </CardContent>
           </Card>
         ) : (
           <>
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
-            {seo.heading} · {products.length} listing{products.length === 1 ? "" : "s"}
+            {buyerLabel(seo.heading, lang)} · {t("buyer.{count} listings", { count: num(products.length) })}
           </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {products.map((p) => (
@@ -257,17 +261,17 @@ export default function Shop() {
                     <div className="flex items-center gap-1">
                       {p.quality_tier && (
                         <Badge variant="secondary" className="h-4 px-1 text-[9px] uppercase">
-                          {p.quality_tier}
+                          {buyerLabel(p.quality_tier, lang)}
                         </Badge>
                       )}
                       {p.brand && <span className="text-[10px] text-muted-foreground">{p.brand}</span>}
                     </div>
                     <h3 className="line-clamp-2 text-sm font-medium leading-tight">{p.title}</h3>
                     <div className="flex items-baseline gap-2 pt-1">
-                      <span className="font-display font-bold text-primary">{formatBDT(p.price_bdt)}</span>
+                      <span className="font-display font-bold text-primary">{money(p.price_bdt)}</span>
                       {p.compare_at_price_bdt && p.compare_at_price_bdt > p.price_bdt && (
                         <span className="text-xs text-muted-foreground line-through">
-                          {formatBDT(p.compare_at_price_bdt)}
+                          {money(p.compare_at_price_bdt)}
                         </span>
                       )}
                     </div>
@@ -280,14 +284,14 @@ export default function Shop() {
                         className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-muted-foreground hover:text-primary hover:underline"
                       >
                         <span className="truncate">{sellers[p.seller_id].business_name}</span>
-                        {sellers[p.seller_id].is_verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label="Verified seller" />}
+                        {sellers[p.seller_id].is_verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label={t("buyer.Verified seller")} />}
                       </Link>
                       <Link
                         to={`/shop/seller/${sellers[p.seller_id].slug}`}
-                        aria-label={`Open ${sellers[p.seller_id].business_name} shop`}
+                        aria-label={t("buyer.Open {name} shop", { name: sellers[p.seller_id].business_name })}
                         className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] font-medium hover:border-primary hover:text-primary"
                       >
-                        <Store className="h-3 w-3" /> Shop
+                        <Store className="h-3 w-3" /> {t("buyer.Shop")}
                       </Link>
                     </div>
                   )}

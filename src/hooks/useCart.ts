@@ -1,3 +1,5 @@
+import { useTranslation } from "@/contexts/LanguageContext";
+import { buyerLabel, buyerError } from "@/lib/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,17 +45,18 @@ function writeGuestCart(entries: GuestEntry[]) {
 
 /** Merge the local guest cart into the server cart. Runs at most once per session. */
 let mergePromise: Promise<void> | null = null;
-async function mergeGuestCart() {
+async function mergeGuestCart(lang: import("@/lib/i18n").Lang) {
   const entries = readGuestCart();
   if (entries.length === 0) return;
   for (const e of entries) {
     await supabase.rpc("add_to_cart", { _product_id: e.product_id, _qty: e.qty });
   }
   localStorage.removeItem(GUEST_KEY);
-  toast.success("Your cart was saved to your account");
+  toast.success(buyerLabel("Your cart was saved to your account", lang));
 }
 
 export function useCart() {
+  const { t, num, lang } = useTranslation();
   const { user } = useAuth();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(false);
@@ -102,7 +105,7 @@ export function useCart() {
       setLoading(false);
       return;
     }
-    if (!mergePromise) mergePromise = mergeGuestCart().catch(() => undefined);
+    if (!mergePromise) mergePromise = mergeGuestCart(lang).catch(() => undefined);
     await mergePromise;
 
     const { data: cart, error: cartErr } = await supabase
@@ -127,7 +130,7 @@ export function useCart() {
     if (itemErr) setError(itemErr.message);
     setLines((data as any) ?? []);
     setLoading(false);
-  }, [user, loadGuest]);
+  }, [user, loadGuest, lang]);
 
   useEffect(() => {
     refresh();
@@ -149,25 +152,25 @@ export function useCart() {
           .eq("status", "active")
           .maybeSingle();
         if (err || !p) {
-          toast.error(err?.message ?? "Product unavailable");
+          toast.error(err ? buyerError(err.message, lang) : t("buyer.Product unavailable"));
           return false;
         }
         const entries = readGuestCart();
         const existing = entries.find((e) => e.product_id === productId);
         const nextQty = (existing?.qty ?? 0) + qty;
         if (nextQty < (p.min_order_qty ?? 1)) {
-          toast.error(`Minimum order quantity is ${p.min_order_qty}`);
+          toast.error(t("buyer.Minimum order quantity is {count}", {count: num(p.min_order_qty ?? 1)}));
           return false;
         }
         if (nextQty > p.stock_qty) {
-          toast.error(`Not enough stock (available: ${p.stock_qty})`);
+          toast.error(t("buyer.Not enough stock (available: {count})", {count: num(p.stock_qty)}));
           return false;
         }
         if (existing) existing.qty = nextQty;
         else entries.push({ product_id: productId, qty });
         writeGuestCart(entries);
         await loadGuest();
-        toast.success("Added to cart");
+        toast.success(t("buyer.Added to cart"));
         return true;
       }
       const { error: rpcErr } = await supabase.rpc("add_to_cart", {
@@ -175,14 +178,14 @@ export function useCart() {
         _qty: qty,
       });
       if (rpcErr) {
-        toast.error(rpcErr.message);
+        toast.error(buyerError(rpcErr.message, lang));
         return false;
       }
       await refresh();
-      toast.success("Added to cart");
+      toast.success(t("buyer.Added to cart"));
       return true;
     },
-    [user, refresh, loadGuest]
+    [user, refresh, loadGuest, t, num, lang]
   );
 
   const removeLine = useCallback(
@@ -195,7 +198,7 @@ export function useCart() {
       await supabase.from("cart_items").delete().eq("id", lineId);
       await refresh();
     },
-    [user, refresh, loadGuest]
+    [user, refresh, loadGuest, t, num, lang]
   );
 
   const updateQty = useCallback(
@@ -210,10 +213,10 @@ export function useCart() {
         return;
       }
       const { error: err } = await supabase.from("cart_items").update({ qty }).eq("id", lineId);
-      if (err) toast.error(err.message);
+      if (err) toast.error(buyerError(err.message, lang));
       await refresh();
     },
-    [user, refresh, removeLine, loadGuest]
+    [user, refresh, removeLine, loadGuest, lang]
   );
 
   const subtotal = lines.reduce((s, l) => s + Number(l.unit_price_snapshot) * l.qty, 0);

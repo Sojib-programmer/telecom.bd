@@ -1,3 +1,6 @@
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useTranslation } from "@/contexts/LanguageContext";
+import { buyerLabel, buyerError } from "@/lib/i18n";
 import { BrandMark } from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -14,16 +17,18 @@ import { toast } from "sonner";
 import { Loader2, Wrench, ArrowLeft } from "lucide-react";
 import { Seo } from "@/components/Seo";
 
+export default function Auth() {
+  const { t, lang } = useTranslation();
 const signInSchema = z.object({
-  email: z.string().trim().email("Invalid email").max(255),
-  password: z.string().min(6, "Min 6 characters").max(72),
+  email: z.string().trim().email(t("buyer.Invalid email")).max(255, t("buyer.Email must be at most 255 characters")),
+  password: z.string().min(6, t("buyer.Min 6 characters")).max(72, t("buyer.Password must be at most 72 characters")),
 });
 const signUpSchema = signInSchema.extend({
-  displayName: z.string().trim().min(2, "Required").max(100),
-  phone: z.string().trim().max(30).optional().or(z.literal("")),
+  displayName: z.string().trim().min(2, t("buyer.Required")).max(100, t("buyer.Name must be at most 100 characters")),
+  phone: z.string().trim().max(30, t("buyer.Phone must be at most 30 characters")).optional().or(z.literal("")),
 });
 
-export default function Auth() {
+
   const [params] = useSearchParams();
   const location = useLocation();
   const initialMode = params.get("mode") === "signup" ? "signup" : "signin";
@@ -52,7 +57,7 @@ export default function Auth() {
   const handleForgotPassword = async () => {
     const email = form.email.trim();
     if (!z.string().email().safeParse(email).success) {
-      toast.error("Enter your email address first, then tap Forgot password.");
+      toast.error(t("buyer.Enter your email address first, then tap Forgot password."));
       return;
     }
     setLoading(true);
@@ -60,7 +65,7 @@ export default function Auth() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setLoading(false);
-    if (error) toast.error(error.message);
+    if (error) toast.error(buyerError(error.message, lang));
     else toast.success("Password reset link sent — check your email.");
   };
 
@@ -79,9 +84,9 @@ export default function Auth() {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(buyerError(error.message, lang));
     } else {
-      toast.success("Welcome back");
+      toast.success(t("buyer.Welcome back"));
     }
   };
 
@@ -106,8 +111,8 @@ export default function Auth() {
     });
     setLoading(false);
     if (error) {
-      if (error.message.includes("already")) toast.error("Email already registered. Try signing in.");
-      else toast.error(error.message);
+      if (error.message.includes("already")) toast.error(t("buyer.Email already registered. Try signing in."));
+      else toast.error(buyerError(error.message, lang));
     } else {
       setPendingEmail(parsed.data.email);
       toast.success("Account created — check your email to confirm before signing in.");
@@ -120,21 +125,22 @@ export default function Auth() {
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) {
       setLoading(false);
-      toast.error("Google sign-in failed");
+      toast.error(t("buyer.Google sign-in failed"));
     }
   };
 
   return (
     <div className="flex min-h-screen flex-col">
       <Seo
-        title={tab === "signup" ? "Create your account — Telecom.bd" : "Sign in — Telecom.bd"}
+        title={tab === "signup" ? `${t("buyer.Create your account")} — Telecom.bd` : `${t("buyer.Sign in")} — Telecom.bd`}
         description="Access Telecom.bd to post part requests, receive supplier quotes, or manage your wholesale supplier account."
         path="/auth"
       />
-      <div className="container flex h-16 items-center">
+      <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Back to home
+          <ArrowLeft className="h-4 w-4" /> {t("buyer.Back to home")}
         </Link>
+        <LanguageSwitcher />
       </div>
 
       <div className="container flex flex-1 items-center justify-center py-8">
@@ -145,36 +151,35 @@ export default function Auth() {
               telecom<span className="text-primary">.bd</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {intendedRole === "supplier" ? "Supplier onboarding" : "Repair shop access"}
+              {intendedRole === "supplier" ? t("buyer.Supplier onboarding") : t("buyer.Repair shop access")}
             </p>
           </div>
 
           <Card className="surface-card border-border/60">
             <CardHeader>
-              <CardTitle>{tab === "signin" ? "Welcome back" : "Create your account"}</CardTitle>
+              <CardTitle>{tab === "signin" ? t("buyer.Welcome back") : t("buyer.Create your account")}</CardTitle>
               <CardDescription>
-                {tab === "signin" ? "Sign in to track your orders and shop" : "Free for repair shops & technicians"}
+                {tab === "signin" ? t("buyer.Sign in to track your orders and shop") : t("buyer.Free for repair shops & technicians")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {pendingEmail && (
                 <div className="mb-4 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-muted-foreground">
-                  We sent a confirmation link to <span className="font-medium text-foreground">{pendingEmail}</span>.
-                  Open it to activate your account, then sign in here.
+                  {t("buyer.We sent a confirmation link to {email}. Open it to activate your account, then sign in here.", {email: pendingEmail})}
                 </div>
               )}
               <Tabs value={tab} onValueChange={setTab}>
                 <TabsList className="grid w-full grid-cols-2">
 
-                  <TabsTrigger value="signin">Sign in</TabsTrigger>
-                  <TabsTrigger value="signup">Sign up</TabsTrigger>
+                  <TabsTrigger value="signin">{t("buyer.Sign in")}</TabsTrigger>
+                  <TabsTrigger value="signup">{t("buyer.Sign up")}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="signin">
                   <form onSubmit={handleSignIn} className="space-y-4 pt-4">
-                    <Field id="email" label="Email" type="email" value={form.email}
+                    <Field id="email" label={t("buyer.Email")} type="email" value={form.email}
                       onChange={(v) => setForm({ ...form, email: v })} />
-                    <Field id="password" label="Password" type="password" value={form.password}
+                    <Field id="password" label={t("buyer.Password")} type="password" value={form.password}
                       onChange={(v) => setForm({ ...form, password: v })} />
                     <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
                       {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Sign in
@@ -185,7 +190,7 @@ export default function Auth() {
                       disabled={loading}
                       className="w-full text-center text-xs text-muted-foreground underline hover:text-foreground"
                     >
-                      Forgot password?
+                      {t("buyer.Forgot password?")}
                     </button>
                   </form>
                 </TabsContent>
@@ -193,13 +198,13 @@ export default function Auth() {
 
                 <TabsContent value="signup">
                   <form onSubmit={handleSignUp} className="space-y-4 pt-4">
-                    <Field id="displayName" label="Full name" value={form.displayName}
+                    <Field id="displayName" label={t("buyer.Full name")} value={form.displayName}
                       onChange={(v) => setForm({ ...form, displayName: v })} />
-                    <Field id="email" label="Email" type="email" value={form.email}
+                    <Field id="email" label={t("buyer.Email")} type="email" value={form.email}
                       onChange={(v) => setForm({ ...form, email: v })} />
-                    <Field id="phone" label="Phone (optional)" type="tel" value={form.phone}
+                    <Field id="phone" label={t("buyer.Phone (optional)")} type="tel" value={form.phone}
                       onChange={(v) => setForm({ ...form, phone: v })} />
-                    <Field id="password" label="Password" type="password" value={form.password}
+                    <Field id="password" label={t("buyer.Password")} type="password" value={form.password}
                       onChange={(v) => setForm({ ...form, password: v })} />
                     <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
                       {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Create account
@@ -209,17 +214,17 @@ export default function Auth() {
               </Tabs>
 
               <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-                <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
+                <div className="h-px flex-1 bg-border" /> {t("buyer.OR")} <div className="h-px flex-1 bg-border" />
               </div>
 
               <Button variant="outline" className="w-full" onClick={handleGoogle} disabled={loading}>
-                <GoogleIcon /> Continue with Google
+                <GoogleIcon /> {t("buyer.Continue with Google")}
               </Button>
             </CardContent>
           </Card>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            By continuing you agree to our terms. Verified suppliers only.
+            {t("buyer.By continuing you agree to our terms. Verified suppliers only.")}
           </p>
         </div>
       </div>
