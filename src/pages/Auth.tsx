@@ -66,7 +66,7 @@ const signUpSchema = signInSchema.extend({
     });
     setLoading(false);
     if (error) toast.error(buyerError(error.message, lang));
-    else toast.success("Password reset link sent — check your email.");
+    else toast.success(t("buyer.Password reset link sent — check your email."));
   };
 
 
@@ -115,7 +115,7 @@ const signUpSchema = signInSchema.extend({
       else toast.error(buyerError(error.message, lang));
     } else {
       setPendingEmail(parsed.data.email);
-      toast.success("Account created — check your email to confirm before signing in.");
+      toast.success(t("buyer.Account created — check your email to confirm before signing in."));
     }
   };
 
@@ -182,16 +182,17 @@ const signUpSchema = signInSchema.extend({
                     <Field id="password" label={t("buyer.Password")} type="password" value={form.password}
                       onChange={(v) => setForm({ ...form, password: v })} />
                     <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
-                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Sign in
+                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t("buyer.Sign in")}
                     </Button>
-                    <button
+                    <Button
+                      variant="link"
                       type="button"
                       onClick={handleForgotPassword}
                       disabled={loading}
                       className="w-full text-center text-xs text-muted-foreground underline hover:text-foreground"
                     >
                       {t("buyer.Forgot password?")}
-                    </button>
+                    </Button>
                   </form>
                 </TabsContent>
 
@@ -207,7 +208,7 @@ const signUpSchema = signInSchema.extend({
                     <Field id="password" label={t("buyer.Password")} type="password" value={form.password}
                       onChange={(v) => setForm({ ...form, password: v })} />
                     <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
-                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Create account
+                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t("buyer.Create account")}
                     </Button>
                   </form>
                 </TabsContent>

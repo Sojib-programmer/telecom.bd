@@ -134,10 +134,12 @@ export default function Checkout() {
               <CardContent className="space-y-3 p-4">
                 <h2 className="font-semibold">{t("buyer.Payment method")}</h2>
 
-                <button
+                <Button
+                  variant="outline"
+                  aria-pressed={method === "cod"}
                   type="button"
                   onClick={() => setMethod("cod")}
-                  className={`flex w-full items-center gap-3 rounded-md border p-3 text-left ${method === "cod" ? "border-primary/40 bg-primary/5" : "border-border"}`}
+                  className={`flex h-auto w-full items-center gap-3 whitespace-normal rounded-md border p-3 text-left ${method === "cod" ? "border-primary/40 bg-primary/5" : "border-border"}`}
                 >
                   <Truck className="h-5 w-5 text-primary" />
                   <div className="flex-1">
@@ -146,12 +148,14 @@ export default function Checkout() {
                       {t("buyer.Pay the courier in cash when your parts arrive. Inspect before you pay.")}
                     </div>
                   </div>
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  variant="outline"
+                  aria-pressed={method === "online"}
                   type="button"
                   onClick={() => setMethod("online")}
-                  className={`flex w-full items-center gap-3 rounded-md border p-3 text-left ${method === "online" ? "border-primary/40 bg-primary/5" : "border-border"}`}
+                  className={`flex h-auto w-full items-center gap-3 whitespace-normal rounded-md border p-3 text-left ${method === "online" ? "border-primary/40 bg-primary/5" : "border-border"}`}
                 >
                   <Smartphone className="h-5 w-5 text-primary" />
                   <div className="flex-1">
@@ -160,7 +164,7 @@ export default function Checkout() {
                       {t("buyer.Send the total, then enter the transaction ID. We confirm it before dispatch.")}
                     </div>
                   </div>
-                </button>
+                </Button>
 
                 {method === "online" && (
                   <div className="space-y-3 rounded-md border border-border p-3">
@@ -216,7 +220,7 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">{t("buyer.Shipping")}</span>
-                <span>{shipping === 0 ? t("buyer.Free") : formatBDT(shipping)}</span>
+                <span>{shipping === 0 ? t("buyer.Free") : money(shipping)}</span>
               </div>
               <div className="flex justify-between border-t border-border pt-2 font-display text-lg font-bold">
                 <span>{t("buyer.Total")}</span>
@@ -229,7 +233,7 @@ export default function Checkout() {
                 className="w-full bg-gradient-primary shadow-glow hover:opacity-90"
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Place order
+                {t("buyer.Place order")}
               </Button>
             </CardContent>
           </Card>
