@@ -1,5 +1,6 @@
 # In progress
 - Enable leaked-password protection in Supabase Auth settings (user action)
+- Translate and verify shop, product, cart, checkout and sign-in in Bangla
 
 # Done
 - Rebuilt the telecom database inside bigmarket5 (schema, security rules, server functions, storage buckets)

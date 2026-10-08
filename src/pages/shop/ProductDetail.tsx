@@ -1,3 +1,5 @@
+import { useTranslation } from "@/contexts/LanguageContext";
+import { buyerLabel, buyerError } from "@/lib/i18n";
 import { ProductImage } from "@/components/ProductImage";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
@@ -12,6 +14,8 @@ import { useCart } from "@/hooks/useCart";
 import { Loader2, Minus, Plus, Package, ShieldCheck, Truck, Store } from "lucide-react";
 
 export default function ProductDetail() {
+  const { t, num, lang } = useTranslation();
+  const money = (amount: Parameters<typeof formatBDT>[0]) => num(formatBDT(amount));
   const { slug } = useParams();
   const nav = useNavigate();
   const { addToCart } = useCart();
@@ -89,18 +93,18 @@ export default function ProductDetail() {
     return (
       <PublicLayout>
         <Seo
-          title="Listing not available — Telecom.bd"
+          title={t("buyer.Listing not available — Telecom.bd")}
           description="This listing is no longer available. Browse other phone parts and accessories on Telecom.bd."
           path={location.pathname}
           noIndex
         />
         <div className="container py-20 text-center">
-          <h1 className="font-display text-2xl font-semibold">This listing isn't available</h1>
+          <h1 className="font-display text-2xl font-semibold">{t("buyer.This listing isn't available")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            It may have sold out or been removed. Try the shop for similar parts.
+            {t("buyer.It may have sold out or been removed. Try the shop for similar parts.")}
           </p>
           <Link to="/shop" className="mt-4 inline-block text-primary underline">
-            Back to shop
+            {t("buyer.Back to shop")}
           </Link>
         </div>
       </PublicLayout>
@@ -146,8 +150,8 @@ export default function ProductDetail() {
 
       <section className="container py-8">
         <div className="mb-4 text-sm text-muted-foreground">
-          <Link to="/shop" className="hover:text-foreground">Shop</Link>
-          {product.category?.name && <> / <span>{product.category.name}</span></>}
+          <Link to="/shop" className="hover:text-foreground">{t("buyer.Shop")}</Link>
+          {product.category?.name && <> / <span>{buyerLabel(product.category.name, lang)}</span></>}
         </div>
 
         <div className="grid gap-8 lg:grid-cols-2">
@@ -167,7 +171,7 @@ export default function ProductDetail() {
                   <button
                     key={i}
                     onClick={() => setImgIdx(i)}
-                    aria-label={`Show image ${i + 1} of ${product.title}`}
+                    aria-label={t("buyer.Show image {count} of {name}", {count: num(i + 1), name: product.title})}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded border-2 ${
                       i === imgIdx ? "border-primary" : "border-transparent"
                     }`}
@@ -183,35 +187,35 @@ export default function ProductDetail() {
           <div className="space-y-4">
             <div className="flex flex-wrap gap-1">
               {product.quality_tier && (
-                <Badge variant="secondary" className="uppercase">{product.quality_tier}</Badge>
+                <Badge variant="secondary" className="uppercase">{buyerLabel(product.quality_tier, lang)}</Badge>
               )}
               {product.brand && <Badge variant="outline">{product.brand}</Badge>}
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight">{product.title}</h1>
 
             <div className="flex items-baseline gap-3">
-              <span className="font-display text-3xl font-bold text-primary">{formatBDT(product.price_bdt)}</span>
+              <span className="font-display text-3xl font-bold text-primary">{money(product.price_bdt)}</span>
               {product.compare_at_price_bdt && product.compare_at_price_bdt > product.price_bdt && (
                 <span className="text-lg text-muted-foreground line-through">
-                  {formatBDT(product.compare_at_price_bdt)}
+                  {money(product.compare_at_price_bdt)}
                 </span>
               )}
             </div>
 
             <div className="text-sm">
               {outOfStock ? (
-                <span className="text-destructive">Out of stock</span>
+                <span className="text-destructive">{t("buyer.Out of stock")}</span>
               ) : (
                 <span className="text-muted-foreground">
-                  In stock: <span className="font-medium text-foreground">{product.stock_qty}</span>
-                  {product.min_order_qty > 1 && ` · Min order ${product.min_order_qty}`}
+                  {t("buyer.In stock:")} <span className="font-medium text-foreground">{num(product.stock_qty)}</span>
+                  {product.min_order_qty > 1 && ` · ${t("buyer.Min order {count}", {count: num(product.min_order_qty)})}`}
                 </span>
               )}
             </div>
 
             {compat.length > 0 && (
               <div>
-                <div className="mb-1 text-sm font-medium">Compatible models</div>
+                <div className="mb-1 text-sm font-medium">{t("buyer.Compatible models")}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {compat.map((m) => (
                     <Badge key={m.id} variant="outline" className="text-xs">
@@ -238,7 +242,7 @@ export default function ProductDetail() {
                       {seller.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {seller.district ?? "Bangladesh"} · Reliability {Number(seller.reliability_score ?? 0).toFixed(1)}/5
+                      {seller.district ?? t("buyer.Bangladesh")} · {t("buyer.Reliability {score}/5", {score: num(Number(seller.reliability_score ?? 0).toFixed(1))})}
                     </div>
                   </div>
                 </CardContent>
@@ -248,11 +252,11 @@ export default function ProductDetail() {
             {!outOfStock && (
               <div className="flex items-center gap-3">
                 <div className="flex items-center rounded-md border border-border">
-                  <Button variant="ghost" size="icon" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                  <Button variant="ghost" size="icon" aria-label={t("buyer.Decrease quantity")} onClick={() => setQty((q) => Math.max(1, q - 1))}>
                     <Minus className="h-4 w-4" />
                   </Button>
-                  <span className="w-10 text-center font-medium" aria-live="polite">{qty}</span>
-                  <Button variant="ghost" size="icon" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
+                  <span className="w-10 text-center font-medium" aria-live="polite">{num(qty)}</span>
+                  <Button variant="ghost" size="icon" aria-label={t("buyer.Increase quantity")} onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -262,19 +266,19 @@ export default function ProductDetail() {
                   className="flex-1 bg-gradient-primary shadow-glow hover:opacity-90"
                 >
                   {adding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Add to cart · {formatBDT(product.price_bdt * qty)}
+                  {t("buyer.Add to cart")} · {money(product.price_bdt * qty)}
                 </Button>
               </div>
             )}
 
             <div className="flex items-center gap-2 rounded-md bg-secondary/40 p-3 text-xs text-muted-foreground">
               <Truck className="h-4 w-4 text-primary" />
-              Nationwide delivery · Cash on delivery available
+              {t("buyer.Nationwide delivery · Cash on delivery available")}
             </div>
 
             {product.description && (
               <div className="pt-2">
-                <h2 className="mb-2 font-semibold">Description</h2>
+                <h2 className="mb-2 font-semibold">{t("buyer.Description")}</h2>
                 <p className="whitespace-pre-wrap text-sm text-muted-foreground">{product.description}</p>
               </div>
             )}
