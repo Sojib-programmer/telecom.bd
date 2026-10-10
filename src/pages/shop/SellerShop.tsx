@@ -39,7 +39,7 @@ export default function SellerShop() {
   useEffect(() => {
     if (!user || !shop) { setIsOwner(false); return; }
     supabase.from("suppliers").select("id").eq("id", shop.id).eq("user_id", user.id).maybeSingle()
-      .then(({ data }) => setIsOwner(!!data));
+      .then(({ data, error }) => setIsOwner(!error && !!data));
   }, [user, shop]);
 
   useEffect(() => {

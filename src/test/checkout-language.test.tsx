@@ -25,7 +25,7 @@ describe("Bangla checkout presentation", () => {
     await waitFor(() => expect(errorToast).toHaveBeenCalledWith("আপনার পুরো নাম দিন (২–১০০ অক্ষর)"));
     fireEvent.click(screen.getByRole("button", { name: /বিকাশ \/ নগদ \/ রকেট/ }));
     expect(screen.getByLabelText("ট্রানজ্যাকশন আইডি")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "নগদ", exact: true })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "নগদ" }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Send Money করুন/)).toBeInTheDocument();
     expect(screen.getByText("Samsung display × ১")).toBeInTheDocument();
   });

@@ -138,10 +138,13 @@ export default function SupplierHome() {
         </CardContent>
       </Card>
 
-      {supplier.approval_status === "pending" && (
+      {["pending", "suspended", "rejected"].includes(supplier.approval_status) && (
         <Card className="surface-card mb-5 border-warning/30">
           <CardContent className="p-5 text-sm">
-            <strong>Shop paused.</strong> Contact support to reactivate.
+            <strong>
+              {supplier.approval_status === "pending" ? "Shop review required." : supplier.approval_status === "suspended" ? "Shop suspended." : "Shop application rejected."}
+            </strong>{" "}
+            {supplier.rejection_reason || "Contact support for review."}
           </CardContent>
         </Card>
       )}

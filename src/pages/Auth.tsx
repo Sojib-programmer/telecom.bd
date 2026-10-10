@@ -47,12 +47,16 @@ const signUpSchema = signInSchema.extend({
   const returnTo =
     [redirectParam, fromState].find((p) => typeof p === "string" && p.startsWith("/") && !p.startsWith("//")) ?? null;
 
+  const storedSupplierIntent = window.localStorage.getItem("tbd-auth-intent") === "supplier";
+
   useEffect(() => {
     if (session) {
-      const dest = returnTo ?? (intendedRole === "supplier" ? "/supplier/onboarding" : "/dashboard");
+      const supplierIntent = intendedRole === "supplier" || storedSupplierIntent;
+      if (supplierIntent) window.localStorage.removeItem("tbd-auth-intent");
+      const dest = returnTo ?? (supplierIntent ? "/supplier/onboarding" : "/dashboard");
       nav(dest, { replace: true });
     }
-  }, [session, nav, intendedRole, returnTo]);
+  }, [session, nav, intendedRole, returnTo, storedSupplierIntent]);
 
   const handleForgotPassword = async () => {
     const email = form.email.trim();
@@ -98,11 +102,13 @@ const signUpSchema = signInSchema.extend({
       return;
     }
     setLoading(true);
+    if (intendedRole === "supplier") window.localStorage.setItem("tbd-auth-intent", "supplier");
+    const confirmationPath = intendedRole === "supplier" ? "/auth?role=supplier" : "/auth";
     const { error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: `${window.location.origin}${confirmationPath}`,
         data: {
           display_name: parsed.data.displayName,
           phone: parsed.data.phone,
@@ -111,6 +117,7 @@ const signUpSchema = signInSchema.extend({
     });
     setLoading(false);
     if (error) {
+      if (intendedRole === "supplier") window.localStorage.removeItem("tbd-auth-intent");
       if (error.message.includes("already")) toast.error(t("buyer.Email already registered. Try signing in."));
       else toast.error(buyerError(error.message, lang));
     } else {
@@ -122,8 +129,11 @@ const signUpSchema = signInSchema.extend({
 
   const handleGoogle = async () => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (intendedRole === "supplier") window.localStorage.setItem("tbd-auth-intent", "supplier");
+    const redirectUri = intendedRole === "supplier" ? `${window.location.origin}/auth?role=supplier` : window.location.origin;
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: redirectUri });
     if (result.error) {
+      if (intendedRole === "supplier") window.localStorage.removeItem("tbd-auth-intent");
       setLoading(false);
       toast.error(t("buyer.Google sign-in failed"));
     }
