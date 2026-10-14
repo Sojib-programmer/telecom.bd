@@ -185,6 +185,7 @@ export default function AdminModeration() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     {s.nid_url ? <Button size="sm" variant="ghost" onClick={() => openDoc(s.nid_url)}><FileText className="mr-1 h-4 w-4" />NID</Button>
                       : <span className="text-xs text-muted-foreground">No NID uploaded</span>}
+                    {s.nid_back_url && <Button size="sm" variant="ghost" onClick={() => openDoc(s.nid_back_url)}><FileText className="mr-1 h-4 w-4" />NID back</Button>}
                     {s.trade_license_url && <Button size="sm" variant="ghost" onClick={() => openDoc(s.trade_license_url)}><FileText className="mr-1 h-4 w-4" />Trade licence</Button>}
                   </div>
                 </div>
