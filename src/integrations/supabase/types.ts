@@ -1214,6 +1214,7 @@ export type Database = {
           id: string
           is_verified: boolean
           logo_url: string | null
+          nid_back_url: string | null
           nid_url: string | null
           on_time_orders: number
           online_enabled: boolean
@@ -1247,6 +1248,7 @@ export type Database = {
           id?: string
           is_verified?: boolean
           logo_url?: string | null
+          nid_back_url?: string | null
           nid_url?: string | null
           on_time_orders?: number
           online_enabled?: boolean
@@ -1280,6 +1282,7 @@ export type Database = {
           id?: string
           is_verified?: boolean
           logo_url?: string | null
+          nid_back_url?: string | null
           nid_url?: string | null
           on_time_orders?: number
           online_enabled?: boolean
@@ -1405,6 +1408,7 @@ export type Database = {
           id: string
           is_verified: boolean
           logo_url: string | null
+          nid_back_url: string | null
           nid_url: string | null
           on_time_orders: number
           online_enabled: boolean
@@ -1529,6 +1533,7 @@ export type Database = {
           id: string
           is_verified: boolean
           logo_url: string | null
+          nid_back_url: string | null
           nid_url: string | null
           on_time_orders: number
           online_enabled: boolean
