@@ -54,6 +54,7 @@ export default function SupplierOnboarding() {
     district: "", address: "", description: "", categories_supplied: [] as string[],
   });
   const [nidFile, setNidFile] = useState<File | null>(null);
+  const [nidBackFile, setNidBackFile] = useState<File | null>(null);
   const [licenseFile, setLicenseFile] = useState<File | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
@@ -102,11 +103,11 @@ export default function SupplierOnboarding() {
         : [...f.categories_supplied, slug],
     }));
 
-  const uploadPrivate = async (file: File, kind: "nid" | "license") => {
-    const ext = file.name.split(".").pop() || "pdf";
+  const uploadPrivate = async (file: File, kind: "nid" | "nid-back" | "license") => {
+    const ext = (file.name.split(".").pop() || "pdf").toLowerCase();
     const path = `${user!.id}/${kind}-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("supplier-docs").upload(path, file, { upsert: true });
-    if (error) { toast.error(`${kind === "nid" ? "NID" : "Trade licence"} upload failed: ${error.message}`); return null; }
+    if (error) { toast.error(`${kind === "license" ? "Trade licence" : kind === "nid-back" ? "NID back" : "NID"} upload failed: ${error.message}`); return null; }
     return path;
   };
 
@@ -139,8 +140,11 @@ export default function SupplierOnboarding() {
     if (!nidFile) return toast.error("Upload your NID so we can verify your shop");
     setBusy(true);
     try {
-      const [nidPath, licensePath, logoUrl, bannerUrl] = await Promise.all([
+      const tooBig = [nidFile, nidBackFile, licenseFile, logoFile, bannerFile].find((f) => f && f.size > 10 * 1024 * 1024);
+      if (tooBig) { toast.error(`${tooBig.name} is larger than 10 MB`); return; }
+      const [nidPath, nidBackPath, licensePath, logoUrl, bannerUrl] = await Promise.all([
         uploadPrivate(nidFile, "nid"),
+        nidBackFile ? uploadPrivate(nidBackFile, "nid-back") : Promise.resolve(null),
         licenseFile ? uploadPrivate(licenseFile, "license") : Promise.resolve(null),
         logoFile ? uploadPublicImage(logoFile, "logo") : Promise.resolve(null),
         bannerFile ? uploadPublicImage(bannerFile, "banner") : Promise.resolve(null),
@@ -162,6 +166,10 @@ export default function SupplierOnboarding() {
         _banner_url: bannerUrl,
       });
       if (error) { toast.error(error.message); setBusy(false); return; }
+      if (nidBackPath) {
+        const { error: backErr } = await supabase.from("suppliers").update({ nid_back_url: nidBackPath } as any).eq("user_id", user.id);
+        if (backErr) toast.error(`NID back could not be attached: ${backErr.message}. Add it in Shop settings.`);
+      }
 
       toast.success("Your shop is live — start listing products");
       await refreshRoles();
@@ -309,7 +317,8 @@ export default function SupplierOnboarding() {
               {step === 3 && (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <FileField id="nid" label="NID (front + back) *" file={nidFile} onFile={setNidFile} accept="image/*,application/pdf" />
+                    <FileField id="nid" label="NID front *" file={nidFile} onFile={setNidFile} accept="image/jpeg,image/png,image/webp,application/pdf" />
+                    <FileField id="nid-back" label="NID back (recommended)" file={nidBackFile} onFile={setNidBackFile} accept="image/jpeg,image/png,image/webp,application/pdf" />
                     <FileField id="license" label="Trade licence (optional)" file={licenseFile} onFile={setLicenseFile} accept="image/*,application/pdf" />
                   </div>
                   <p className="text-xs text-muted-foreground">Documents are private — only admin reviewers can see them.</p>

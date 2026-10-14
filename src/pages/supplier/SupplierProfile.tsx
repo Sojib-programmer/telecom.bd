@@ -126,12 +126,13 @@ function F({ label, id, children }: { label: string; id: string; children: React
 
 function VerificationCard({ supplier, userId, onChange }: { supplier: any; userId: string; onChange: (p: any) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
-  const upload = async (col: "nid_url" | "trade_license_url", file?: File) => {
+  const upload = async (col: "nid_url" | "nid_back_url" | "trade_license_url", file?: File) => {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) return toast.error("Max 10 MB");
     setBusy(col);
-    const ext = file.name.split(".").pop() || "pdf";
-    const path = `${userId}/${col === "nid_url" ? "nid" : "license"}-${Date.now()}.${ext}`;
+    const ext = (file.name.split(".").pop() || "pdf").toLowerCase();
+    const kind = col === "nid_url" ? "nid" : col === "nid_back_url" ? "nid-back" : "license";
+    const path = `${userId}/${kind}-${Date.now()}.${ext}`;
     const { error: upErr } = await supabase.storage.from("supplier-docs").upload(path, file, { upsert: true });
     if (upErr) { setBusy(null); return toast.error(upErr.message); }
     const { error } = await supabase.from("suppliers").update({ [col]: path } as any).eq("id", supplier.id);
@@ -140,6 +141,7 @@ function VerificationCard({ supplier, userId, onChange }: { supplier: any; userI
     onChange({ [col]: path, is_verified: false });
     toast.success("Document submitted for review");
   };
+  const accept = "image/jpeg,image/png,image/webp,application/pdf";
   const state = supplier.is_verified ? "verified" : supplier.nid_url ? "review" : "none";
   return (
     <Card className="surface-card mt-4">
@@ -154,12 +156,15 @@ function VerificationCard({ supplier, userId, onChange }: { supplier: any; userI
         </p>
         <p className="text-xs text-muted-foreground">Documents are private and only visible to Telecom.bd admins. Replacing a document removes the badge until it is re-checked.</p>
       </CardHeader>
-      <CardContent className="grid gap-4 md:grid-cols-2">
-        <F label={`National ID (NID)${supplier.nid_url ? " — uploaded" : ""}`} id="nid">
-          <Input id="nid" type="file" accept="image/*,application/pdf" disabled={!!busy} onChange={(e) => upload("nid_url", e.target.files?.[0])} />
+      <CardContent className="grid gap-4 md:grid-cols-3">
+        <F label={`NID front${supplier.nid_url ? " — uploaded" : ""}`} id="nid">
+          <Input id="nid" type="file" accept={accept} disabled={!!busy} onChange={(e) => upload("nid_url", e.target.files?.[0])} />
+        </F>
+        <F label={`NID back${supplier.nid_back_url ? " — uploaded" : ""}`} id="nidb">
+          <Input id="nidb" type="file" accept={accept} disabled={!!busy} onChange={(e) => upload("nid_back_url", e.target.files?.[0])} />
         </F>
         <F label={`Trade licence (optional)${supplier.trade_license_url ? " — uploaded" : ""}`} id="tl">
-          <Input id="tl" type="file" accept="image/*,application/pdf" disabled={!!busy} onChange={(e) => upload("trade_license_url", e.target.files?.[0])} />
+          <Input id="tl" type="file" accept={accept} disabled={!!busy} onChange={(e) => upload("trade_license_url", e.target.files?.[0])} />
         </F>
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
       </CardContent>
