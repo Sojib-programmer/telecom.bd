@@ -211,6 +211,59 @@ export type Database = {
         }
         Relationships: []
       }
+      eps_payments: {
+        Row: {
+          amount_bdt: number
+          buyer_id: string
+          created_at: string
+          eps_txn_id: string | null
+          financial_entity: string | null
+          gateway_payload: Json | null
+          gateway_status: string | null
+          id: string
+          merchant_txn_id: string
+          order_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_bdt: number
+          buyer_id: string
+          created_at?: string
+          eps_txn_id?: string | null
+          financial_entity?: string | null
+          gateway_payload?: Json | null
+          gateway_status?: string | null
+          id?: string
+          merchant_txn_id: string
+          order_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_bdt?: number
+          buyer_id?: string
+          created_at?: string
+          eps_txn_id?: string | null
+          financial_entity?: string | null
+          gateway_payload?: Json | null
+          gateway_status?: string | null
+          id?: string
+          merchant_txn_id?: string
+          order_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eps_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketplace_order_items: {
         Row: {
           cancel_reason: string | null
@@ -1482,6 +1535,18 @@ export type Database = {
           _whatsapp: string
         }
         Returns: string
+      }
+      eps_settle_payment: {
+        Args: {
+          _eps_txn: string
+          _financial_entity: string
+          _gateway_amount: number
+          _gateway_status: string
+          _merchant_txn: string
+          _payload: Json
+          _success: boolean
+        }
+        Returns: Json
       }
       generate_monthly_invoices: {
         Args: { _period_month: string }
