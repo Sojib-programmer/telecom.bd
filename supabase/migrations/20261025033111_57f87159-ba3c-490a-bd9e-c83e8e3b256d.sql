@@ -1,0 +1,1 @@
+ALTER FUNCTION qa.as_user(uuid) SET search_path = public, pg_temp;
