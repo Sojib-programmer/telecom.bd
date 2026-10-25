@@ -14,10 +14,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
-import { Loader2, Truck, Smartphone } from "lucide-react";
+import { Loader2, Truck, Smartphone, CreditCard } from "lucide-react";
 
 import { toast } from "sonner";
-import { WALLETS } from "@/config/site";
+import { WALLETS, FEATURES } from "@/config/site";
 import { useShipping } from "@/hooks/useShipping";
 
 export default function Checkout() {
