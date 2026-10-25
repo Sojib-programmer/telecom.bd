@@ -35,7 +35,7 @@ export default function Checkout() {
   const { lines, subtotal, refresh } = useCart();
   const nav = useNavigate();
   const [submitting, setSubmitting] = useState(false);
-  const [method, setMethod] = useState<"cod" | "online">("cod");
+  const [method, setMethod] = useState<"cod" | "online" | "eps">("cod");
   const [wallet, setWallet] = useState("bkash");
   const [txn, setTxn] = useState("");
 
@@ -72,7 +72,7 @@ export default function Checkout() {
     }
     setSubmitting(true);
     const { data, error } = await supabase.rpc("checkout_cart", {
-      _payment_method: method,
+      _payment_method: method === "cod" ? "cod" : "online",
       _buyer_phone: parsed.data.phone,
       _shipping_address: {
         full_name: parsed.data.full_name,
@@ -80,17 +80,32 @@ export default function Checkout() {
         address: parsed.data.address,
       },
       _notes: parsed.data.notes ?? null,
-      _payment_channel: method === "online" ? wallet : null,
+      _payment_channel: method === "online" ? wallet : method === "eps" ? "eps" : null,
       _payment_reference: method === "online" ? txn.trim() : null,
     } as any);
-    setSubmitting(false);
     if (error) {
+      setSubmitting(false);
       toast.error(buyerError(error.message, lang));
       return;
     }
     await refresh();
+    if (method === "eps") {
+      const { data: pay, error: payErr } = await supabase.functions.invoke("eps-initiate", {
+        body: { order_id: data, origin: window.location.origin },
+      });
+      if (payErr || !pay?.redirect_url) {
+        setSubmitting(false);
+        toast.error(t("buyer.Order saved, but online payment could not start. Retry from your order page."));
+        nav(`/account/orders/${data}`);
+        return;
+      }
+      window.location.assign(pay.redirect_url);
+      return;
+    }
+    setSubmitting(false);
     toast.success(method === "cod" ? t("buyer.Order placed! Pay the courier on delivery.") : t("buyer.Order placed! We will confirm your payment shortly."));
     nav(`/account/orders/${data}`);
+
 
   };
 
@@ -149,6 +164,24 @@ export default function Checkout() {
                     </div>
                   </div>
                 </Button>
+
+                {FEATURES.onlinePayments && (
+                  <Button
+                    variant="outline"
+                    aria-pressed={method === "eps"}
+                    type="button"
+                    onClick={() => setMethod("eps")}
+                    className={`flex h-auto w-full items-center gap-3 whitespace-normal rounded-md border p-3 text-left ${method === "eps" ? "border-primary/40 bg-primary/5" : "border-border"}`}
+                  >
+                    <CreditCard className="h-5 w-5 text-primary" />
+                    <div className="flex-1">
+                      <div className="font-medium">{t("buyer.Pay online (EPS)")}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {t("buyer.bKash, Nagad, Rocket, cards or bank — confirmed instantly.")}
+                      </div>
+                    </div>
+                  </Button>
+                )}
 
                 <Button
                   variant="outline"
