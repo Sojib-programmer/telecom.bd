@@ -6,7 +6,7 @@ Deno.test("EPS hash is base64 HMAC-SHA512 (RFC 4231 case 2)", async () => {
   const h = await epsHash("what do ya want for nothing?", "Jefe");
   assertEquals(
     h,
-    "Fkt6e/z4GeLjlfvnO1bgo4e9ZCIugx/WECcM1+olBVSXWL917YF5vKQSIhOGHHPkh2sGvEr5mrkzg1ehwJdTNw==",
+    "Fkt6e/z4GeLjlfvnO1bgo4e9ZCIugx/WECcM1+olBVSXWL91wFqZSm0DT2X48Ob9yuqxo01Ka0tjbgcKOLznNw==",
   );
 });
 
