@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,27 +10,28 @@
 
 @layer base {
   :root {
-    --background: 220 10% 4%;
-    --foreground: 210 12% 94%;
+    --background: 218 45% 7%;
+    --foreground: 0 0% 100%;
 
-    --card: 220 9% 7%;
-    --card-foreground: 210 12% 94%;
+    --card: 218 40% 11%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 220 10% 6%;
+    --popover: 218 40% 11%;
     --popover-foreground: 210 12% 94%;
 
     /* Calm platinum accent */
-    --primary: 188 22% 80%;
-    --primary-foreground: 220 14% 7%;
-    --primary-glow: 188 26% 90%;
+    --primary: 220 74% 45%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 220 80% 62%;
+    --highlight: 28 100% 50%;
 
-    --secondary: 220 8% 11%;
+    --secondary: 218 35% 15%;
     --secondary-foreground: 210 12% 94%;
 
-    --muted: 220 8% 10%;
-    --muted-foreground: 215 8% 58%;
+    --muted: 218 30% 17%;
+    --muted-foreground: 216 20% 68%;
 
-    --accent: 220 8% 14%;
+    --accent: 218 35% 18%;
     --accent-foreground: 210 12% 94%;
 
     --destructive: 4 62% 52%;
@@ -42,9 +43,9 @@
     --success: 152 40% 52%;
     --success-foreground: 150 30% 10%;
 
-    --border: 220 8% 15%;
-    --input: 220 8% 12%;
-    --ring: 188 22% 70%;
+    --border: 218 28% 20%;
+    --input: 218 28% 20%;
+    --ring: 28 100% 50%;
 
     --radius: 0.875rem;
 
@@ -58,25 +59,25 @@
     --status-cancelled: 4 50% 58%;
 
     /* Gradients */
-    --gradient-hero: radial-gradient(ellipse at top, hsl(200 20% 18% / 0.35), transparent 65%), linear-gradient(180deg, hsl(220 10% 3%) 0%, hsl(220 10% 4%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(200 14% 88%), hsl(188 20% 78%));
-    --gradient-card: linear-gradient(180deg, hsl(220 9% 8%) 0%, hsl(220 9% 6%) 100%);
+    --gradient-hero: radial-gradient(ellipse at top, hsl(220 74% 40% / 0.22), transparent 60%), linear-gradient(180deg, hsl(218 48% 6%) 0%, hsl(218 45% 7%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(220 74% 45%), hsl(220 77% 31%));
+    --gradient-card: linear-gradient(180deg, hsl(218 40% 12%) 0%, hsl(218 42% 9%) 100%);
 
     /* Shadows */
-    --shadow-glow: 0 0 0 1px hsl(188 20% 80% / 0.14);
+    --shadow-glow: 0 0 0 1px hsl(220 74% 55% / 0.25);
     --shadow-card: 0 1px 0 0 hsl(0 0% 100% / 0.03), 0 18px 40px -28px hsl(220 30% 0% / 0.9);
     --shadow-elevated: 0 24px 60px -30px hsl(220 30% 0% / 0.9);
 
 
     /* Sidebar (admin) */
-    --sidebar-background: 220 10% 4%;
+    --sidebar-background: 218 48% 6%;
     --sidebar-foreground: 210 10% 88%;
-    --sidebar-primary: 188 22% 80%;
-    --sidebar-primary-foreground: 220 14% 7%;
-    --sidebar-accent: 220 8% 10%;
+    --sidebar-primary: 220 74% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 218 35% 15%;
     --sidebar-accent-foreground: 210 12% 94%;
-    --sidebar-border: 220 8% 14%;
-    --sidebar-ring: 188 22% 70%;
+    --sidebar-border: 218 28% 20%;
+    --sidebar-ring: 28 100% 50%;
   }
 
   /* Light mode kept for system pages (errors etc) but app defaults to dark */
@@ -116,7 +117,7 @@
   h1, h2, h3, h4, h5 {
     font-family: 'Inter', system-ui, sans-serif;
     @apply tracking-tight;
-    font-weight: 500;
+    font-weight: 700;
   }
   .font-display { font-family: 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; }
   .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
