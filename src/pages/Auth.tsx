@@ -311,13 +311,13 @@ const signUpSchema = signInSchema.extend({
   );
 }
 
-function Field({ id, label, type = "text", value, onChange }: {
-  id: string; label: string; type?: string; value: string; onChange: (v: string) => void;
+function Field({ id, label, type = "text", value, onChange, autoFocus }: {
+  id: string; label: string; type?: string; value: string; onChange: (v: string) => void; autoFocus?: boolean;
 }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} required={type !== "tel"} />
+      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} required={type !== "tel" && id !== "area"} autoFocus={autoFocus} />
     </div>
   );
 }
