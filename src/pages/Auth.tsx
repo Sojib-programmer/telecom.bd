@@ -18,13 +18,24 @@ import { Loader2, Wrench, ArrowLeft } from "lucide-react";
 import { Seo } from "@/components/Seo";
 
 export default function Auth() {
-  const { t, lang } = useTranslation();
+  const { t, lang, num } = useTranslation();
 const signInSchema = z.object({
   email: z.string().trim().email(t("buyer.Invalid email")).max(255, t("buyer.Email must be at most 255 characters")),
   password: z.string().min(6, t("buyer.Min 6 characters")).max(72, t("buyer.Password must be at most 72 characters")),
 });
 const signUpSchema = signInSchema.extend({
   displayName: z.string().trim().min(2, t("buyer.Required")).max(100, t("buyer.Name must be at most 100 characters")),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t("buyer.Enter a valid date of birth")).refine((v) => {
+    const d = new Date(v);
+    if (isNaN(d.getTime()) || d > new Date() || d.getFullYear() < 1900) return false;
+    return true;
+  }, t("buyer.Enter a valid date of birth")).refine((v) => {
+    const d = new Date(v); const min = new Date(); min.setFullYear(min.getFullYear() - 13);
+    return d <= min;
+  }, t("buyer.You must be at least 13")),
+  district: z.string().trim().min(2, t("buyer.Required")).max(60),
+  area: z.string().trim().max(100),
+  street: z.string().trim().min(5, t("buyer.Address is too short")).max(255),
   phone: z.string().trim().max(30, t("buyer.Phone must be at most 30 characters")).optional().or(z.literal("")),
 });
 
@@ -35,7 +46,8 @@ const signUpSchema = signInSchema.extend({
   const intendedRole = params.get("role"); // "supplier" or "buyer"
   const [tab, setTab] = useState(initialMode);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "" });
+  const [step, setStep] = useState(1);
+  const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "", dob: "", district: "", area: "", street: "" });
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const { session } = useAuth();
@@ -94,6 +106,22 @@ const signUpSchema = signInSchema.extend({
     }
   };
 
+  const stepSchemas = [
+    z.object({ email: signInSchema.shape.email }),
+    z.object({ password: signInSchema.shape.password }),
+    z.object({ displayName: signUpSchema.shape.displayName, dob: signUpSchema.shape.dob }),
+  ];
+
+  const nextStep = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = stepSchemas[step - 1].safeParse(form);
+    if (!parsed.success) {
+      toast.error(parsed.error.errors[0].message);
+      return;
+    }
+    setStep(step + 1);
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = signUpSchema.safeParse(form);
@@ -112,6 +140,10 @@ const signUpSchema = signInSchema.extend({
         data: {
           display_name: parsed.data.displayName,
           phone: parsed.data.phone,
+          dob: parsed.data.dob,
+          district: parsed.data.district,
+          area: parsed.data.area,
+          street: parsed.data.street,
         },
       },
     });
@@ -208,18 +240,54 @@ const signUpSchema = signInSchema.extend({
 
 
                 <TabsContent value="signup">
-                  <form onSubmit={handleSignUp} className="space-y-4 pt-4">
-                    <Field id="displayName" label={t("buyer.Full name")} value={form.displayName}
-                      onChange={(v) => setForm({ ...form, displayName: v })} />
-                    <Field id="email" label={t("buyer.Email")} type="email" value={form.email}
-                      onChange={(v) => setForm({ ...form, email: v })} />
-                    <Field id="phone" label={t("buyer.Phone (optional)")} type="tel" value={form.phone}
-                      onChange={(v) => setForm({ ...form, phone: v })} />
-                    <Field id="password" label={t("buyer.Password")} type="password" value={form.password}
-                      onChange={(v) => setForm({ ...form, password: v })} />
-                    <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={loading}>
-                      {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} {t("buyer.Create account")}
-                    </Button>
+                  <form onSubmit={step < 4 ? nextStep : handleSignUp} className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">{t("buyer.Step {n} of 4", { n: num(step) })}</p>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {[1, 2, 3, 4].map((s) => (
+                          <div key={s} className={`h-1 rounded-full ${s <= step ? "bg-primary" : "bg-muted"}`} />
+                        ))}
+                      </div>
+                    </div>
+                    {step === 1 && (
+                      <Field id="email" label={t("buyer.Email")} type="email" value={form.email}
+                        onChange={(v) => setForm({ ...form, email: v })} autoFocus />
+                    )}
+                    {step === 2 && (
+                      <Field id="password" label={t("buyer.Password")} type="password" value={form.password}
+                        onChange={(v) => setForm({ ...form, password: v })} autoFocus />
+                    )}
+                    {step === 3 && (
+                      <>
+                        <Field id="displayName" label={t("buyer.Full name")} value={form.displayName}
+                          onChange={(v) => setForm({ ...form, displayName: v })} autoFocus />
+                        <Field id="dob" label={t("buyer.Date of birth")} type="date" value={form.dob}
+                          onChange={(v) => setForm({ ...form, dob: v })} />
+                      </>
+                    )}
+                    {step === 4 && (
+                      <>
+                        <Field id="district" label={t("buyer.District")} value={form.district}
+                          onChange={(v) => setForm({ ...form, district: v })} autoFocus />
+                        <Field id="area" label={t("buyer.Area / Thana")} value={form.area}
+                          onChange={(v) => setForm({ ...form, area: v })} />
+                        <Field id="street" label={t("buyer.Street address")} value={form.street}
+                          onChange={(v) => setForm({ ...form, street: v })} />
+                        <Field id="phone" label={t("buyer.Phone (optional)")} type="tel" value={form.phone}
+                          onChange={(v) => setForm({ ...form, phone: v })} />
+                      </>
+                    )}
+                    <div className="flex gap-2">
+                      {step > 1 && (
+                        <Button type="button" variant="outline" onClick={() => setStep(step - 1)} disabled={loading}>
+                          <ArrowLeft className="mr-1 h-4 w-4" /> {t("buyer.Back")}
+                        </Button>
+                      )}
+                      <Button type="submit" className="flex-1 bg-gradient-primary shadow-glow" disabled={loading}>
+                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {step < 4 ? t("buyer.Continue") : t("buyer.Create account")}
+                      </Button>
+                    </div>
                   </form>
                 </TabsContent>
               </Tabs>
@@ -243,13 +311,13 @@ const signUpSchema = signInSchema.extend({
   );
 }
 
-function Field({ id, label, type = "text", value, onChange }: {
-  id: string; label: string; type?: string; value: string; onChange: (v: string) => void;
+function Field({ id, label, type = "text", value, onChange, autoFocus }: {
+  id: string; label: string; type?: string; value: string; onChange: (v: string) => void; autoFocus?: boolean;
 }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} required={type !== "tel"} />
+      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} required={type !== "tel" && id !== "area"} autoFocus={autoFocus} />
     </div>
   );
 }
