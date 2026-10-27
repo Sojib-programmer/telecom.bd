@@ -25,7 +25,7 @@ export function BrandLogo({ size = 32, className, sub = true }: { size?: number;
       <BrandMark size={size} />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[1.2rem] font-extrabold tracking-tight text-foreground">
-          telecom<span className="text-accent">.</span>bd
+          telecom<span className="text-highlight">.</span>bd
         </span>
         {sub && <span className="mt-1 text-[7.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Bangladesh</span>}
       </span>
