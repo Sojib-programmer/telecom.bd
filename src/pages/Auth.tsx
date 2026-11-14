@@ -1,6 +1,7 @@
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { buyerLabel, buyerError } from "@/lib/i18n";
+import { getPostAuthDestination, getSignupConfirmationPath } from "@/lib/authFlow";
 import { BrandMark } from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -65,7 +66,7 @@ const signUpSchema = signInSchema.extend({
     if (session) {
       const supplierIntent = intendedRole === "supplier" || storedSupplierIntent;
       if (supplierIntent) window.localStorage.removeItem("tbd-auth-intent");
-      const dest = returnTo ?? (supplierIntent ? "/supplier/onboarding" : "/dashboard");
+      const dest = getPostAuthDestination(returnTo, supplierIntent);
       nav(dest, { replace: true });
     }
   }, [session, nav, intendedRole, returnTo, storedSupplierIntent]);
@@ -130,8 +131,10 @@ const signUpSchema = signInSchema.extend({
       return;
     }
     setLoading(true);
-    if (intendedRole === "supplier") window.localStorage.setItem("tbd-auth-intent", "supplier");
-    const confirmationPath = intendedRole === "supplier" ? "/auth?role=supplier" : "/auth";
+    const supplierSignup = intendedRole === "supplier";
+    if (supplierSignup) window.localStorage.setItem("tbd-auth-intent", "supplier");
+    else window.localStorage.removeItem("tbd-auth-intent");
+    const confirmationPath = getSignupConfirmationPath(supplierSignup);
     const { error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
@@ -149,7 +152,7 @@ const signUpSchema = signInSchema.extend({
     });
     setLoading(false);
     if (error) {
-      if (intendedRole === "supplier") window.localStorage.removeItem("tbd-auth-intent");
+      if (supplierSignup) window.localStorage.removeItem("tbd-auth-intent");
       if (error.message.includes("already")) toast.error(t("buyer.Email already registered. Try signing in."));
       else toast.error(buyerError(error.message, lang));
     } else {
