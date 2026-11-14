@@ -1,10 +1,10 @@
 # In progress
 - Enable leaked-password protection in Supabase Auth settings (user action)
-- Translate and verify shop, product, cart, checkout and sign-in in Bangla
-- Walk and fix seller signup, shop creation, NID/trade-licence upload, storefront and dashboard
 
 # Done
 - Finished four-step signup: address submission creates the account, sends confirmation email, then routes sellers to onboarding and buyers to the shop
+- Translated and verified shop, product, cart, checkout and sign-in in Bangla
+- Walked and fixed seller signup, shop creation, NID/trade-licence upload, storefront and dashboard
 - Rebuilt the telecom database inside bigmarket5 (schema, security rules, server functions, storage buckets)
 - Seeded 15 categories, 30 device models, 3 approved seller shops, 54 live products with images and BDT pricing
 - Verified shop, category filters and product pages render for visitors
