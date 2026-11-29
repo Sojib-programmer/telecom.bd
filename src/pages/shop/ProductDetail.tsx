@@ -75,6 +75,18 @@ export default function ProductDetail() {
     })();
   }, [slug]);
 
+  // One product, one URL: the slug form is canonical. An old id-form link
+  // (/shop/product/<uuid>) resolves to the same product via the id fallback
+  // above, so collapse it to the slug URL instead of serving identical
+  // content at two URLs (Google flagged the slug URL as a duplicate).
+  useEffect(() => {
+    if (!product || !slug) return;
+    const canonical = `/shop/product/${product.slug ?? product.id}`;
+    if (slug !== (product.slug ?? product.id)) {
+      nav(canonical, { replace: true });
+    }
+  }, [product, slug, nav]);
+
   const handleAdd = async () => {
     setAdding(true);
     const ok = await addToCart(product.id, qty);

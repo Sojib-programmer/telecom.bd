@@ -184,6 +184,7 @@ const signUpSchema = signInSchema.extend({
         title={tab === "signup" ? `${t("buyer.Create your account")} — Telecom.bd` : `${t("buyer.Sign in")} — Telecom.bd`}
         description="Access Telecom.bd to post part requests, receive supplier quotes, or manage your wholesale supplier account."
         path="/auth"
+        noIndex
       />
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
