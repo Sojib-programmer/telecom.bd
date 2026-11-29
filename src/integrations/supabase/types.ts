@@ -354,7 +354,7 @@ export type Database = {
       }
       marketplace_orders: {
         Row: {
-          buyer_id: string
+          buyer_id: string | null
           buyer_phone: string
           created_at: string
           id: string
@@ -373,7 +373,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          buyer_id: string
+          buyer_id?: string | null
           buyer_phone: string
           created_at?: string
           id?: string
@@ -392,7 +392,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          buyer_id?: string
+          buyer_id?: string | null
           buyer_phone?: string
           created_at?: string
           id?: string
@@ -1551,6 +1551,15 @@ export type Database = {
       generate_monthly_invoices: {
         Args: { _period_month: string }
         Returns: number
+      }
+      guest_checkout_cart: {
+        Args: {
+          _buyer_phone: string
+          _items: Json
+          _notes?: string
+          _shipping_address: Json
+        }
+        Returns: string
       }
       has_role: {
         Args: {
