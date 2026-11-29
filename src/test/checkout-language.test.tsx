@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Checkout from "@/pages/shop/Checkout";
+import { supabase } from "@/integrations/supabase/client";
+import { FEATURES, SITE, WALLETS } from "@/config/site";
 
 const errorToast = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { error: errorToast, success: vi.fn() } }));
@@ -16,17 +18,52 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn() } })
 afterEach(() => { cleanup(); localStorage.clear(); vi.clearAllMocks(); });
 
 describe("Bangla checkout presentation", () => {
-  it("shows Bangla shipping, prices, wallet instructions and validation", async () => {
+  it("validates the Bangla shipping form before creating an order", async () => {
     localStorage.setItem("tbd-lang", "bn");
     render(<MemoryRouter><LanguageProvider><Checkout /></LanguageProvider></MemoryRouter>);
     expect(screen.getByLabelText("পুরো নাম")).toBeInTheDocument();
     expect(screen.getByText("৳৮০")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "অর্ডার করুন" }));
     await waitFor(() => expect(errorToast).toHaveBeenCalledWith("আপনার পুরো নাম দিন (২–১০০ অক্ষর)"));
-    fireEvent.click(screen.getByRole("button", { name: /বিকাশ \/ নগদ \/ রকেট/ }));
-    expect(screen.getByLabelText("ট্রানজ্যাকশন আইডি")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "নগদ" }).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Send Money করুন/)).toBeInTheDocument();
-    expect(screen.getByText("Samsung display × ১")).toBeInTheDocument();
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("COD-only checkout policy", () => {
+  it.each(["en", "bn"])("submits only COD with no payment channel or reference in %s", async (lang) => {
+    localStorage.setItem("tbd-lang", lang);
+    vi.mocked(supabase.rpc).mockResolvedValue({ data: "cod-order", error: null } as any);
+    render(<MemoryRouter><LanguageProvider><Checkout /></LanguageProvider></MemoryRouter>);
+    const fields = lang === "bn"
+      ? ["পুরো নাম", "ফোন নম্বর", "জেলা", "ঠিকানা"]
+      : ["Full name", "Phone", "District", "Address"];
+    fields.forEach((label, i) => fireEvent.change(screen.getByLabelText(label), {
+      target: { value: ["COD Test Buyer", "01711223344", "Rajshahi", "COD test delivery address"][i] },
+    }));
+    fireEvent.click(screen.getByRole("button", { name: lang === "bn" ? "অর্ডার করুন" : "Place order" }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith("checkout_cart", {
+      _payment_method: "cod",
+      _buyer_phone: "01711223344",
+      _shipping_address: { full_name: "COD Test Buyer", district: "Rajshahi", address: "COD test delivery address" },
+      _notes: "",
+      _payment_channel: null,
+      _payment_reference: null,
+    }));
+  });
+
+  it("keeps online payments disabled", () => {
+    expect(FEATURES.onlinePayments).toBe(false);
+  });
+
+  it("preserves the owner's support placeholder", () => {
+    expect(SITE.supportWhatsApp).toBe("8801700000000");
+  });
+
+  it("preserves all owner-managed wallet placeholders", () => {
+    expect(WALLETS.map(({ value, number }) => ({ value, number }))).toEqual([
+      { value: "bkash", number: "01700-000000" },
+      { value: "nagad", number: "01700-000000" },
+      { value: "rocket", number: "017000000001" },
+    ]);
   });
 });

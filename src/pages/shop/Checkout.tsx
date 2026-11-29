@@ -1,5 +1,5 @@
 import { useTranslation } from "@/contexts/LanguageContext";
-import { buyerLabel, buyerError } from "@/lib/i18n";
+import { buyerError } from "@/lib/i18n";
 import { useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import { z } from "zod";
@@ -14,10 +14,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
-import { Loader2, Truck, Smartphone, CreditCard } from "lucide-react";
+import { Loader2, Truck } from "lucide-react";
 
 import { toast } from "sonner";
-import { WALLETS, FEATURES } from "@/config/site";
 import { useShipping } from "@/hooks/useShipping";
 
 export default function Checkout() {
@@ -35,9 +34,6 @@ export default function Checkout() {
   const { lines, subtotal, refresh } = useCart();
   const nav = useNavigate();
   const [submitting, setSubmitting] = useState(false);
-  const [method, setMethod] = useState<"cod" | "online" | "eps">("cod");
-  const [wallet, setWallet] = useState("bkash");
-  const [txn, setTxn] = useState("");
 
   const [form, setForm] = useState({
     full_name: "",
@@ -66,13 +62,9 @@ export default function Checkout() {
       toast.error(t("buyer.Your cart is empty"));
       return;
     }
-    if (method === "online" && txn.trim().length < 6) {
-      toast.error(t("buyer.Enter the transaction ID from your payment app"));
-      return;
-    }
     setSubmitting(true);
     const { data, error } = await supabase.rpc("checkout_cart", {
-      _payment_method: method === "cod" ? "cod" : "online",
+      _payment_method: "cod",
       _buyer_phone: parsed.data.phone,
       _shipping_address: {
         full_name: parsed.data.full_name,
@@ -80,8 +72,8 @@ export default function Checkout() {
         address: parsed.data.address,
       },
       _notes: parsed.data.notes ?? null,
-      _payment_channel: method === "online" ? wallet : method === "eps" ? "eps" : null,
-      _payment_reference: method === "online" ? txn.trim() : null,
+      _payment_channel: null,
+      _payment_reference: null,
     } as any);
     if (error) {
       setSubmitting(false);
@@ -89,21 +81,8 @@ export default function Checkout() {
       return;
     }
     await refresh();
-    if (method === "eps") {
-      const { data: pay, error: payErr } = await supabase.functions.invoke("eps-initiate", {
-        body: { order_id: data, origin: window.location.origin },
-      });
-      if (payErr || !pay?.redirect_url) {
-        setSubmitting(false);
-        toast.error(t("buyer.Order saved, but online payment could not start. Retry from your order page."));
-        nav(`/account/orders/${data}`);
-        return;
-      }
-      window.location.assign(pay.redirect_url);
-      return;
-    }
     setSubmitting(false);
-    toast.success(method === "cod" ? t("buyer.Order placed! Pay the courier on delivery.") : t("buyer.Order placed! We will confirm your payment shortly."));
+    toast.success(t("buyer.Order placed! Pay the courier on delivery."));
     nav(`/account/orders/${data}`);
 
 
@@ -126,7 +105,7 @@ export default function Checkout() {
                     <Input id="checkout-full-name" name="full_name" autoComplete="name" value={form.full_name} onChange={setField("full_name")} maxLength={100} />
                   </div>
                   <div>
-                    <Label htmlFor="checkout-phone">{t("buyer.Phone (bKash preferred)")}</Label>
+                    <Label htmlFor="checkout-phone">{t("buyer.Phone")}</Label>
                     <Input id="checkout-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={setField("phone")} placeholder="017XXXXXXXX" maxLength={11} />
                   </div>
                   <div>
@@ -149,86 +128,15 @@ export default function Checkout() {
               <CardContent className="space-y-3 p-4">
                 <h2 className="font-semibold">{t("buyer.Payment method")}</h2>
 
-                <Button
-                  variant="outline"
-                  aria-pressed={method === "cod"}
-                  type="button"
-                  onClick={() => setMethod("cod")}
-                  className={`flex h-auto w-full items-center gap-3 whitespace-normal rounded-md border p-3 text-left ${method === "cod" ? "border-primary/40 bg-primary/5" : "border-border"}`}
-                >
-                  <Truck className="h-5 w-5 text-primary" />
+                <div className="flex w-full items-center gap-3 rounded-md border border-primary/40 bg-primary/5 p-3">
+                  <Truck className="h-5 w-5 shrink-0 text-primary" />
                   <div className="flex-1">
                     <div className="font-medium">{t("buyer.Cash on delivery")}</div>
                     <div className="text-xs text-muted-foreground">
                       {t("buyer.Pay the courier in cash when your parts arrive. Inspect before you pay.")}
                     </div>
                   </div>
-                </Button>
-
-                {FEATURES.onlinePayments && (
-                  <Button
-                    variant="outline"
-                    aria-pressed={method === "eps"}
-                    type="button"
-                    onClick={() => setMethod("eps")}
-                    className={`flex h-auto w-full items-center gap-3 whitespace-normal rounded-md border p-3 text-left ${method === "eps" ? "border-primary/40 bg-primary/5" : "border-border"}`}
-                  >
-                    <CreditCard className="h-5 w-5 text-primary" />
-                    <div className="flex-1">
-                      <div className="font-medium">{t("buyer.Pay online (EPS)")}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {t("buyer.bKash, Nagad, Rocket, cards or bank — confirmed instantly.")}
-                      </div>
-                    </div>
-                  </Button>
-                )}
-
-                <Button
-                  variant="outline"
-                  aria-pressed={method === "online"}
-                  type="button"
-                  onClick={() => setMethod("online")}
-                  className={`flex h-auto w-full items-center gap-3 whitespace-normal rounded-md border p-3 text-left ${method === "online" ? "border-primary/40 bg-primary/5" : "border-border"}`}
-                >
-                  <Smartphone className="h-5 w-5 text-primary" />
-                  <div className="flex-1">
-                    <div className="font-medium">{t("buyer.bKash / Nagad / Rocket")}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {t("buyer.Send the total, then enter the transaction ID. We confirm it before dispatch.")}
-                    </div>
-                  </div>
-                </Button>
-
-                {method === "online" && (
-                  <div className="space-y-3 rounded-md border border-border p-3">
-                    <div className="flex flex-wrap gap-2">
-                      {WALLETS.map((w) => (
-                        <Button
-                          key={w.value}
-                          type="button"
-                          size="sm"
-                          variant={wallet === w.value ? "default" : "outline"}
-                          onClick={() => setWallet(w.value)}
-                        >
-                          {buyerLabel(w.label, lang)}
-                        </Button>
-                      ))}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {t("buyer.Send {amount} to {number} (Send Money), then paste the transaction ID below.", { amount: money(subtotal + shipping), number: WALLETS.find((w) => w.value === wallet)?.number ?? "" })}
-                    </p>
-                    <div>
-                      <Label htmlFor="checkout-txn">{t("buyer.Transaction ID")}</Label>
-                      <Input
-                        id="checkout-txn"
-                        value={txn}
-                        onChange={(e) => setTxn(e.target.value)}
-                        placeholder={t("buyer.e.g. 8N7A2K9QX1")}
-                        maxLength={40}
-                      />
-                    </div>
-                  </div>
-                )}
+                </div>
               </CardContent>
             </Card>
 
