@@ -1,4 +1,7 @@
 # In progress
+- Fix the 12 signed-out walkthrough issues: RFQ route, guest COD checkout, search, loading states, photos, trust data, seller quality, catalog labels/links, full Bangla homepage, support link, About copy, delivery/returns
+- Make Google sign-in work in code and document any remaining Supabase/Google provider setup
+- Run tests and production build, verify key public flows, then commit and report the hash
 - Enable leaked-password protection in Supabase Auth settings (user action)
 
 # Done
