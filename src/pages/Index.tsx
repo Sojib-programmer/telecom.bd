@@ -7,25 +7,43 @@ import { Badge } from "@/components/ui/badge";
 import {
   Search, Zap, ShieldCheck, Truck, Smartphone, BatteryCharging,
   CircuitBoard, Camera, Cpu, Layers, ArrowRight, MessageCircle, Send, CheckCircle2,
-  Plug, Cable, Usb,
+  Plug, Cable, Usb, Banknote, RefreshCcw, UserRound, Wrench,
 } from "lucide-react";
 import heroImg from "@/assets/hero-parts.jpg";
 import { Seo } from "@/components/Seo";
 import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
+import { isPublicShop } from "@/lib/display";
+import { CATALOG_BRANDS, GUIDE_ISSUES } from "@/content/guides";
+
+function formatBdt(n: number): string {
+  return `৳${n.toLocaleString("en-US")}`;
+}
 
 export default function Index() {
   const { t, num } = useTranslation();
   const [q, setQ] = useState("");
-  const [categoryCount, setCategoryCount] = useState<number | null>(null);
+  const [counts, setCounts] = useState<{ sellers: number | null; listings: number | null; categories: number | null }>({
+    sellers: null,
+    listings: null,
+    categories: null,
+  });
   const nav = useNavigate();
 
   useEffect(() => {
-    supabase
-      .from("categories")
-      .select("id", { count: "exact", head: true })
-      .then(({ count }) => setCategoryCount(count ?? 0));
+    (async () => {
+      const [{ data: shops }, { count: listings }, { count: categories }] = await Promise.all([
+        supabase.rpc("public_shops" as any),
+        supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "active"),
+        supabase.from("categories").select("id", { count: "exact", head: true }),
+      ]);
+      setCounts({
+        sellers: ((shops as any[]) ?? []).filter(isPublicShop).length,
+        listings: listings ?? 0,
+        categories: categories ?? 0,
+      });
+    })();
   }, []);
 
   const CATEGORIES = [
@@ -44,6 +62,15 @@ export default function Index() {
     { n: "02", title: t("home.step2Title"), desc: t("home.step2Desc") },
     { n: "03", title: t("home.step3Title"), desc: t("home.step3Desc") },
     { n: "04", title: t("home.step4Title"), desc: t("home.step4Desc") },
+  ];
+
+  const FEATURES = [
+    { icon: Banknote, title: t("home.featCodTitle"), desc: t("home.featCodDesc") },
+    { icon: ShieldCheck, title: t("home.featVerifiedTitle"), desc: t("home.featVerifiedDesc") },
+    { icon: Truck, title: t("home.featDeliveryTitle"), desc: t("home.featDeliveryDesc") },
+    { icon: RefreshCcw, title: t("home.featDoaTitle"), desc: t("home.featDoaDesc") },
+    { icon: UserRound, title: t("home.featGuestTitle"), desc: t("home.featGuestDesc") },
+    { icon: Send, title: t("home.featRequestTitle"), desc: t("home.featRequestDesc") },
   ];
 
   const submit = (e: React.FormEvent) => {
@@ -126,12 +153,12 @@ export default function Index() {
         </div>
       </section>
 
-      {/* TRUST STRIP */}
+      {/* TRUST STRIP — live counts only, no invented totals */}
       <section className="container py-10 md:py-14">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
-          <Stat value="COD" label={t("home.statCod")} />
-          <Stat value={categoryCount === null ? "–" : num(categoryCount)} label={t("home.statCategories")} />
-          <Stat value="64" label={t("home.statDistricts")} />
+          <Stat value={counts.sellers === null ? "–" : num(counts.sellers)} label={t("home.statSellers")} />
+          <Stat value={counts.listings === null ? "–" : num(counts.listings)} label={t("home.statListings")} />
+          <Stat value={counts.categories === null ? "–" : num(counts.categories)} label={t("home.statCategories")} />
           <Stat value="৳3,000" label={t("home.statShipping")} />
         </div>
       </section>
@@ -163,6 +190,88 @@ export default function Index() {
         </div>
       </section>
 
+
+      {/* WHAT WE PROVIDE */}
+      <section className="container py-10 md:py-16">
+        <SectionTitle eyebrow={t("home.featuresEyebrow")} title={t("home.featuresTitle")} />
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="rounded-2xl border border-border bg-card/40 p-6">
+              <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-secondary/60 text-muted-foreground">
+                <f.icon className="h-4 w-4" strokeWidth={1.5} />
+              </div>
+              <h3 className="mt-4 font-display text-base font-medium">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* COMMON REPAIRS */}
+      <section className="border-y border-border/60 py-16 md:py-24">
+        <div className="container">
+          <div className="flex items-end justify-between gap-4">
+            <SectionTitle eyebrow={t("home.guidesEyebrow")} title={t("home.guidesTitle")} />
+            <Link to="/guides" className="shrink-0 text-xs text-muted-foreground transition-colors hover:text-foreground">
+              {t("home.guidesViewAll")} →
+            </Link>
+          </div>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t("home.guidesDesc")}</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {GUIDE_ISSUES.map((issue) => (
+              <Link
+                key={issue.id}
+                to="/guides"
+                className="group overflow-hidden rounded-2xl border border-border bg-card/40 transition-colors hover:bg-card"
+              >
+                <img
+                  src={issue.photo}
+                  alt={t(issue.titleKey)}
+                  loading="lazy"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-display text-base font-medium">{t(issue.titleKey)}</h3>
+                    <span className="shrink-0 rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium">
+                      {t("home.fromPrice", { price: num(formatBdt(issue.fromPriceBdt)) })}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(issue.descKey)}</p>
+                </div>
+              </Link>
+            ))}
+            <Link
+              to="/guides"
+              className="group flex flex-col items-start justify-center gap-2 rounded-2xl border border-dashed border-border bg-card/20 p-6 transition-colors hover:bg-card/40"
+            >
+              <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-secondary/60 text-muted-foreground">
+                <Wrench className="h-4 w-4" strokeWidth={1.5} />
+              </div>
+              <div className="font-display text-base font-medium">{t("home.guidesViewAll")}</div>
+              <div className="text-sm text-muted-foreground">{t("home.guidesDesc")}</div>
+              <span className="mt-1 text-xs text-muted-foreground transition-colors group-hover:text-foreground">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* BRANDS */}
+      <section className="container py-10 md:py-16">
+        <SectionTitle eyebrow={t("home.brandsEyebrow")} title={t("home.brandsTitle")} />
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t("home.brandsDesc")}</p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {CATALOG_BRANDS.map((brand) => (
+            <Link
+              key={brand}
+              to={`/shop?q=${encodeURIComponent(brand)}`}
+              className="rounded-full border border-border bg-card/40 px-4 py-2 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-card"
+            >
+              {brand}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* HOW IT WORKS */}
       <section className="border-y border-border/60 py-16 md:py-24">

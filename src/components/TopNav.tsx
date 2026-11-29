@@ -33,6 +33,7 @@ export function TopNav() {
           <NavItem to="/shop" active={loc.pathname.startsWith("/shop") && !loc.pathname.startsWith("/shop/seller")}>{t("nav.shop")}</NavItem>
           <NavItem to="/shop/sellers" active={loc.pathname.startsWith("/shop/seller")}>{t("nav.sellers")}</NavItem>
           <NavItem to="/catalog" active={loc.pathname.startsWith("/catalog")}>{t("nav.catalog")}</NavItem>
+          <NavItem to="/guides" active={loc.pathname.startsWith("/guides")}>{t("nav.guides")}</NavItem>
           <NavItem to="/blog" active={loc.pathname.startsWith("/blog")}>{t("nav.blog")}</NavItem>
           <NavItem to="/about" active={loc.pathname.startsWith("/about")}>{t("nav.about")}</NavItem>
           {session && <NavItem to="/dashboard" active={loc.pathname.startsWith("/dashboard")}>{t("nav.dashboard")}</NavItem>}

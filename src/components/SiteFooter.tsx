@@ -3,13 +3,14 @@ import { MessageCircle, Send, MapPin, Mail } from "lucide-react";
 import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useTranslation } from "@/contexts/LanguageContext";
+import { COMPANY_LINE, NETWORK_LINKS } from "@/lib/company";
 
 
 export function SiteFooter() {
   const { t, num } = useTranslation();
   return (
     <footer className="mt-24 border-t border-border/60 bg-background/40">
-      <div className="container grid gap-8 py-12 md:grid-cols-4">
+      <div className="container grid gap-8 py-12 md:grid-cols-3 lg:grid-cols-5">
         <div>
           <Link to="/" aria-label="Telecom.bd home">
             <BrandLogo size={38} />
@@ -22,6 +23,7 @@ export function SiteFooter() {
           <h4 className="mb-3 text-sm font-semibold">{t("footer.platform")}</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link to="/catalog" className="hover:text-foreground">{t("nav.catalog")}</Link></li>
+            <li><Link to="/guides" className="hover:text-foreground">{t("nav.guides")}</Link></li>
             <li><Link to="/blog" className="hover:text-foreground">{t("nav.blog")}</Link></li>
             <li><Link to="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
             <li><Link to="/auth?mode=signup&role=buyer" className="hover:text-foreground">{t("footer.forShops")}</Link></li>
@@ -69,21 +71,25 @@ export function SiteFooter() {
             </div>
           </address>
         </div>
+
+        <div>
+          <h4 className="mb-3 text-sm font-semibold">{t("footer.network")}</h4>
+          <ul className="space-y-2 text-sm text-muted-foreground">
+            {NETWORK_LINKS.map((site) => (
+              <li key={site.label}>
+                <a href={site.href} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+                  {site.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      {/* LEGAL STRIP */}
+      {/* LEGAL STRIP — company details, verbatim as given by Sojib */}
       <div className="border-t border-border/60 bg-secondary/20">
-        <div className="container py-6 text-xs text-muted-foreground">
-          <p className="leading-relaxed">
-            <strong className="text-foreground">Telecom.bd Limited</strong> — {t("footer.company")}
-          </p>
-          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
-            <span>{t("footer.regNo")}: <span className="text-foreground">RAJC-2483/2025</span></span>
-            <span className="hidden md:inline">|</span>
-            <span>TIN: <span className="text-foreground">317774303960</span></span>
-            <span className="hidden md:inline">|</span>
-            <span>{t("footer.tradeLicence")}: <span className="text-foreground">01/13-2665</span></span>
-          </p>
+        <div className="container py-6 text-xs leading-relaxed text-muted-foreground">
+          <p>{COMPANY_LINE}</p>
         </div>
       </div>
 
