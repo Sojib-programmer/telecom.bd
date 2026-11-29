@@ -48,7 +48,7 @@ export const FEATURES = {
   /** Online payment (bKash / card). COD-only at launch. */
   onlinePayments: false,
   /** Request-a-part / RFQ + quotes flow, hidden from public nav at launch. */
-  requestForQuote: false,
+  requestForQuote: true,
 } as const;
 
 /** Build a wa.me deep link with a pre-filled message. */

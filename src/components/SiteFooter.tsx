@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { MessageCircle, Send, MapPin, Mail } from "lucide-react";
-import { SITE, supportWaLink } from "@/config/site";
+import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useTranslation } from "@/contexts/LanguageContext";
 
@@ -31,16 +31,18 @@ export function SiteFooter() {
         <div>
           <h4 className="mb-3 text-sm font-semibold">{t("footer.help")}</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
-            <li>
-              <a
-                href={supportWaLink("Hi Telecom.bd, I need help with an order.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-foreground"
-              >
-                <MessageCircle className="h-4 w-4" /> {t("footer.whatsapp")}
-              </a>
-            </li>
+            {!SUPPORT_WHATSAPP_IS_PLACEHOLDER && (
+              <li>
+                <a
+                  href={supportWaLink("Hi Telecom.bd, I need help with an order.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 hover:text-foreground"
+                >
+                  <MessageCircle className="h-4 w-4" /> {t("footer.whatsapp")}
+                </a>
+              </li>
+            )}
             <li>
               <a href={`https://t.me/${SITE.supportTelegram}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-foreground">
                 <Send className="h-4 w-4" /> {t("footer.telegram")}

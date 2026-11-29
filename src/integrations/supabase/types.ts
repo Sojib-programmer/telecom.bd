@@ -1554,12 +1554,14 @@ export type Database = {
       }
       guest_checkout_cart: {
         Args: {
+          _address: string
           _buyer_phone: string
+          _district: string
+          _full_name: string
           _items: Json
           _notes?: string
-          _shipping_address: Json
         }
-        Returns: string
+        Returns: Json
       }
       has_role: {
         Args: {

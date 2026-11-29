@@ -1,7 +1,7 @@
 import { useTranslation } from "@/contexts/LanguageContext";
 import { buyerError } from "@/lib/i18n";
 import { useState } from "react";
-import { useNavigate, Navigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { PublicLayout } from "@/components/PublicLayout";
@@ -11,10 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useCart } from "@/hooks/useCart";
+import { useCart, clearGuestCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
-import { Loader2, Truck } from "lucide-react";
+import { cleanTitle } from "@/lib/display";
+import { Loader2, Truck, CheckCircle2 } from "lucide-react";
 
 import { toast } from "sonner";
 import { useShipping } from "@/hooks/useShipping";
@@ -34,6 +35,7 @@ export default function Checkout() {
   const { lines, subtotal, refresh } = useCart();
   const nav = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [placed, setPlaced] = useState<{ orderNumber: string } | null>(null);
 
   const [form, setForm] = useState({
     full_name: "",
@@ -44,8 +46,6 @@ export default function Checkout() {
   });
 
   const { feeFor } = useShipping();
-
-  if (!session) return <Navigate to="/auth?redirect=/checkout" replace />;
 
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -63,6 +63,31 @@ export default function Checkout() {
       return;
     }
     setSubmitting(true);
+    if (!session) {
+      // Guest COD checkout: no account needed. The server function prices
+      // every line live, checks stock and creates the order (COD only).
+      // Requires the guest_checkout_cart function in Supabase — see
+      // supabase-changes-needed.md §1.
+      const { data, error } = await supabase.rpc("guest_checkout_cart", {
+        _full_name: parsed.data.full_name,
+        _buyer_phone: parsed.data.phone,
+        _district: parsed.data.district,
+        _address: parsed.data.address,
+        _items: lines.map((l) => ({ product_id: l.product_id, qty: l.qty })),
+        _notes: parsed.data.notes ?? null,
+      });
+      if (error) {
+        setSubmitting(false);
+        toast.error(buyerError(error.message, lang));
+        return;
+      }
+      clearGuestCart();
+      await refresh();
+      setSubmitting(false);
+      const orderNumber = (data as { order_number?: string } | null)?.order_number;
+      setPlaced({ orderNumber: orderNumber ?? "" });
+      return;
+    }
     const { data, error } = await supabase.rpc("checkout_cart", {
       _payment_method: "cod",
       _buyer_phone: parsed.data.phone,
@@ -88,11 +113,49 @@ export default function Checkout() {
 
   };
 
+  if (placed) {
+    return (
+      <PublicLayout>
+        <Seo title={`${t("buyer.Order confirmed!")} — Telecom.bd`} description="Your order is placed" path="/checkout" />
+        <section className="container py-8">
+          <Card className="surface-card mx-auto max-w-lg">
+            <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+              <CheckCircle2 className="h-10 w-10 text-primary" />
+              <h1 className="font-display text-2xl font-bold">{t("buyer.Order confirmed!")}</h1>
+              {placed.orderNumber && (
+                <p className="text-sm text-muted-foreground">
+                  {t("buyer.Your order number is {number}", { number: placed.orderNumber })}
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground">{t("buyer.We will call you to confirm your order.")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("buyer.Save your order number — you can track it after signing in.")}
+              </p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                <Button asChild className="bg-gradient-primary shadow-glow hover:opacity-90">
+                  <Link to="/shop">{t("buyer.Continue shopping")}</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/auth">{t("buyer.Sign in to see your orders")}</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+      </PublicLayout>
+    );
+  }
+
   return (
     <PublicLayout>
       <Seo title={`${t("buyer.Checkout")} — Telecom.bd`} description="Complete your order" path="/checkout" />
       <section className="container py-8">
         <h1 className="mb-6 font-display text-3xl font-bold">{t("buyer.Checkout")}</h1>
+        {!session && (
+          <p className="mb-6 -mt-4 text-sm text-muted-foreground">
+            {t("buyer.Checking out as a guest — no account needed.")}
+          </p>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
@@ -149,7 +212,7 @@ export default function Checkout() {
                 {lines.map((l) => (
                   <div key={l.id} className="flex justify-between gap-2">
                     <span className="line-clamp-1 text-muted-foreground">
-                      {l.product?.title} × {num(l.qty)}
+                      {cleanTitle(l.product?.title ?? "")} × {num(l.qty)}
                     </span>
                     <span>{money(Number(l.unit_price_snapshot) * l.qty)}</span>
                   </div>

@@ -55,6 +55,16 @@ async function mergeGuestCart(lang: import("@/lib/i18n").Lang) {
   toast.success(buyerLabel("Your cart was saved to your account", lang));
 }
 
+/** Clear the local guest cart (used after a guest order is placed). */
+export function clearGuestCart() {
+  try {
+    localStorage.removeItem(GUEST_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  window.dispatchEvent(new Event("tb-cart-changed"));
+}
+
 export function useCart() {
   const { t, num, lang } = useTranslation();
   const { user } = useAuth();

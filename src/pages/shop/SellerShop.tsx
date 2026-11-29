@@ -11,6 +11,9 @@ import { formatBDT } from "@/lib/format";
 import { Loader2, MapPin, Search, ShieldCheck, Star, Store, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "@/contexts/LanguageContext";
+import { cleanTitle, hasRealRating } from "@/lib/display";
+import { matchesSearch } from "@/lib/search";
 
 interface Shop {
   id: string;
@@ -29,6 +32,7 @@ interface Shop {
 export default function SellerShop() {
   const { slug } = useParams();
   const location = useLocation();
+  const { t } = useTranslation();
   const [shop, setShop] = useState<Shop | null>(null);
   const [products, setProducts] = useState<any[]>([]);
   const [q, setQ] = useState("");
@@ -100,7 +104,7 @@ export default function SellerShop() {
   }
 
   const path = `/shop/seller/${shop.slug}`;
-  const filtered = products.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
+  const filtered = products.filter((p) => matchesSearch(q, `${p.title} ${p.brand ?? ""}`));
   const since = new Date(shop.created_at).getFullYear();
 
   return (
@@ -123,10 +127,6 @@ export default function SellerShop() {
           address: shop.district
             ? { "@type": "PostalAddress", addressRegion: shop.district, addressCountry: "BD" }
             : undefined,
-          aggregateRating:
-            Number(shop.reliability_score) > 0
-              ? { "@type": "AggregateRating", ratingValue: Number(shop.reliability_score).toFixed(1), bestRating: "5", ratingCount: shop.live_listings || 1 }
-              : undefined,
         }}
       />
 
@@ -171,11 +171,13 @@ export default function SellerShop() {
                   <ShieldCheck className="mr-1 h-3 w-3" /> Verified seller
                 </Badge>
               )}
-              {Number(shop.reliability_score) > 0 && (
+              {hasRealRating(Number(shop.reliability_score)) ? (
                 <Badge variant="secondary">
                   <Star className="mr-1 h-3 w-3 fill-warning text-warning" />
                   {Number(shop.reliability_score).toFixed(1)}
                 </Badge>
+              ) : (
+                <Badge variant="secondary">{t("buyer.New seller")}</Badge>
               )}
             </div>
           </CardContent>
@@ -214,7 +216,7 @@ export default function SellerShop() {
                     <ProductImage src={p.images?.[0]} alt={p.title} className="h-full w-full object-cover" />
                   </div>
                   <CardContent className="space-y-1 p-3">
-                    <div className="line-clamp-2 text-sm font-medium">{p.title}</div>
+                    <div className="line-clamp-2 text-sm font-medium">{cleanTitle(p.title)}</div>
                     <div className="font-display font-semibold text-primary">{formatBDT(p.price_bdt)}</div>
                     <div className="text-xs text-muted-foreground">
                       {p.stock_qty > 0 ? `In stock: ${p.stock_qty}` : "Out of stock"}

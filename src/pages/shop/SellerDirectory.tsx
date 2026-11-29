@@ -7,14 +7,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, ShieldCheck, Star, Store } from "lucide-react";
+import { useTranslation } from "@/contexts/LanguageContext";
+import { hasRealRating, isPublicShop } from "@/lib/display";
 
 export default function SellerDirectory() {
+  const { t } = useTranslation();
   const [shops, setShops] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     supabase.rpc("public_shops" as any).then(({ data }) => {
-      setShops((data as any[]) ?? []);
+      // Public directory lists verified sellers with a real name only.
+      setShops(((data as any[]) ?? []).filter(isPublicShop));
       setLoading(false);
     });
   }, []);
@@ -75,11 +79,13 @@ export default function SellerDirectory() {
                           </span>
                         )}
                         <span>{s.live_listings} listings</span>
-                        {Number(s.reliability_score) > 0 && (
+                        {hasRealRating(Number(s.reliability_score)) ? (
                           <span className="inline-flex items-center gap-1">
                             <Star className="h-3 w-3 fill-warning text-warning" />
                             {Number(s.reliability_score).toFixed(1)}
                           </span>
+                        ) : (
+                          <span>{t("buyer.New seller")}</span>
                         )}
                       </div>
                       {s.description && (

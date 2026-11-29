@@ -1,6 +1,6 @@
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { buyerLabel, buyerError } from "@/lib/i18n";
+import { buyerLabel, buyerError, dictionaries, type TKey } from "@/lib/i18n";
 import { getPostAuthDestination, getSignupConfirmationPath } from "@/lib/authFlow";
 import { BrandMark } from "@/components/BrandLogo";
 import { useEffect, useState } from "react";
@@ -170,7 +170,11 @@ const signUpSchema = signInSchema.extend({
     if (result.error) {
       if (intendedRole === "supplier") window.localStorage.removeItem("tbd-auth-intent");
       setLoading(false);
-      toast.error(t("buyer.Google sign-in failed"));
+      // Surface the real provider error (e.g. "provider is not enabled")
+      // instead of a generic failure, so the missing setup is visible.
+      const raw = result.error.message;
+      const known = raw ? dictionaries.bn[`buyer.${raw}` as TKey] : undefined;
+      toast.error(raw ? (lang === "bn" && known ? known : raw) : t("buyer.Google sign-in failed"));
     }
   };
 

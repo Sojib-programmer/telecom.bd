@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
@@ -7,41 +8,67 @@ import {
   ShieldCheck, Zap, Truck, Users, Globe2, Award, Target, Rocket,
   ArrowRight, CheckCircle2, Building2, Scale, HeartHandshake, TrendingUp,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useTranslation } from "@/contexts/LanguageContext";
+import { isPublicShop } from "@/lib/display";
 
 const PILLARS = [
   { icon: ShieldCheck, title: "Verified Only", desc: "Every supplier vetted with NID, trade licence, and reliability score. No unverified middlemen ever touch your order." },
-  { icon: Zap,         title: "Minutes, Not Days", desc: "Auto-matched requests reach ranked suppliers instantly. First quote in under 15 minutes on average." },
+  { icon: Zap,         title: "Order in minutes", desc: "Find the part, add it to your cart and check out with cash on delivery. No phone-tag, no waiting days for a quote." },
   { icon: Truck,       title: "Same-Day Dhaka", desc: "Nationwide reach with same-day fulfilment inside Dhaka. Verified courier partners across 64 districts." },
-  { icon: Scale,       title: "Transparent Pricing", desc: "See every quote side-by-side. No hidden markups, no phone-call negotiation, no favouritism." },
-];
-
-const NUMBERS = [
-  { v: "240+", l: "Verified suppliers" },
-  { v: "64",   l: "Districts served" },
-  { v: "<15m", l: "Avg first quote" },
-  { v: "6",    l: "Part categories" },
+  { icon: Scale,       title: "Transparent Pricing", desc: "See every price up front in BDT. No hidden markups, no phone-call negotiation, no favouritism." },
 ];
 
 const HOW_WE_SELL = [
-  { n: "01", t: "You post, we broadcast", d: "Your part request is pushed to the top-ranked suppliers who actually stock that SKU — not everyone with a shop sign." },
-  { n: "02", t: "Suppliers compete, you win", d: "Multiple wholesale quotes arrive in your inbox. You pick on price, ETA, warranty, and reliability score." },
-  { n: "03", t: "Escrow-safe payment", d: "bKash, Nagad, or cash on delivery. Funds release only after you confirm the part is genuine and working." },
+  { n: "01", t: "You search, you find", d: "Filter the shop by brand, model, part and quality tier — live prices, live stock, no waiting for a quote." },
+  { n: "02", t: "One cart, many sellers", d: "Buy from several verified sellers in a single order. Each seller ships their own items, cash on delivery." },
+  { n: "03", t: "Cash on delivery", d: "Inspect the parts in front of the courier, then pay in cash. No advance payment, ever." },
   { n: "04", t: "Rate & re-order", d: "One-tap rating locks the supplier's rank. Bad actors drop off the platform. Good ones get more of your business." },
 ];
 
 const RESELL = [
-  "Bulk sourcing for multi-branch repair chains at wholesale-of-wholesale pricing.",
-  "White-label invoicing so you resell to walk-in customers under your own shop name.",
-  "Reserved stock for high-volume shops — priority allocation before the general network.",
-  "Credit terms (net-7 / net-15) for verified repeat buyers with a clean payment history.",
+  "Bulk sourcing for multi-branch repair chains at wholesale pricing.",
+  "Monthly commission invoice — pay only on what actually sells.",
+  "List once, sell across all 64 districts with nationwide courier delivery.",
+  "Request-a-part for anything not listed — verified suppliers quote on it.",
 ];
 
 export default function About() {
+  const { num } = useTranslation();
+  const [counts, setCounts] = useState<{ shops: number | null; listings: number | null; categories: number | null }>({
+    shops: null,
+    listings: null,
+    categories: null,
+  });
+
+  useEffect(() => {
+    (async () => {
+      const [{ data: shops }, { count: listings }, { count: categories }] = await Promise.all([
+        supabase.rpc("public_shops" as any),
+        supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "active"),
+        supabase.from("categories").select("id", { count: "exact", head: true }),
+      ]);
+      setCounts({
+        shops: ((shops as any[]) ?? []).filter(isPublicShop).length,
+        listings: listings ?? 0,
+        categories: categories ?? 0,
+      });
+    })();
+  }, []);
+
+  // Live counts only — no invented totals.
+  const NUMBERS = [
+    { v: counts.shops === null ? "–" : num(counts.shops), l: "Verified sellers" },
+    { v: "64", l: "Districts served" },
+    { v: counts.listings === null ? "–" : num(counts.listings), l: "Live listings" },
+    { v: counts.categories === null ? "–" : num(counts.categories), l: "Part categories" },
+  ];
+
   return (
     <PublicLayout>
       <Seo
         title="About Telecom.bd — Bangladesh's Verified Phone Parts Sourcing Network"
-        description="Telecom.bd is a private limited company operating Bangladesh's largest verified sourcing network for mobile phone repair parts. Learn our mission, workflow, and why 240+ suppliers and thousands of repair shops trust us."
+        description="Telecom.bd is a private limited company operating Bangladesh's verified marketplace for mobile phone repair parts. Learn our mission, workflow, and why repair shops across Bangladesh trust us."
         path="/about"
       />
 
@@ -54,14 +81,14 @@ export default function About() {
             <Building2 className="mr-1 h-3 w-3" /> About Telecom.bd
           </Badge>
           <h1 className="max-w-4xl font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-            We don't sell parts. <br />
-            We <span className="text-gradient-primary">rebuilt the supply chain</span> behind them.
+            Bangladesh's verified marketplace <br />
+            for <span className="text-gradient-primary">phone parts</span>.
           </h1>
           <p className="mt-6 max-w-3xl text-base text-muted-foreground md:text-lg">
-            Telecom.bd is a Bangladeshi private limited company that runs the country's first on-demand,
-            verified sourcing network for mobile phone repair components. We connect repair shops
-            directly with wholesale suppliers — no Patuatuli middlemen, no phone-tag, no fake screens
-            arriving three days late.
+            Telecom.bd is a Bangladeshi private limited company that runs the country's verified
+            marketplace for mobile phone repair components. We connect repair shops directly with
+            wholesale suppliers — no Patuatuli middlemen, no phone-tag, no fake screens arriving
+            three days late.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="bg-gradient-primary shadow-glow">
@@ -94,12 +121,12 @@ export default function About() {
               lose the sale to a louder shouter with none.
             </p>
             <p className="text-foreground">
-              Our promise is simple: <strong>verified suppliers, transparent pricing, minutes to a quote,
-              same-day to your bench.</strong> Everything else — the Telegram bot, the reliability scoring,
-              the escrow, the district-level courier routing — exists to protect that promise.
+              Our promise is simple: <strong>verified suppliers, transparent pricing, cash on
+              delivery, same-day to your bench.</strong> Everything else — the reliability scoring,
+              the district-level courier routing — exists to protect that promise.
             </p>
             <p>
-              We are not a marketplace. We are the infrastructure Bangladesh's repair industry
+              We are a marketplace. We are the infrastructure Bangladesh's repair industry
               should have had a decade ago. And we're just getting started.
             </p>
           </div>
@@ -152,8 +179,8 @@ export default function About() {
               A workflow built for the repair bench, not the boardroom.
             </h2>
             <p className="mt-4 text-muted-foreground">
-              We don't hold inventory. We don't mark up parts. We operate a matching network that
-              rewards fast, honest suppliers and punishes everyone else.
+              We don't hold inventory. Sellers list their own stock at their own prices, and buyers
+              order direct — cash on delivery, inspected before you pay.
             </p>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-4">
@@ -177,8 +204,8 @@ export default function About() {
               Built for shops that resell, not just repair.
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Running a chain? Reselling to smaller shops in your district? We have a dedicated
-              wholesale tier with priority allocation, credit terms, and white-label invoicing.
+              Running a chain? Reselling to smaller shops in your district? Buy in bulk from
+              verified sellers at wholesale pricing, all in one place.
             </p>
           </div>
           <ul className="space-y-4">

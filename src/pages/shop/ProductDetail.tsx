@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatBDT } from "@/lib/format";
 import { useCart } from "@/hooks/useCart";
-import { Loader2, Minus, Plus, Package, ShieldCheck, Truck, Store } from "lucide-react";
+import { useShipping } from "@/hooks/useShipping";
+import { cleanTitle, displayModelName, hasRealRating } from "@/lib/display";
+import { Loader2, Minus, Plus, ShieldCheck, Store } from "lucide-react";
 
 export default function ProductDetail() {
   const { t, num, lang } = useTranslation();
@@ -19,6 +21,7 @@ export default function ProductDetail() {
   const { slug } = useParams();
   const nav = useNavigate();
   const { addToCart } = useCart();
+  const { feeFor, flatFeeBdt, freeAboveBdt } = useShipping();
   const [product, setProduct] = useState<any>(null);
   const [seller, setSeller] = useState<any>(null);
   const [compat, setCompat] = useState<{ id: string; brand: string; model_name: string }[]>([]);
@@ -115,10 +118,12 @@ export default function ProductDetail() {
   const outOfStock = product.stock_qty < 1;
   const canAdd = !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
   const canonicalPath = `/shop/product/${product.slug ?? product.id}`;
+  const displayTitle = cleanTitle(product.title);
+  const deliveryFee = feeFor(Number(product.price_bdt) * qty);
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.title,
+    name: displayTitle,
     image: product.images?.length ? product.images : undefined,
     description: product.description ?? `${product.title} available in Bangladesh.`,
     brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
@@ -140,8 +145,8 @@ export default function ProductDetail() {
   return (
     <PublicLayout>
       <Seo
-        title={`${product.title} — Telecom.bd`}
-        description={product.description?.slice(0, 155) ?? `Buy ${product.title} in Bangladesh. Verified seller, COD available.`}
+        title={`${displayTitle} — Telecom.bd`}
+        description={product.description?.slice(0, 155) ?? `Buy ${displayTitle} in Bangladesh. Verified seller, COD available.`}
         path={canonicalPath}
         ogType="product"
         image={product.images?.[0]}
@@ -191,7 +196,7 @@ export default function ProductDetail() {
               )}
               {product.brand && <Badge variant="outline">{product.brand}</Badge>}
             </div>
-            <h1 className="font-display text-3xl font-bold tracking-tight">{product.title}</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight">{displayTitle}</h1>
 
             <div className="flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold text-primary">{money(product.price_bdt)}</span>
@@ -219,7 +224,7 @@ export default function ProductDetail() {
                 <div className="flex flex-wrap gap-1.5">
                   {compat.map((m) => (
                     <Badge key={m.id} variant="outline" className="text-xs">
-                      {m.brand} {m.model_name}
+                      {displayModelName(m.brand, m.model_name)}
                     </Badge>
                   ))}
                 </div>
@@ -242,7 +247,10 @@ export default function ProductDetail() {
                       {seller.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {seller.district ?? t("buyer.Bangladesh")} · {t("buyer.Reliability {score}/5", {score: num(Number(seller.reliability_score ?? 0).toFixed(1))})}
+                      {seller.district ?? t("buyer.Bangladesh")} ·{" "}
+                      {hasRealRating(Number(seller.reliability_score))
+                        ? t("buyer.Reliability {score}/5", {score: num(Number(seller.reliability_score).toFixed(1))})
+                        : t("buyer.New seller")}
                     </div>
                   </div>
                 </CardContent>
@@ -271,10 +279,23 @@ export default function ProductDetail() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 rounded-md bg-secondary/40 p-3 text-xs text-muted-foreground">
-              <Truck className="h-4 w-4 text-primary" />
-              {t("buyer.Nationwide delivery · Cash on delivery available")}
-            </div>
+            <Card className="surface-card">
+              <CardContent className="space-y-1.5 p-4 text-sm">
+                <h2 className="font-semibold">{t("buyer.Delivery")}</h2>
+                <p className="text-muted-foreground">
+                  {deliveryFee === 0
+                    ? t("buyer.Free delivery over {amount}", { amount: money(freeAboveBdt) })
+                    : t("buyer.Delivery costs {fee} for orders under {threshold}", { fee: money(flatFeeBdt), threshold: money(freeAboveBdt) })}
+                </p>
+                <p className="text-muted-foreground">{t("buyer.Delivery in Dhaka 1–2 days, outside Dhaka 2–4 days.")}</p>
+                <p className="text-muted-foreground">
+                  {t("buyer.3-day dead-on-arrival replacement — see the return policy.")}
+                </p>
+                <Link to="/policies/shipping" className="inline-block text-primary underline">
+                  {t("buyer.Shipping & returns")}
+                </Link>
+              </CardContent>
+            </Card>
 
             {product.description && (
               <div className="pt-2">

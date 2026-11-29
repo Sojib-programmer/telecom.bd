@@ -8,8 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBDT, timeAgo } from "@/lib/format";
-import { Loader2, Package, MessageCircle } from "lucide-react";
-import { supportWaLink } from "@/config/site";
+import { Loader2, Package, MessageCircle, Mail } from "lucide-react";
+import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 
 
 export default function OrderDetail() {
@@ -131,18 +131,33 @@ export default function OrderDetail() {
             <Card className="surface-card">
               <CardContent className="space-y-3 p-4 text-sm">
                 <h2 className="font-semibold">Need help with this order?</h2>
-                <p className="text-xs text-muted-foreground">
-                  Message our support desk on WhatsApp — your order number is filled in already.
-                </p>
-                <Button asChild variant="outline" size="sm" className="w-full">
-                  <a
-                    href={supportWaLink(`Hi Telecom.bd, I need help with order ${order.order_number ?? order.id.slice(0, 8)}.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MessageCircle className="mr-1 h-4 w-4" /> WhatsApp support
-                  </a>
-                </Button>
+                {SUPPORT_WHATSAPP_IS_PLACEHOLDER ? (
+                  <>
+                    <p className="text-xs text-muted-foreground">
+                      Email our support desk — mention your order number.
+                    </p>
+                    <Button asChild variant="outline" size="sm" className="w-full">
+                      <a href={`mailto:${SITE.supportEmail}?subject=${encodeURIComponent(`Help with order ${order.order_number ?? order.id.slice(0, 8)}`)}`}>
+                        <Mail className="mr-1 h-4 w-4" /> Email support
+                      </a>
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-muted-foreground">
+                      Message our support desk on WhatsApp — your order number is filled in already.
+                    </p>
+                    <Button asChild variant="outline" size="sm" className="w-full">
+                      <a
+                        href={supportWaLink(`Hi Telecom.bd, I need help with order ${order.order_number ?? order.id.slice(0, 8)}.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <MessageCircle className="mr-1 h-4 w-4" /> WhatsApp support
+                      </a>
+                    </Button>
+                  </>
+                )}
               </CardContent>
             </Card>
 

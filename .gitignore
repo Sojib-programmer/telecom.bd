@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment (Supabase URL + publishable key are hardcoded in
+# src/integrations/supabase/client.ts; never commit a local .env)
+.env

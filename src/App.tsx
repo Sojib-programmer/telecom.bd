@@ -105,7 +105,7 @@ const App = () => (
               <Route path="/shop/sellers" element={<SellerDirectory />} />
               <Route path="/shop/seller/:slug" element={<SellerShop />} />
               <Route path="/cart" element={<Cart />} />
-              <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+              <Route path="/checkout" element={<Checkout />} />
               <Route path="/account/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/account/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
               <Route path="/account/orders/:id" element={<ProtectedRoute><MyOrderDetail /></ProtectedRoute>} />

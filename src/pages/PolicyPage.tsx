@@ -1,6 +1,6 @@
 import { PublicLayout } from "@/components/PublicLayout";
 import { Seo } from "@/components/Seo";
-import { SITE, supportWaLink } from "@/config/site";
+import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 
 type Section = { h: string; p: string[] };
 
@@ -214,16 +214,20 @@ export default function PolicyPage({ slug }: { slug: keyof typeof PAGES }) {
             Email{" "}
             <a href={`mailto:${SITE.supportEmail}`} className="text-primary underline">
               {SITE.supportEmail}
-            </a>{" "}
-            or{" "}
-            <a
-              href={supportWaLink(`Hi Telecom.bd, I have a question about your ${page.title}.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline"
-            >
-              message us on WhatsApp
             </a>
+            {!SUPPORT_WHATSAPP_IS_PLACEHOLDER && (
+              <>
+                {" "}or{" "}
+                <a
+                  href={supportWaLink(`Hi Telecom.bd, I have a question about your ${page.title}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary underline"
+                >
+                  message us on WhatsApp
+                </a>
+              </>
+            )}
             .
           </p>
         </div>

@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatBDT } from "@/lib/format";
+import { matchesSearch } from "@/lib/search";
+import { cleanTitle } from "@/lib/display";
 import { Package, Search, ShieldCheck, Store } from "lucide-react";
 
 interface SellerRef { slug: string; business_name: string; is_verified: boolean }
@@ -125,16 +127,25 @@ export default function Shop() {
       .gt("stock_qty", 0)
       .order("created_at", { ascending: false })
       .limit(60);
-    if (q) query = query.ilike("title", `%${q}%`);
     if (category) query = query.eq("category_id", category);
     else if (group !== "all") query = query.in("category_id", groupCatIds ? groupCatIds.split(",") : ["00000000-0000-0000-0000-000000000000"]);
+    const catById = new Map(categories.map((c) => [c.id, c.name]));
     query.then(({ data, error }) => {
       if (cancelled) return;
       if (error) {
         setLoadError(error.message);
         console.error("Shop product query failed", error);
       }
-      setProducts((data as any) ?? []);
+      const all = (data as any) ?? [];
+      // Synonym-aware, partial-word search across title, brand and category.
+      // The catalog is small (~60 listings), so one fetch + client filtering
+      // is simpler and more correct than a server-side ilike on title only.
+      const filtered = q
+        ? all.filter((p: any) =>
+            matchesSearch(q, `${p.title} ${p.brand ?? ""} ${catById.get(p.category_id) ?? ""}`),
+          )
+        : all;
+      setProducts(filtered);
       setLoading(false);
     });
     return () => {
@@ -165,7 +176,7 @@ export default function Shop() {
         "@type": "ListItem",
         position: i + 1,
         url: `https://telecom.bd/shop/product/${p.slug ?? p.id}`,
-        name: p.title,
+        name: cleanTitle(p.title),
       })),
     },
   };
@@ -266,7 +277,7 @@ export default function Shop() {
                       )}
                       {p.brand && <span className="text-[10px] text-muted-foreground">{p.brand}</span>}
                     </div>
-                    <h3 className="line-clamp-2 text-sm font-medium leading-tight">{p.title}</h3>
+                    <h3 className="line-clamp-2 text-sm font-medium leading-tight">{cleanTitle(p.title)}</h3>
                     <div className="flex items-baseline gap-2 pt-1">
                       <span className="font-display font-bold text-primary">{money(p.price_bdt)}</span>
                       {p.compare_at_price_bdt && p.compare_at_price_bdt > p.price_bdt && (

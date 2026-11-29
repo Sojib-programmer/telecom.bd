@@ -7,22 +7,21 @@ import { Seo } from "@/components/Seo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
-import { useAuth } from "@/contexts/AuthContext";
+import { useShipping } from "@/hooks/useShipping";
 import { formatBDT } from "@/lib/format";
+import { cleanTitle } from "@/lib/display";
 import { Minus, Plus, ShoppingCart, Trash2, Package } from "lucide-react";
 
 export default function Cart() {
   const { t, num, lang } = useTranslation();
   const money = (amount: Parameters<typeof formatBDT>[0]) => num(formatBDT(amount));
-  const { session } = useAuth();
   const { lines, updateQty, removeLine, subtotal, loading, error, refresh } = useCart();
+  const { feeFor } = useShipping();
   const nav = useNavigate();
 
+  const shipping = lines.length === 0 ? 0 : feeFor(subtotal);
+
   const goToCheckout = () => {
-    if (!session) {
-      nav("/auth?redirect=" + encodeURIComponent("/checkout"));
-      return;
-    }
     nav("/checkout");
   };
 
@@ -70,7 +69,7 @@ export default function Cart() {
                       <div className="flex flex-1 flex-col justify-between">
                         <div>
                           <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary">
-                            {p.title}
+                            {cleanTitle(p.title)}
                           </Link>
                           <div className="mt-0.5 text-xs text-muted-foreground">
                             {t("buyer.{price} each", {price: money(l.unit_price_snapshot)})}
@@ -109,14 +108,14 @@ export default function Cart() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{t("buyer.Shipping")}</span>
-                  <span className="text-muted-foreground">{t("buyer.Calculated at checkout")}</span>
+                  <span>{shipping === 0 ? t("buyer.Free") : money(shipping)}</span>
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold">
                   <span>{t("buyer.Total")}</span>
-                  <span className="text-primary">{money(subtotal)}</span>
+                  <span className="text-primary">{money(subtotal + shipping)}</span>
                 </div>
                 <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
-                  {session ? t("buyer.Checkout") : t("buyer.Sign in to checkout")}
+                  {t("buyer.Checkout")}
                 </Button>
                 <Button asChild variant="ghost" className="w-full">
                   <Link to="/shop">{t("buyer.Continue shopping")}</Link>

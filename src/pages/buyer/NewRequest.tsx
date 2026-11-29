@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { AiDraftPanel } from "@/components/AiDraftPanel";
 import { TopNav } from "@/components/TopNav";
+import { displayModelName } from "@/lib/display";
 import { URGENCY_OPTIONS, QUALITY_OPTIONS, BD_DISTRICTS } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2, Zap, AlertTriangle, ArrowLeft, Minus, Plus } from "lucide-react";
@@ -116,7 +117,7 @@ export default function NewRequest() {
       ...f,
       part_description: draft.part_description || f.part_description,
       device_model_id: model?.id ?? "",
-      device_model_text: model ? `${model.brand} ${model.model_name}` : draft.device_model_text || f.device_model_text,
+      device_model_text: model ? displayModelName(model.brand, model.model_name) : draft.device_model_text || f.device_model_text,
       category_id: draft.category_id ?? f.category_id,
       part_id: draft.part_id ?? f.part_id,
       preferred_quality: draft.preferred_quality ?? f.preferred_quality,
@@ -258,7 +259,7 @@ export default function NewRequest() {
                       value={form.device_model_id}
                       onValueChange={(v) => {
                         const m = models.find((x) => x.id === v);
-                        setForm((f) => ({ ...f, device_model_id: v, device_model_text: m ? `${m.brand} ${m.model_name}` : "" }));
+                        setForm((f) => ({ ...f, device_model_id: v, device_model_text: m ? displayModelName(m.brand, m.model_name) : "" }));
                       }}
                       disabled={!brand}
                     >
@@ -266,7 +267,7 @@ export default function NewRequest() {
                       <SelectContent className="max-h-72">
                         {brandModels.map((m) => (
                           <SelectItem key={m.id} value={m.id}>
-                            {m.model_name}{m.release_year ? ` (${m.release_year})` : ""}
+                            {displayModelName(m.brand, m.model_name)}{m.release_year ? ` (${m.release_year})` : ""}
                           </SelectItem>
                         ))}
                       </SelectContent>
