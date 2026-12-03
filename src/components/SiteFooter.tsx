@@ -3,7 +3,7 @@ import { MessageCircle, Send, MapPin, Mail } from "lucide-react";
 import { SITE, supportWaLink, SUPPORT_WHATSAPP_IS_PLACEHOLDER } from "@/config/site";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useTranslation } from "@/contexts/LanguageContext";
-import { COMPANY_LINE, NETWORK_LINKS } from "@/lib/company";
+import { BRAND, COMPANY_LINE, NETWORK_LINKS } from "@/lib/company";
 
 
 export function SiteFooter() {
@@ -94,7 +94,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
-        © {num(new Date().getFullYear())} Telecom.bd Limited — {t("footer.rights")}
+        © {num(new Date().getFullYear())} {BRAND.legalName} — {t("footer.rights")}
       </div>
     </footer>
   );

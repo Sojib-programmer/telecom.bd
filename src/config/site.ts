@@ -5,7 +5,7 @@
 
 export const SITE = {
   name: "Telecom.bd",
-  legalName: "Telecom BD Private Limited",
+  legalName: "Marketsync Global Ltd.",
   /** Digits only, international format, no + or spaces. */
   supportWhatsApp: "8801700000000",
   supportTelegram: "telecombd",

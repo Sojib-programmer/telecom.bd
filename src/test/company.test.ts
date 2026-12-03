@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { COMPANY_LINE, NETWORK_LINKS } from "@/lib/company";
+import { BRAND, COMPANY_LINE, NETWORK_LINKS } from "@/lib/company";
+
+const read = (path: string) => readFileSync(path, "utf8");
 
 describe("company details in the footer", () => {
   it("uses Sojib's exact company line, verbatim", () => {
@@ -14,5 +17,41 @@ describe("company details in the footer", () => {
       "https://dropshop.bd",
       "https://1shop.bd",
     ]);
+  });
+});
+
+describe("Telecom.bd branding", () => {
+  it("keeps one brand name, legal name and colour set", () => {
+    expect(BRAND.name).toBe("Telecom.bd");
+    expect(BRAND.legalName).toBe("Marketsync Global Ltd.");
+    expect(BRAND.colors).toEqual({
+      cobalt: "#123C8C",
+      cobaltLight: "#1A4EB0",
+      orange: "#FF7A00",
+      ink: "#0A1220",
+    });
+  });
+
+  it("uses the same legal identity and honest COD claims in public metadata", () => {
+    const index = read("index.html");
+    const llms = read("public/llms.txt");
+    const manifest = JSON.parse(read("public/manifest.webmanifest"));
+
+    expect(index).toContain('"legalName": "Marketsync Global Ltd."');
+    expect(index).toContain("https://telecom.bd/og-image.svg");
+    expect(index).toContain('href="/manifest.webmanifest"');
+    expect(llms).toContain("Payment is cash on delivery only");
+    expect(manifest).toMatchObject({
+      name: "Telecom.bd",
+      short_name: "Telecom.bd",
+      theme_color: BRAND.colors.cobalt,
+      background_color: BRAND.colors.ink,
+    });
+
+    for (const text of [index, llms]) {
+      expect(text).not.toContain("Telecom.bd Limited");
+      expect(text).not.toMatch(/same-day|instant quotes|quotes in minutes/i);
+      expect(text).not.toContain("gpt-engineer-file-uploads");
+    }
   });
 });

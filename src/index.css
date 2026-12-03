@@ -4,9 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Telecom.bd — Technical, fast, direct.
-   Dark cyan accent on near-black surfaces.
-   All colors HSL. */
+/* Telecom.bd — cobalt + orange on deep ink surfaces. All colors HSL. */
 
 @layer base {
   :root {
@@ -19,7 +17,7 @@
     --popover: 218 40% 11%;
     --popover-foreground: 210 12% 94%;
 
-    /* Calm platinum accent */
+    /* Brand cobalt + orange highlight */
     --primary: 220 74% 45%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 220 80% 62%;
@@ -88,19 +86,21 @@
     --card-foreground: 220 25% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 25% 10%;
-    --primary: 184 90% 35%;
+    --primary: 220 74% 45%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 200 20% 94%;
+    --primary-glow: 220 80% 62%;
+    --highlight: 28 100% 50%;
+    --secondary: 220 30% 94%;
     --secondary-foreground: 220 25% 10%;
-    --muted: 200 20% 94%;
-    --muted-foreground: 215 12% 42%;
-    --accent: 184 60% 88%;
-    --accent-foreground: 184 70% 18%;
+    --muted: 220 25% 94%;
+    --muted-foreground: 218 15% 42%;
+    --accent: 220 55% 92%;
+    --accent-foreground: 220 74% 31%;
     --destructive: 4 80% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 200 18% 88%;
-    --input: 200 18% 88%;
-    --ring: 184 90% 35%;
+    --border: 220 20% 88%;
+    --input: 220 20% 88%;
+    --ring: 28 100% 50%;
   }
 }
 

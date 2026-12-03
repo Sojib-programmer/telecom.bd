@@ -98,7 +98,7 @@ const PAGES: Record<
       {
         h: "Who we are",
         p: [
-          "Telecom.bd is operated by Telecom.bd Limited, a private limited company incorporated under the Companies Act, 1994 (Act XVIII of 1994), Reg. No. RAJC-2483/2025, registered at Kashidanga City Gate, Rajpara, Rajshahi-6201, Bangladesh.",
+          "Telecom.bd is operated by Marketsync Global Ltd., a private limited company incorporated under the Companies Act, 1994 (Act XVIII of 1994), Reg. No. RAJC-2483/2025, registered at Kashidanga City Gate, Rajpara, Rajshahi-6201, Bangladesh.",
         ],
       },
       {

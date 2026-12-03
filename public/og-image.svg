@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A1220"/>
+      <stop offset="58%" stop-color="#0D1D3D"/>
+      <stop offset="100%" stop-color="#123C8C"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A4EB0"/>
+      <stop offset="100%" stop-color="#123C8C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M0 520 C260 430 420 610 680 520 S1040 430 1200 500 L1200 630 L0 630 Z" fill="#FF7A00" opacity="0.14"/>
+  <g transform="translate(96 118)">
+    <rect width="180" height="180" rx="50" fill="url(#mark)"/>
+    <path d="M59 70a31 31 0 0 1 62 0" stroke="#FF7A00" stroke-width="13.5" stroke-linecap="round" fill="none"/>
+    <path d="M62 82h56v13.5H96.6V135H83.4V95.5H62z" fill="#fff"/>
+  </g>
+  <text x="96" y="392" font-family="Inter, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="-3" fill="#fff">telecom<tspan fill="#FF7A00">.</tspan>bd</text>
+  <text x="100" y="452" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="600" fill="#D7E3F8">Mobile phone repair parts · Cash on delivery</text>
+  <text x="100" y="512" font-family="Inter, Arial, sans-serif" font-size="25" fill="#9FB4D8">Verified sellers across Bangladesh</text>
+</svg>

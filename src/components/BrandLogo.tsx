@@ -1,19 +1,20 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/company";
 
-/** Marketsync-family squircle mark (exact 1pay.bd spec: cobalt gradient tile, #FF7A00 arc, white glyph). Brand colours are intentional fixed values. */
+/** Telecom.bd squircle mark: cobalt gradient tile, orange arc, white T glyph. */
 export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
   const id = "tbd" + useId().replace(/:/g, "");
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} className={className} role="img" aria-label="telecom.bd">
+    <svg viewBox="0 0 32 32" width={size} height={size} className={className} role="img" aria-label={BRAND.wordmark}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1A4EB0" />
-          <stop offset="100%" stopColor="#123C8C" />
+          <stop offset="0%" stopColor={BRAND.colors.cobaltLight} />
+          <stop offset="100%" stopColor={BRAND.colors.cobalt} />
         </linearGradient>
       </defs>
       <rect x="0" y="0" width="32" height="32" rx="9" fill={`url(#${id})`} />
-      <path d="M10.5 12.5a5.5 5.5 0 0 1 11 0" stroke="#FF7A00" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <path d="M10.5 12.5a5.5 5.5 0 0 1 11 0" stroke={BRAND.colors.orange} strokeWidth="2.4" strokeLinecap="round" fill="none" />
       <path d="M11 14.6h10v2.4h-3.8v7h-2.4v-7H11z" fill="#fff" />
     </svg>
   );

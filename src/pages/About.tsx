@@ -11,11 +11,12 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { isPublicShop } from "@/lib/display";
+import { BRAND } from "@/lib/company";
 
 const PILLARS = [
   { icon: ShieldCheck, title: "Verified Only", desc: "Every supplier vetted with NID, trade licence, and reliability score. No unverified middlemen ever touch your order." },
   { icon: Zap,         title: "Order in minutes", desc: "Find the part, add it to your cart and check out with cash on delivery. No phone-tag, no waiting days for a quote." },
-  { icon: Truck,       title: "Same-Day Dhaka", desc: "Nationwide reach with same-day fulfilment inside Dhaka. Verified courier partners across 64 districts." },
+  { icon: Truck,       title: "64 districts", desc: "Delivery across Bangladesh: Dhaka in 1–2 days, outside Dhaka in 2–4 days." },
   { icon: Scale,       title: "Transparent Pricing", desc: "See every price up front in BDT. No hidden markups, no phone-call negotiation, no favouritism." },
 ];
 
@@ -68,7 +69,7 @@ export default function About() {
     <PublicLayout>
       <Seo
         title="About Telecom.bd — Bangladesh's Verified Phone Parts Sourcing Network"
-        description="Telecom.bd is a private limited company operating Bangladesh's verified marketplace for mobile phone repair parts. Learn our mission, workflow, and why repair shops across Bangladesh trust us."
+        description="Telecom.bd is Bangladesh's marketplace for mobile phone repair parts from verified sellers, operated by Marketsync Global Ltd. Learn our mission and how ordering works."
         path="/about"
       />
 
@@ -85,10 +86,9 @@ export default function About() {
             for <span className="text-gradient-primary">phone parts</span>.
           </h1>
           <p className="mt-6 max-w-3xl text-base text-muted-foreground md:text-lg">
-            Telecom.bd is a Bangladeshi private limited company that runs the country's verified
-            marketplace for mobile phone repair components. We connect repair shops directly with
-            wholesale suppliers — no Patuatuli middlemen, no phone-tag, no fake screens arriving
-            three days late.
+            Telecom.bd is Bangladesh's marketplace for mobile phone repair parts, operated by
+            Marketsync Global Ltd. We connect repair shops directly with verified sellers — no
+            Patuatuli middlemen, no phone-tag, no fake screens arriving three days late.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="bg-gradient-primary shadow-glow">
@@ -122,7 +122,7 @@ export default function About() {
             </p>
             <p className="text-foreground">
               Our promise is simple: <strong>verified suppliers, transparent pricing, cash on
-              delivery, same-day to your bench.</strong> Everything else — the reliability scoring,
+              delivery to your bench.</strong> Everything else — the reliability scoring,
               the district-level courier routing — exists to protect that promise.
             </p>
             <p>
@@ -235,11 +235,11 @@ export default function About() {
             <Building2 className="h-5 w-5 text-primary" />
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Company profile</div>
           </div>
-          <h2 className="mt-3 font-display text-2xl font-bold md:text-3xl">Telecom.bd Limited</h2>
+          <h2 className="mt-3 font-display text-2xl font-bold md:text-3xl">{BRAND.legalName}</h2>
           <p className="mt-3 text-muted-foreground">
-            A private limited company incorporated under the Companies Act, 1994 (Act XVIII of 1994),
-            registered with the Registrar of Joint Stock Companies and Firms, Government of the People's
-            Republic of Bangladesh.
+            Telecom.bd is operated by {BRAND.legalName}, a private limited company incorporated
+            under the Companies Act, 1994 (Act XVIII of 1994), registered with the Registrar of
+            Joint Stock Companies and Firms, Government of the People's Republic of Bangladesh.
           </p>
           <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
             <LegalRow label="Registration No." value="RAJC-2483/2025" />

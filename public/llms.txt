@@ -1,14 +1,15 @@
 # Telecom.bd
 
-> On-demand sourcing network for mobile phone repair parts across Bangladesh. Repair shops submit part requests; verified wholesale suppliers respond with quotes in minutes.
+> Bangladesh marketplace for mobile phone repair parts from verified sellers, cash on delivery. Operated by Marketsync Global Ltd.
 
-Telecom.bd connects repair technicians with verified wholesale suppliers of mobile phone parts (screens, batteries, charging ICs, back panels, cameras, motherboards). Buyers post part requests with urgency and location; suppliers compete on price and delivery ETA. Payment via bKash, Nagad, or cash on delivery. Same-day fulfillment in Dhaka.
+Telecom.bd connects repair shops and buyers with verified sellers of mobile phone parts (screens, batteries, charging ports and ICs, back panels, cameras, motherboards). Prices are shown in BDT. Payment is cash on delivery only. Delivery takes 1–2 days in Dhaka and 2–4 days outside Dhaka; shipping is ৳80 under ৳3,000 and free at ৳3,000 or more.
 
 ## Pages
 
-- [Home](/): Overview of the sourcing network, categories, and workflow.
-- [Catalog](/catalog): Browse device models and part categories sourced through the network.
-- [Shop](/shop): Multi-vendor marketplace of smartphones, handsets and repair parts.
+- [Home](/): Mobile phone repair parts, cash on delivery.
+- [Catalog](/catalog): Browse device models and part categories with live listing counts.
+- [Shop](/shop): Marketplace listings from verified sellers.
+- [Guides](/guides): Repair guides for cracked screens, batteries, charging, cameras and back glass.
 - [Smartphones](/shop/smartphones): New, refurbished and used smartphones from verified sellers.
 - [Handsets](/shop/handsets): Feature phones, chargers, cables and accessories.
 - [Parts](/shop/parts): Displays, batteries, charging ICs, panels, cameras and boards.
