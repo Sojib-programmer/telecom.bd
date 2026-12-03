@@ -54,4 +54,12 @@ describe("Telecom.bd branding", () => {
       expect(text).not.toContain("gpt-engineer-file-uploads");
     }
   });
+
+  it("keeps the buyer order page pure COD with no TrxID payment path", () => {
+    const orderDetail = read("src/pages/buyer/OrderDetail.tsx");
+    expect(orderDetail).toContain("Cash on delivery");
+    expect(orderDetail).not.toContain("order_record_payment");
+    expect(orderDetail).not.toContain('placeholder="Transaction ID"');
+    expect(orderDetail).not.toContain("Submit payment");
+  });
 });

@@ -5,14 +5,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TopNav } from "@/components/TopNav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Star, MessageCircle, Send, Truck, CreditCard, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2, Star, MessageCircle, Banknote, CheckCircle2 } from "lucide-react";
 import { OrderStatus } from "@/lib/types";
 
 const PIPELINE: OrderStatus[] = ["accepted", "paid", "processing", "dispatched", "delivered"];
@@ -24,8 +22,6 @@ export default function OrderDetail() {
   const [order, setOrder] = useState<any | null>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [rating, setRating] = useState<any | null>(null);
-  const [trxId, setTrxId] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("bkash");
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,21 +48,6 @@ export default function OrderDetail() {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [id]);
-
-  const submitPayment = async () => {
-    if (!order || !user) return;
-    if (!trxId.trim()) { toast.error("Enter transaction ID"); return; }
-    setBusy(true);
-    const { error } = await supabase.rpc("order_record_payment" as any, {
-      p_order_id: order.id,
-      p_method: paymentMethod,
-      p_reference: trxId.trim(),
-    } as any);
-    if (!error) toast.success("Payment recorded");
-    else toast.error(error.message);
-    setBusy(false);
-  };
-
 
   const submitRating = async () => {
     if (!order || !user) return;
@@ -154,29 +135,16 @@ export default function OrderDetail() {
           </CardContent>
         </Card>
 
-        {/* Payment block */}
+        {/* COD block — pure cash on delivery, no wallet/TrxID path */}
         {order.status === "accepted" && (
           <Card className="surface-card mt-6 border-primary/30">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><CreditCard className="h-4 w-4 text-primary" /> Submit payment</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-base"><Banknote className="h-4 w-4 text-primary" /> Cash on delivery</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent>
               <p className="text-sm text-muted-foreground">
-                Pay <span className="font-semibold text-foreground">{formatBDT(order.buyer_price)}</span> via bKash / Nagad / Cash and enter your transaction ID below.
+                Pay <span className="font-semibold text-foreground">{formatBDT(order.buyer_price)}</span> in cash when your part arrives. Inspect it in front of the courier first — no advance payment, no transaction ID.
               </p>
-              <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
-                <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                  <option value="bkash">bKash</option>
-                  <option value="nagad">Nagad</option>
-                  <option value="rocket">Rocket</option>
-                  <option value="cash">Cash</option>
-                  <option value="bank">Bank transfer</option>
-                </select>
-                <Input placeholder="Transaction ID" value={trxId} onChange={(e) => setTrxId(e.target.value)} maxLength={64} />
-              </div>
-              <Button onClick={submitPayment} disabled={busy} className="bg-gradient-primary shadow-glow">
-                {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Confirm payment
-              </Button>
             </CardContent>
           </Card>
         )}
