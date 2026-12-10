@@ -99,7 +99,7 @@ These are sourcing-network prices for shops buying 5+ units a week. Walk-in reta
 
 1. Always ask for the panel grade in writing before payment.
 2. Test True Tone, brightness, and Face ID before sealing.
-3. Buy from suppliers with a return window on DOA panels — Telecom.bd verified suppliers default to 24-hour DOA.
+3. Check whether the seller offers any warranty or return window in the listing. Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.
 
 ## Sourcing it through Telecom.bd
 

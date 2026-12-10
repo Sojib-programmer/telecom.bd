@@ -71,7 +71,7 @@ export default function Index() {
     { icon: Banknote, title: t("home.featCodTitle"), desc: t("home.featCodDesc") },
     { icon: ShieldCheck, title: t("home.featVerifiedTitle"), desc: t("home.featVerifiedDesc") },
     { icon: Truck, title: t("home.featDeliveryTitle"), desc: t("home.featDeliveryDesc") },
-    { icon: RefreshCcw, title: t("home.featDoaTitle"), desc: t("home.featDoaDesc") },
+    { icon: RefreshCcw, title: t("home.featWarrantyTitle"), desc: t("home.featWarrantyDesc") },
     { icon: UserRound, title: t("home.featGuestTitle"), desc: t("home.featGuestDesc") },
     { icon: Send, title: t("home.featRequestTitle"), desc: t("home.featRequestDesc") },
   ];

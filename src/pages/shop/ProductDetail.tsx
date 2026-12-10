@@ -301,7 +301,7 @@ export default function ProductDetail() {
                 </p>
                 <p className="text-muted-foreground">{t("buyer.Delivery in Dhaka 1–2 days, outside Dhaka 2–4 days.")}</p>
                 <p className="text-muted-foreground">
-                  {t("buyer.3-day dead-on-arrival replacement — see the return policy.")}
+                  {t("buyer.Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.")}
                 </p>
                 <Link to="/policies/shipping" className="inline-block text-primary underline">
                   {t("buyer.Shipping & returns")}

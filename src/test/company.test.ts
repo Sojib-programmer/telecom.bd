@@ -55,6 +55,21 @@ describe("Telecom.bd branding", () => {
     }
   });
 
+  it("offers no platform warranty — seller warranty only", () => {
+    const wording =
+      "Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.";
+    for (const path of [
+      "src/lib/i18n.ts",
+      "src/pages/PolicyPage.tsx",
+      "src/content/blog.ts",
+      "public/llms.txt",
+    ]) {
+      const text = read(path);
+      expect(text).toContain(wording);
+      expect(text).not.toMatch(/3-day|24-hour DOA|dead-on-arrival replacement/i);
+    }
+  });
+
   it("keeps the buyer order page pure COD with no TrxID payment path", () => {
     const orderDetail = read("src/pages/buyer/OrderDetail.tsx");
     expect(orderDetail).toContain("Cash on delivery");

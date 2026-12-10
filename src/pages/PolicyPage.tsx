@@ -12,9 +12,9 @@ const PAGES: Record<
     title: "Return & Refund Policy",
     seoTitle: "Return & Refund Policy — Telecom.bd",
     description:
-      "How returns, replacements and refunds work for mobile repair parts bought on Telecom.bd, including the 3-day dead-on-arrival window.",
+      "Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.",
     path: "/policies/returns",
-    updated: "6 August 2026",
+    updated: "10 December 2026",
     sections: [
       {
         h: "Check before you pay",
@@ -23,28 +23,17 @@ const PAGES: Record<
         ],
       },
       {
-        h: "Dead-on-arrival window",
+        h: "Warranty",
         p: [
-          "If a part fails on first installation, report it within 3 calendar days of delivery with a short video showing the fault and the order number. Approved DOA claims are replaced free of charge, or refunded in full if no replacement stock exists.",
-          "Screens and displays must be reported before the protective film is removed and before the frame is glued. Physically cracked or burnt parts are not covered.",
+          "Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.",
+          "Before ordering, check the listing description for any warranty the seller offers, including its duration and conditions. If the listing does not state a warranty, do not assume one applies.",
         ],
       },
       {
-        h: "What is not returnable",
+        h: "If there is a problem",
         p: [
-          "Parts damaged during installation, water-damaged parts, items with removed or tampered seller stickers, consumables such as glue and tape, and any item reported after the 3-day window.",
-        ],
-      },
-      {
-        h: "Refund method and timing",
-        p: [
-          "Because payment is collected in cash on delivery, approved refunds are paid back by bKash or Nagad to the number on the order within 7 working days of the returned item reaching the seller.",
-        ],
-      },
-      {
-        h: "How to open a claim",
-        p: [
-          "Message the support desk on WhatsApp with your order number, photos or video of the fault, and the device it was fitted to. Claims are reviewed within 48 hours.",
+          "Contact the seller first with your order number and photos or video of the problem. Any return, replacement or refund depends on the warranty or terms the seller stated in the listing.",
+          `If you cannot reach the seller, email ${SITE.supportEmail} with your order number and we will help you contact them. Telecom.bd does not promise a replacement or refund from the platform.`,
         ],
       },
     ],
