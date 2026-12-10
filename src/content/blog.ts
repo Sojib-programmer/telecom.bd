@@ -14,7 +14,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "samsung-display-price-bangladesh",
     title: "Samsung Display Price in Bangladesh: Full A-Series & S-Series Guide (2026)",
     description:
-      "Current Samsung display prices in Bangladesh for A-series, M-series and S-series. Service Pack AMOLED vs aftermarket OLED vs TFT compared, with wholesale and retail ranges and live stock on Telecom.bd.",
+      "Samsung display price ranges in Bangladesh (dated snapshot) for A-series, M-series and S-series. Service Pack AMOLED vs aftermarket OLED vs TFT compared, with wholesale and retail ranges; check Telecom.bd listings for current stock.",
     date: "2026-10-06",
     readMin: 8,
     tags: ["Samsung", "Pricing", "Displays"],
@@ -63,9 +63,9 @@ Flagship panels are where the grade gap hurts most. A TFT in an S23 is a downgra
 2. **Stock cycles** — when a container of A54 service packs hits Patuatuli, prices dip for a fortnight.
 3. **Model age** — panels for phones 3+ years old get scarcer and more expensive, not cheaper.
 
-## How to check today's live price
+## How to check today's price
 
-The ranges above are a snapshot. For the live number, check the Samsung display listings on Telecom.bd — verified sellers in Dhaka, Rajshahi and Sylhet list current stock with grade labeled, so you can compare service pack against aftermarket before you commit. If your model isn't listed, post a request and suppliers quote back, usually within minutes.
+The ranges above are a snapshot. For today's price, check the Samsung display listings on Telecom.bd and compare the labelled grades before you commit. If your model isn't listed, post a request and suppliers can quote back.
 
 ## What to write on the job ticket
 
@@ -103,7 +103,7 @@ These are sourcing-network prices for shops buying 5+ units a week. Walk-in reta
 
 ## Sourcing it through Telecom.bd
 
-Post the exact model and grade. Verified suppliers in Patuatuli, Motijheel, and Multiplan respond with quotes and ETA, usually within 12 minutes.
+Post the exact model and grade. Verified suppliers in Patuatuli, Motijheel, and Multiplan respond with quotes and ETA.
     `,
   },
   {
@@ -131,7 +131,7 @@ Be explicit. Note on the job ticket: panel type, whether fingerprint will work, 
 
 ## Sourcing tip
 
-Galaxy A54, A34, and M14 are the highest-volume requests on Telecom.bd. Suppliers who stock these in service pack grade quote within 8 minutes on average.
+Galaxy A54, A34, and M14 are the highest-volume requests on Telecom.bd. Check listed stock and grade before ordering.
     `,
   },
   {
@@ -218,7 +218,7 @@ Redmi Note 12, Note 13, and Poco X5 are the highest-volume Android repairs in Ba
 
 ## What to source on demand
 
-Anything Mi flagship (Mi 11 Ultra, 13 Pro) — too expensive to sit on. Post the request on Telecom.bd and quotes arrive from Patuatuli within 10 minutes.
+Anything Mi flagship (Mi 11 Ultra, 13 Pro) — too expensive to sit on. Post the request on Telecom.bd and suppliers can quote.
 
 ## The clone screen problem
 
@@ -254,7 +254,7 @@ For Samsung and Xiaomi, buy the back already adhered to a new mid-frame. Swap th
 
 ## Sourcing back glass
 
-Telecom.bd lists OEM cut glass by model with adhesive included. Same-day in Dhaka for the common models.
+Telecom.bd lists OEM cut glass by model; check each listing for adhesive and delivery time.
     `,
   },
   {
@@ -368,7 +368,7 @@ Still the default for parts above BDT 8,000. Telecom.bd suppliers default to COD
 ## What Patuatuli gives you
 
 - Bargaining power if you buy 50+ units
-- Same-day pickup, no delivery wait
+- Pickup where a seller offers it
 - Relationships built over years
 
 ## What it costs
@@ -379,7 +379,7 @@ Still the default for parts above BDT 8,000. Telecom.bd suppliers default to COD
 
 ## What Telecom.bd changes
 
-For 1–10 unit orders, on-demand sourcing wins on total cost. Quote in 12 minutes, delivered to your shop in 2–4 hours for Dhaka, next-day outside.
+For 1–10 unit orders, on-demand sourcing wins on total cost. Delivery time depends on the seller and courier; check the listing and order confirmation.
 
 ## When to still go in person
 

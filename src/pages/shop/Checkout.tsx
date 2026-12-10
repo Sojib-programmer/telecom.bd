@@ -32,7 +32,7 @@ export default function Checkout() {
     notes: z.string().trim().max(500, t("buyer.Notes must be at most 500 characters")).optional(),
   });
   const { session } = useAuth();
-  const { lines, subtotal, refresh } = useCart();
+  const { lines, subtotal, refresh, loading: cartLoading } = useCart();
   const nav = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [placed, setPlaced] = useState<{ orderNumber: string } | null>(null);
@@ -208,6 +208,13 @@ export default function Checkout() {
           <Card className="surface-card h-fit">
             <CardContent className="space-y-3 p-4">
               <h2 className="font-semibold">{t("buyer.Order summary")}</h2>
+              {cartLoading ? (
+                <div className="space-y-2" aria-busy="true" aria-label={t("buyer.Order summary")}>
+                  <div className="h-4 animate-pulse rounded bg-secondary/60" />
+                  <div className="h-4 animate-pulse rounded bg-secondary/60" />
+                  <div className="h-6 animate-pulse rounded bg-secondary/60" />
+                </div>
+              ) : (<>
               <div className="space-y-1 text-sm">
                 {lines.map((l) => (
                   <div key={l.id} className="flex justify-between gap-2">
@@ -239,6 +246,7 @@ export default function Checkout() {
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("buyer.Place order")}
               </Button>
+              </>)}
             </CardContent>
           </Card>
         </div>

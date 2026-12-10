@@ -18,7 +18,7 @@ export default function Guides() {
     <PublicLayout>
       <Seo
         title="Phone Repair Guides — Screens, Batteries, Charging Ports | Telecom.bd"
-        description="Common phone problems explained step by step: cracked screens, dead batteries, charging ports, cameras and back panels — with the exact part, symptoms and live prices on Telecom.bd."
+        description="Common phone problems explained step by step: cracked screens, dead batteries, charging ports, cameras and back panels — with the exact part, symptoms and a dated price snapshot from Telecom.bd listings."
         path="/guides"
       />
       <section className="container py-12 md:py-16">

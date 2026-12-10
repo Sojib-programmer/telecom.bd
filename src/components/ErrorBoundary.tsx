@@ -4,6 +4,7 @@ import { AlertTriangle } from "lucide-react";
 
 interface Props {
   children: ReactNode;
+  resetKey?: string;
 }
 interface State {
   error: Error | null;
@@ -15,6 +16,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { error };
+  }
+
+  componentDidUpdate(prev: Props) {
+    if (prev.resetKey !== this.props.resetKey && this.state.error) {
+      this.setState({ error: null });
+    }
   }
 
   componentDidCatch(error: Error, info: unknown) {

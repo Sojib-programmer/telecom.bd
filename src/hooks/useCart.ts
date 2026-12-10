@@ -69,7 +69,7 @@ export function useCart() {
   const { t, num, lang } = useTranslation();
   const { user } = useAuth();
   const [lines, setLines] = useState<CartLine[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const loadGuest = useCallback(async () => {

@@ -1,6 +1,7 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyRetry as lazy } from "@/lib/lazyRetry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -68,6 +69,11 @@ const AdminModeration = lazy(() => import("./pages/admin/AdminModeration"));
 
 const queryClient = new QueryClient();
 
+function RouteBoundary({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+}
+
 const RouteFallback = () => (
   <div className="flex min-h-[60vh] items-center justify-center">
     <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -75,12 +81,12 @@ const RouteFallback = () => (
 );
 
 const App = () => (
-  <ErrorBoundary>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <RouteBoundary>
         <LanguageProvider>
         <AuthProvider>
           <Suspense fallback={<RouteFallback />}>
@@ -166,10 +172,10 @@ const App = () => (
           </Suspense>
         </AuthProvider>
         </LanguageProvider>
+        </RouteBoundary>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-  </ErrorBoundary>
 );
 
 export default App;

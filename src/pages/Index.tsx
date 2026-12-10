@@ -33,14 +33,17 @@ export default function Index() {
 
   useEffect(() => {
     (async () => {
-      const [{ data: shops }, { count: listings }, { count: categories }] = await Promise.all([
+      const [{ data: shops }, { data: products }, { count: categories }] = await Promise.all([
         supabase.rpc("public_shops" as any),
-        supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "active"),
+        supabase.from("products").select("seller_id").eq("status", "active"),
         supabase.from("categories").select("id", { count: "exact", head: true }),
       ]);
+      const publicShops = ((shops as any[]) ?? []).filter(isPublicShop);
+      const publicIds = new Set(publicShops.map((s: any) => s.id));
       setCounts({
-        sellers: ((shops as any[]) ?? []).filter(isPublicShop).length,
-        listings: listings ?? 0,
+        sellers: publicShops.length,
+        // Only listings from public sellers, so the total matches the seller directory.
+        listings: ((products as any[]) ?? []).filter((p) => publicIds.has(p.seller_id)).length,
         categories: categories ?? 0,
       });
     })();
@@ -156,9 +159,9 @@ export default function Index() {
       {/* TRUST STRIP — live counts only, no invented totals */}
       <section className="container py-10 md:py-14">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
-          <Stat value={counts.sellers === null ? "–" : num(counts.sellers)} label={t("home.statSellers")} />
-          <Stat value={counts.listings === null ? "–" : num(counts.listings)} label={t("home.statListings")} />
-          <Stat value={counts.categories === null ? "–" : num(counts.categories)} label={t("home.statCategories")} />
+          <Stat value={counts.sellers === null ? null : num(counts.sellers)} label={t("home.statSellers")} />
+          <Stat value={counts.listings === null ? null : num(counts.listings)} label={t("home.statListings")} />
+          <Stat value={counts.categories === null ? null : num(counts.categories)} label={t("home.statCategories")} />
           <Stat value="৳3,000" label={t("home.statShipping")} />
         </div>
       </section>
@@ -343,10 +346,14 @@ export default function Index() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label }: { value: string | null; label: string }) {
   return (
     <div className="bg-card/60 px-5 py-6 text-center md:text-left">
-      <div className="font-display text-xl font-medium text-foreground md:text-2xl">{value}</div>
+      {value === null ? (
+        <div className="mx-auto h-7 w-12 animate-pulse rounded bg-secondary md:mx-0" aria-busy="true" />
+      ) : (
+        <div className="font-display text-xl font-medium text-foreground md:text-2xl">{value}</div>
+      )}
       <div className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</div>
     </div>
   );

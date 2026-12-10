@@ -83,6 +83,18 @@ export default function Shop() {
   const [sellers, setSellers] = useState<Record<string, SellerRef>>({});
 
   const q = params.get("q") ?? "";
+  const [searchText, setSearchText] = useState(q);
+  useEffect(() => { setSearchText(q); }, [q]);
+  useEffect(() => {
+    if (searchText === q) return;
+    const id = setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (searchText) next.set("q", searchText); else next.delete("q");
+      setParams(next, { replace: true });
+    }, 300);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchText]);
   const category = params.get("cat") ?? "";
   const group = routeGroup ?? params.get("group") ?? "all";
   const seo = SEO[group] ?? SEO.all;
@@ -209,12 +221,11 @@ export default function Shop() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              defaultValue={q}
-              placeholder="Search parts, brands, models…"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder={t("buyer.Search parts, brands, models…")}
+              aria-label={t("buyer.Search parts, brands, models…")}
               className="pl-9"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") update("q", (e.target as HTMLInputElement).value);
-              }}
             />
           </div>
           <Select value={category || "all"} onValueChange={(v) => update("cat", v === "all" ? "" : v)}>

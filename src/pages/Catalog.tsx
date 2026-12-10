@@ -103,7 +103,7 @@ export default function Catalog() {
                         <div className="font-display font-semibold">{c.name}</div>
                         <Badge variant="secondary" className="shrink-0 text-xs">
                           {count > 0
-                            ? t("catalog.listings", { count: num(count) })
+                            ? t(count === 1 ? "catalog.listing" : "catalog.listings", { count: num(count) })
                             : t("catalog.noListings")}
                         </Badge>
                       </div>
@@ -135,7 +135,7 @@ export default function Catalog() {
                 <div className="flex items-baseline gap-3">
                   <h3 className="font-display text-lg font-semibold">{brand}</h3>
                   <span className="text-xs text-muted-foreground">
-                    {t("catalog.models", { count: num(brandModels.length) })}
+                    {t(brandModels.length === 1 ? "catalog.model" : "catalog.models", { count: num(brandModels.length) })}
                   </span>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

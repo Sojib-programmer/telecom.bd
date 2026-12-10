@@ -70,7 +70,7 @@ export default function BlogPost() {
         <div className="mt-16 rounded-lg border border-border bg-card p-6">
           <div className="font-display text-lg font-semibold">Need to source this part today?</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Post a request on Telecom.bd. Verified wholesale suppliers across Bangladesh quote within minutes.
+            Post a request on Telecom.bd and listed suppliers can quote on the part you need.
           </p>
           <Link
             to="/request/new"
