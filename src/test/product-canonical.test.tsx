@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -86,8 +86,10 @@ describe("product canonical URL", () => {
   it("redirects the id URL to the slug URL", async () => {
     renderDetail(`/shop/product/${PRODUCT.id}`);
     expect(await screen.findByText(PRODUCT.title)).toBeInTheDocument();
-    expect(screen.getByTestId("location")).toHaveTextContent(
-      `/shop/product/${PRODUCT.slug}`,
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        `/shop/product/${PRODUCT.slug}`,
+      ),
     );
   });
 
