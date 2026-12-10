@@ -13,7 +13,8 @@ import { formatBDT } from "@/lib/format";
 import { useCart } from "@/hooks/useCart";
 import { useShipping } from "@/hooks/useShipping";
 import { cleanTitle, displayModelName, hasRealRating } from "@/lib/display";
-import { Loader2, Minus, Plus, ShieldCheck, Store } from "lucide-react";
+import { Loader2, Minus, Plus, ShieldCheck, Store, Heart } from "lucide-react";
+import { useSavedItems } from "@/hooks/useSavedItems";
 
 export default function ProductDetail() {
   const { t, num, lang } = useTranslation();
@@ -30,6 +31,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const { ids: savedIds, toggle: toggleSaved } = useSavedItems();
   const location = useLocation();
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function ProductDetail() {
         return;
       }
       setProduct(data);
+      if (data?.min_order_qty > 1) setQty(data.min_order_qty);
       if (data?.seller_id) {
         const { data: s } = await supabase.rpc("public_seller_card", { _seller_id: data.seller_id });
         setSeller(Array.isArray(s) ? s[0] ?? null : s ?? null);
@@ -114,9 +117,9 @@ export default function ProductDetail() {
           noIndex
         />
         <div className="container py-20 text-center">
-          <h1 className="font-display text-2xl font-semibold">{t("buyer.This listing isn't available")}</h1>
+          <h1 className="font-display text-2xl font-semibold">{loadError ? "Could not load this listing" : t("buyer.This listing isn't available")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {t("buyer.It may have sold out or been removed. Try the shop for similar parts.")}
+            {loadError ? "Please check your connection and try again." : t("buyer.It may have sold out or been removed. Try the shop for similar parts.")}
           </p>
           <Link to="/shop" className="mt-4 inline-block text-primary underline">
             {t("buyer.Back to shop")}
@@ -272,7 +275,7 @@ export default function ProductDetail() {
             {!outOfStock && (
               <div className="flex items-center gap-3">
                 <div className="flex items-center rounded-md border border-border">
-                  <Button variant="ghost" size="icon" aria-label={t("buyer.Decrease quantity")} onClick={() => setQty((q) => Math.max(1, q - 1))}>
+                  <Button variant="ghost" size="icon" aria-label={t("buyer.Decrease quantity")} onClick={() => setQty((q) => Math.max(product.min_order_qty ?? 1, q - 1))}>
                     <Minus className="h-4 w-4" />
                   </Button>
                   <span className="w-10 text-center font-medium" aria-live="polite">{num(qty)}</span>
@@ -287,6 +290,15 @@ export default function ProductDetail() {
                 >
                   {adding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   {t("buyer.Add to cart")} · {money(product.price_bdt * qty)}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Save item"
+                  aria-pressed={savedIds.has(product.id)}
+                  onClick={() => void toggleSaved(product.id)}
+                >
+                  <Heart className={`h-4 w-4 ${savedIds.has(product.id) ? "fill-current text-primary" : ""}`} />
                 </Button>
               </div>
             )}

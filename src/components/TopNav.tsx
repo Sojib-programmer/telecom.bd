@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart, Heart, MapPin, ListChecks } from "lucide-react";
+import { LogOut, LayoutDashboard, User as UserIcon, ShoppingCart, Heart, MapPin, ListChecks, Menu } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { NotificationBell } from "@/components/NotificationBell";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -43,6 +43,25 @@ export function TopNav() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onClick={() => nav("/shop")}>{t("nav.shop")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => nav("/shop/sellers")}>{t("nav.sellers")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => nav("/catalog")}>{t("nav.catalog")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => nav("/guides")}>{t("nav.guides")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => nav("/blog")}>{t("nav.blog")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => nav("/about")}>{t("nav.about")}</DropdownMenuItem>
+              {session && <DropdownMenuItem onClick={() => nav("/dashboard")}>{t("nav.dashboard")}</DropdownMenuItem>}
+              {session && hasRole(roles, "admin") && (
+                <DropdownMenuItem onClick={() => nav("/admin")}>{t("nav.admin")}</DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <LanguageSwitcher />
           {session && <NotificationBell />}
           <Button variant="ghost" size="icon" className="relative" onClick={() => nav("/cart")} aria-label={t("nav.cart")}>

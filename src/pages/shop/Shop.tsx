@@ -43,7 +43,7 @@ const SEO: Record<string, { title: string; description: string; heading: string;
   all: {
     title: "Shop smartphones, handsets & repair parts — Telecom.bd",
     description:
-      "Buy smartphones, feature handsets and mobile repair parts from verified Bangladeshi sellers. Cash on delivery or online payment, nationwide courier.",
+      "Buy smartphones, feature handsets and mobile repair parts from verified Bangladeshi sellers. Cash on delivery only, nationwide courier.",
     heading: "Shop the marketplace",
     sub: "Smartphones · Handsets · Repair parts · Verified sellers · COD available",
   },

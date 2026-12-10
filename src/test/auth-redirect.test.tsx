@@ -8,10 +8,7 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ session: { user: { id: "confirmed-user" } } }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { auth: { signInWithPassword: vi.fn(), signUp: vi.fn(), resetPasswordForEmail: vi.fn() } },
-}));
-vi.mock("@/integrations/lovable", () => ({
-  lovable: { auth: { signInWithOAuth: vi.fn() } },
+  supabase: { auth: { signInWithPassword: vi.fn(), signUp: vi.fn(), resetPasswordForEmail: vi.fn(), signInWithOAuth: vi.fn() } },
 }));
 vi.mock("@/components/Seo", () => ({ Seo: () => null }));
 

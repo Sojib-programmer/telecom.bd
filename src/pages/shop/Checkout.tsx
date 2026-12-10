@@ -157,7 +157,13 @@ export default function Checkout() {
           </p>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <form
+          className="grid gap-6 lg:grid-cols-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
           <div className="space-y-6 lg:col-span-2">
             <Card className="surface-card">
               <CardContent className="space-y-4 p-4">
@@ -239,7 +245,7 @@ export default function Checkout() {
               </div>
 
               <Button
-                onClick={submit}
+                type="submit"
                 disabled={submitting || lines.length === 0}
                 className="w-full bg-gradient-primary shadow-glow hover:opacity-90"
               >
@@ -249,7 +255,7 @@ export default function Checkout() {
               </>)}
             </CardContent>
           </Card>
-        </div>
+        </form>
       </section>
     </PublicLayout>
   );

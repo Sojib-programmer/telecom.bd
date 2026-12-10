@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -166,13 +165,15 @@ const signUpSchema = signInSchema.extend({
     setLoading(true);
     if (intendedRole === "supplier") window.localStorage.setItem("tbd-auth-intent", "supplier");
     const redirectUri = intendedRole === "supplier" ? `${window.location.origin}/auth?role=supplier` : window.location.origin;
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: redirectUri });
-    if (result.error) {
+    // Direct Supabase Google provider (enabled on the project); no Lovable dependency.
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: redirectUri },
+    });
+    if (error) {
       if (intendedRole === "supplier") window.localStorage.removeItem("tbd-auth-intent");
       setLoading(false);
-      // Surface the real provider error (e.g. "provider is not enabled")
-      // instead of a generic failure, so the missing setup is visible.
-      const raw = result.error.message;
+      const raw = error.message;
       const known = raw ? dictionaries.bn[`buyer.${raw}` as TKey] : undefined;
       toast.error(raw ? (lang === "bn" && known ? known : raw) : t("buyer.Google sign-in failed"));
     }
@@ -311,7 +312,10 @@ const signUpSchema = signInSchema.extend({
           </Card>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            {t("buyer.By continuing you agree to our terms. Verified suppliers only.")}
+            {t("buyer.By continuing you agree to our terms. Verified suppliers only.")}{" "}
+            <Link to="/policies/terms" className="text-primary underline">Terms</Link>
+            {" · "}
+            <Link to="/policies/privacy" className="text-primary underline">Privacy</Link>
           </p>
         </div>
       </div>
