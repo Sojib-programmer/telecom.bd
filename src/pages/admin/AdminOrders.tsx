@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2, Check, X, Truck, PackageCheck } from "lucide-react";
@@ -30,6 +32,9 @@ export default function AdminOrders() {
   const [tab, setTab] = useState("unpaid");
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [shipItem, setShipItem] = useState<any>(null);
+  const [courier, setCourier] = useState("");
+  const [tracking, setTracking] = useState("");
 
   const load = async () => {
     const { data, error } = await supabase
@@ -76,14 +81,36 @@ export default function AdminOrders() {
 
   const advance = async (item: any) => {
     const next = item.fulfilment_status === "pending" ? "packed" : item.fulfilment_status === "packed" ? "shipped" : "delivered";
+    if (next === "shipped") {
+      // Courier is entered by the admin — never invent a default.
+      setCourier("");
+      setTracking("");
+      setShipItem(item);
+      return;
+    }
     setBusy(item.id);
-    let res;
-    if (next === "packed") res = await supabase.rpc("mark_item_packed" as any, { _item_id: item.id });
-    else if (next === "shipped") res = await supabase.rpc("mark_item_shipped" as any, { _item_id: item.id, _courier: "Steadfast", _tracking: "" });
-    else res = await supabase.rpc("mark_item_delivered" as any, { _item_id: item.id });
+    const res = next === "packed"
+      ? await supabase.rpc("mark_item_packed" as any, { _item_id: item.id })
+      : await supabase.rpc("mark_item_delivered" as any, { _item_id: item.id });
     setBusy(null);
     if (res?.error) return toast.error(res.error.message);
     toast.success(`Marked ${next}`);
+    load();
+  };
+
+  const confirmShip = async () => {
+    if (!shipItem) return;
+    if (!courier.trim()) return toast.error("Enter the courier used for this shipment");
+    setBusy(shipItem.id);
+    const { error } = await supabase.rpc("mark_item_shipped" as any, {
+      _item_id: shipItem.id,
+      _courier: courier.trim().slice(0, 80),
+      _tracking: tracking.trim().slice(0, 80),
+    });
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    toast.success("Marked shipped");
+    setShipItem(null);
     load();
   };
 
@@ -184,6 +211,26 @@ export default function AdminOrders() {
           })}
         </div>
       )}
+
+      <Dialog open={Boolean(shipItem)} onOpenChange={(o) => !o && setShipItem(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Shipping details</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="admin-courier">Courier *</Label>
+              <Input id="admin-courier" value={courier} maxLength={80} onChange={(e) => setCourier(e.target.value)} placeholder="Courier name" />
+            </div>
+            <div>
+              <Label htmlFor="admin-tracking">Tracking code (optional)</Label>
+              <Input id="admin-tracking" value={tracking} maxLength={80} onChange={(e) => setTracking(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShipItem(null)}>Cancel</Button>
+            <Button onClick={confirmShip} disabled={busy === shipItem?.id || !courier.trim()}>Confirm shipped</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardShell>
   );
 }

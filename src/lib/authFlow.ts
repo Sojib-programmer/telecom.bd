@@ -1,6 +1,13 @@
-export function getPostAuthDestination(returnTo: string | null, supplierIntent: boolean): string {
+export function getPostAuthDestination(
+  returnTo: string | null,
+  supplierIntent: boolean,
+  roles: readonly string[] = [],
+): string {
   if (supplierIntent) return "/supplier/onboarding";
-  return returnTo ?? "/shop";
+  if (returnTo) return returnTo;
+  if (roles.includes("admin")) return "/admin";
+  if (roles.includes("supplier")) return "/supplier";
+  return "/shop";
 }
 
 export function getSignupConfirmationPath(supplierIntent: boolean): string {

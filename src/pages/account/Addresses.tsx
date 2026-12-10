@@ -98,7 +98,7 @@ export default function Addresses() {
   return (
     <DashboardShell
       title="Delivery addresses"
-      subtitle="Pick one at checkout instead of retyping it"
+      subtitle="Saved for your records — checkout still asks for the delivery address each time"
       actions={
         !adding ? (
           <Button size="sm" onClick={() => setAdding(true)} className="bg-gradient-primary shadow-glow">
@@ -134,7 +134,7 @@ export default function Addresses() {
         <EmptyState
           icon={MapPin}
           title="No saved addresses"
-          description="Save where your parts should be delivered and checkout gets a lot faster."
+          description="Keep your delivery addresses here for reference. Checkout asks for the delivery address on each order."
         />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

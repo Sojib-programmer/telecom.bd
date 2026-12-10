@@ -45,8 +45,10 @@ export default function AdminHome() {
       is_verified: decision === "approved",
     }).eq("id", supplierId);
     if (error) { toast.error(error.message); return; }
-    if (decision === "approved" && sup) {
-      await supabase.rpc("admin_set_role" as any, { _user_id: sup.user_id, _role: "supplier", _grant: true });
+    if (decision === "approved") {
+      if (!sup) { toast.error("Seller approved, but the owner account was not found, so the supplier role was not granted."); load(); return; }
+      const { error: roleErr } = await supabase.rpc("admin_set_role" as any, { _user_id: sup.user_id, _role: "supplier", _grant: true });
+      if (roleErr) { toast.error(`Seller approved, but granting the supplier role failed: ${roleErr.message}`); load(); return; }
     }
     toast.success(`Seller ${decision}`);
     load();

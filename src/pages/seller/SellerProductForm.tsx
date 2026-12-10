@@ -165,8 +165,16 @@ export default function SellerProductForm() {
   };
 
 
+  // A listing an admin removed (rejected, or moved to draft/archived while
+  // still carrying its rejection reason) cannot be republished by the
+  // seller — only an admin can restore it.
+  const removedByAdmin = editing && (status === "rejected" || Boolean(rejection));
+
   const save = async (asDraft: boolean) => {
     if (!seller) return;
+    if (removedByAdmin && !asDraft) {
+      return toast.error("This listing was removed by an admin and cannot be republished. Email support@telecom.bd to ask for a review.");
+    }
     if (!universal && compat.length === 0) {
       return toast.error("Pick at least one compatible device model, or mark the product universal");
     }
@@ -194,7 +202,9 @@ export default function SellerProductForm() {
       sku: parsed.data.sku ?? null,
       seller_id: seller.id,
       images,
-      status: asDraft ? "draft" : "active",
+      // Saving edits to an admin-removed listing keeps its current status;
+      // it must not slip into draft and then be toggled live.
+      status: removedByAdmin ? status : asDraft ? "draft" : "active",
     };
 
     let productId = id;
@@ -207,18 +217,24 @@ export default function SellerProductForm() {
       productId = data.id;
     }
 
-    // sync compatibility rows
-    await supabase.from("product_compatibility").delete().eq("product_id", productId!);
-    if (!universal && compat.length) {
+    // sync compatibility rows — a failure here is a partial save, not success
+    const { error: delErr } = await supabase.from("product_compatibility").delete().eq("product_id", productId!);
+    let compatErr = delErr;
+    if (!compatErr && !universal && compat.length) {
       const { error: ce } = await supabase
         .from("product_compatibility")
         .insert(compat.map((device_model_id) => ({ product_id: productId!, device_model_id })));
-      if (ce) toast.error(`Compatibility: ${ce.message}`);
+      compatErr = ce;
+    }
+    if (compatErr) {
+      setSaving(false);
+      return toast.error(`Listing saved, but device compatibility could not be updated: ${compatErr.message}. Fix it and save again.`);
     }
 
     const { data: fresh } = await supabase.from("products").select("status").eq("id", productId!).maybeSingle();
     setSaving(false);
-    if (fresh?.status === "pending_review") toast.success("Saved — submitted for admin approval");
+    if (removedByAdmin) toast.success("Changes saved — listing stays removed until an admin restores it");
+    else if (fresh?.status === "pending_review") toast.success("Saved — submitted for admin approval");
     else if (fresh?.status === "draft") toast.success("Draft saved");
     else toast.success(editing ? "Product updated and live" : "Product created and live");
     nav("/seller/products");
@@ -241,13 +257,18 @@ export default function SellerProductForm() {
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Button asChild variant="ghost" size="sm"><Link to="/seller/products"><ArrowLeft className="mr-1 h-4 w-4" /> Back</Link></Button>
         {editing && <Badge variant="outline" className={meta.className}>{meta.label}</Badge>}
-        <span className="text-xs text-muted-foreground">Listings publish instantly. Breaking the rules gets them removed.</span>
+        <span className="text-xs text-muted-foreground">{removedByAdmin ? "This listing was removed by an admin." : "Listings publish instantly. Breaking the rules gets them removed."}</span>
       </div>
 
       {rejection && (
         <Card className="surface-card mb-4 border-destructive/40">
           <CardContent className="p-4 text-sm">
-            <strong className="text-destructive">Rejected:</strong> {rejection}
+            <strong className="text-destructive">Removed by an admin:</strong> {rejection}
+            <div className="mt-1 text-muted-foreground">
+              You can save edits, but this listing cannot be republished by you. Email{" "}
+              <a className="text-primary underline" href="mailto:support@telecom.bd">support@telecom.bd</a>{" "}
+              to ask for a review.
+            </div>
           </CardContent>
         </Card>
       )}
@@ -351,12 +372,14 @@ export default function SellerProductForm() {
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button onClick={() => setConfirmOpen(true)} disabled={saving}>
-          {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Send className="mr-1 h-4 w-4" />}
-          Review & publish
-        </Button>
+        {!removedByAdmin && (
+          <Button onClick={() => setConfirmOpen(true)} disabled={saving}>
+            {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Send className="mr-1 h-4 w-4" />}
+            Review & publish
+          </Button>
+        )}
         <Button variant="outline" onClick={() => save(true)} disabled={saving}>
-          <Save className="mr-1 h-4 w-4" /> Save as draft
+          <Save className="mr-1 h-4 w-4" /> {removedByAdmin ? "Save changes (stays removed)" : "Save as draft"}
         </Button>
       </div>
 
@@ -377,7 +400,7 @@ export default function SellerProductForm() {
           <AlertDialogFooter>
             <AlertDialogCancel>Edit</AlertDialogCancel>
             <AlertDialogAction onClick={() => save(false)}>
-              {seller.is_verified ? "Confirm & publish" : "Confirm & submit"}
+              Confirm & publish
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

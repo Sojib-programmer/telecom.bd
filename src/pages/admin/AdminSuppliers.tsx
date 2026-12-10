@@ -31,6 +31,14 @@ export default function AdminSuppliers() {
   useEffect(() => { load(); }, []);
 
   const setStatus = async (s: any, status: "pending" | "approved" | "rejected" | "suspended") => {
+    if (status === "approved") {
+      // Activating the shop must also grant the supplier role, or the owner
+      // cannot reach the seller dashboard. Grant first (idempotent) so a
+      // failure leaves the shop unapproved and Activate can be retried.
+      if (!s.user_id) return toast.error("This shop has no owner account, so the supplier role cannot be granted.");
+      const { error: roleErr } = await supabase.rpc("admin_set_role" as any, { _user_id: s.user_id, _role: "supplier", _grant: true });
+      if (roleErr) return toast.error(`Granting the supplier role failed: ${roleErr.message}`);
+    }
     const { error } = await supabase.from("suppliers").update({ approval_status: status }).eq("id", s.id);
     if (error) toast.error(error.message); else { toast.success("Updated"); load(); }
   };
@@ -87,9 +95,14 @@ export default function AdminSuppliers() {
         approval_status: "approved",
         slug: base.business_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
       });
-      if (!error) await supabase.rpc("admin_set_role" as any, { _user_id: owner.user_id, _role: "supplier", _grant: true });
+      if (error) { setSaving(false); return toast.error(error.message); }
+      const { error: roleErr } = await supabase.rpc("admin_set_role" as any, { _user_id: owner.user_id, _role: "supplier", _grant: true });
       setSaving(false);
-      if (error) return toast.error(error.message);
+      if (roleErr) {
+        setForm(null);
+        load();
+        return toast.error(`Shop created, but granting the supplier role failed: ${roleErr.message}. Suspend then Activate the shop to retry.`);
+      }
     }
     toast.success(form.id ? "Shop updated" : "Shop created");
     setForm(null);

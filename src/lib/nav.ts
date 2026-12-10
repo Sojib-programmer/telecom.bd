@@ -45,7 +45,10 @@ export function buildNav(roles: AppRole[]): NavEntry[] {
       { to: "/seller/stock", label: "Stock alerts", icon: PackageX, section: "Selling" },
       { to: "/seller/payouts", label: "Payouts & commission", icon: Wallet, section: "Selling" },
       ...(FEATURES.requestForQuote
-        ? [{ to: "/supplier/requests", label: "Open requests", icon: Inbox, section: "Selling" as const }]
+        ? [
+            { to: "/supplier/requests", label: "Open requests", icon: Inbox, section: "Selling" as const },
+            { to: "/supplier/orders", label: "Request orders", icon: ClipboardList, section: "Selling" as const },
+          ]
         : []),
       { to: "/shop/sellers", label: "Shop directory", icon: ShoppingBag, section: "Selling" },
       { to: "/supplier/profile", label: "Shop settings", icon: Settings, section: "Selling" },

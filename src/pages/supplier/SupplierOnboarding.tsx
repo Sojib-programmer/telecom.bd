@@ -116,8 +116,9 @@ export default function SupplierOnboarding() {
     const path = `${user!.id}/shop-${kind}-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: true });
     if (error) { toast.error(`${kind} upload failed: ${error.message}`); return null; }
-    const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
-    return data?.signedUrl ?? null;
+    const { data, error: urlErr } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+    if (urlErr || !data?.signedUrl) { toast.error(`${kind} upload failed: ${urlErr?.message ?? "could not create image link"}`); return null; }
+    return data.signedUrl;
   };
 
   const next = () => {
@@ -150,6 +151,19 @@ export default function SupplierOnboarding() {
         bannerFile ? uploadPublicImage(bannerFile, "banner") : Promise.resolve(null),
       ]);
       if (!nidPath) { setBusy(false); return; }
+      // Optional files the seller chose must not fail silently: stop before
+      // creating the shop so they can retry or remove the file.
+      const failedOptional = [
+        nidBackFile && !nidBackPath ? "NID back" : null,
+        licenseFile && !licensePath ? "trade licence" : null,
+        logoFile && !logoUrl ? "logo" : null,
+        bannerFile && !bannerUrl ? "cover image" : null,
+      ].filter(Boolean);
+      if (failedOptional.length) {
+        toast.error(`Shop not created — these uploads failed: ${failedOptional.join(", ")}. Retry, or remove the file(s) and continue without them.`);
+        setBusy(false);
+        return;
+      }
 
       const { error } = await supabase.rpc("create_supplier_application" as any, {
         _business_name: form.business_name,
@@ -166,12 +180,13 @@ export default function SupplierOnboarding() {
         _banner_url: bannerUrl,
       });
       if (error) { toast.error(error.message); setBusy(false); return; }
+      let backErr: any = null;
       if (nidBackPath) {
-        const { error: backErr } = await supabase.from("suppliers").update({ nid_back_url: nidBackPath } as any).eq("user_id", user.id);
-        if (backErr) toast.error(`NID back could not be attached: ${backErr.message}. Add it in Shop settings.`);
+        ({ error: backErr } = await supabase.from("suppliers").update({ nid_back_url: nidBackPath } as any).eq("user_id", user.id));
       }
 
-      toast.success("Your shop is live — start listing products");
+      if (backErr) toast.warning(`Your shop is live, but the NID back could not be attached: ${backErr.message}. Add it in Shop settings.`);
+      else toast.success("Your shop is live — start listing products");
       await refreshRoles();
       nav("/supplier");
     } finally {
@@ -234,7 +249,14 @@ export default function SupplierOnboarding() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={submit} className="space-y-4">
+            <form
+              onSubmit={(e) => {
+                // Enter advances the step; only the final step submits.
+                if (step < 3) { e.preventDefault(); next(); }
+                else void submit(e);
+              }}
+              className="space-y-4"
+            >
               {step === 1 && (
                 <>
                   <Field label="Shop name *" value={form.business_name} onChange={(v) => setForm({ ...form, business_name: v })} max={120} />

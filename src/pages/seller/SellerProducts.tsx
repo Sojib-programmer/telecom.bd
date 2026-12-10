@@ -52,6 +52,11 @@ export default function SellerProducts() {
   }, [user]);
 
   const toggleActive = async (p: any) => {
+    // Admin-removed listings (rejected, or draft/archived still carrying a
+    // rejection reason) cannot be switched live by the seller.
+    if (p.status !== "active" && (p.status === "rejected" || p.rejection_reason)) {
+      return toast.error("This listing was removed by an admin and cannot be republished. Email support@telecom.bd to ask for a review.");
+    }
     const next = p.status === "active" ? "archived" : "active";
     const { error } = await supabase.from("products").update({ status: next }).eq("id", p.id);
     if (error) return toast.error(error.message);
@@ -147,7 +152,7 @@ export default function SellerProducts() {
                     checked={p.status === "active"}
                     onCheckedChange={() => toggleActive(p)}
                     aria-label="Toggle availability"
-                    disabled={p.status === "pending_review" || p.status === "rejected"}
+                    disabled={p.status === "pending_review" || p.status === "rejected" || (p.status !== "active" && Boolean(p.rejection_reason))}
                   />
                   <Button asChild size="sm" variant="outline"><Link to={`/seller/products/${p.id}/edit`}><Pencil className="h-3.5 w-3.5" /></Link></Button>
                 </CardContent>

@@ -36,6 +36,7 @@ const emptyForm = {
   min_order_qty: "1",
   description: "",
   image: "",
+  extraImages: [] as string[],
   status: "active",
 };
 
@@ -116,6 +117,7 @@ export default function AdminProducts() {
     min_order_qty: String(p.min_order_qty ?? 1),
     description: p.description ?? "",
     image: p.images?.[0] ?? "",
+    extraImages: Array.isArray(p.images) ? p.images.slice(1) : [],
     status: p.status ?? "active",
   });
 
@@ -135,7 +137,8 @@ export default function AdminProducts() {
       stock_qty: Number(form.stock_qty) || 0,
       min_order_qty: Math.max(1, Number(form.min_order_qty) || 1),
       description: form.description.trim() || null,
-      images: form.image.trim() ? [form.image.trim()] : [],
+      // Keep every existing photo: the field edits the first one only.
+      images: [...(form.image.trim() ? [form.image.trim()] : []), ...form.extraImages],
       status: form.status,
     };
     setSaving(true);
@@ -291,8 +294,13 @@ export default function AdminProducts() {
                 </div>
               </div>
               <div>
-                <Label htmlFor="p-img">Photo address</Label>
+                <Label htmlFor="p-img">Photo address (first photo)</Label>
                 <Input id="p-img" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="/products/example.jpg" />
+                {form.extraImages.length > 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {form.extraImages.length} more photo{form.extraImages.length === 1 ? "" : "s"} on this listing will be kept as-is.
+                  </p>
+                )}
               </div>
               <div>
                 <Label htmlFor="p-desc">Description</Label>

@@ -7,6 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/StatusBadge";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { formatBDT, timeAgo } from "@/lib/format";
 import { toast } from "sonner";
 import { ArrowLeft, Clock, Star, ShieldCheck, Zap, CheckCircle2, Loader2 } from "lucide-react";
@@ -19,6 +23,7 @@ export default function RequestDetail() {
   const [quotes, setQuotes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [confirmQuote, setConfirmQuote] = useState<any | null>(null);
 
   const load = async () => {
     if (!id) return;
@@ -156,7 +161,7 @@ export default function RequestDetail() {
                       {q.notes && <p className="mt-2 text-xs text-muted-foreground">{q.notes}</p>}
                     </div>
                     {isOwner && q.status === "pending" && request.status !== "accepted" && (
-                      <Button onClick={() => accept(q.id)} disabled={accepting === q.id}
+                      <Button onClick={() => setConfirmQuote(q)} disabled={accepting === q.id}
                         className="bg-gradient-primary shadow-glow">
                         {accepting === q.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-1 h-4 w-4" />}
                         Accept quote
@@ -169,6 +174,34 @@ export default function RequestDetail() {
           )}
         </div>
       </main>
+
+      <AlertDialog open={Boolean(confirmQuote)} onOpenChange={(o) => !o && setConfirmQuote(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Accept this quote?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-1 text-sm">
+                {confirmQuote && (
+                  <>
+                    <div><strong>{confirmQuote.suppliers.business_name}</strong> · {formatBDT(confirmQuote.buyer_price)}</div>
+                    <div>ETA {confirmQuote.eta_hours}h · Quality {String(confirmQuote.quality_tier).replace("_", " ")}</div>
+                  </>
+                )}
+                <div>Accepting creates an order with this supplier and rejects the other quotes on this request.</div>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Not yet</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!confirmQuote || accepting === confirmQuote?.id}
+              onClick={() => { if (confirmQuote) { const q = confirmQuote; setConfirmQuote(null); void accept(q.id); } }}
+            >
+              Confirm & accept
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

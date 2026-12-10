@@ -84,11 +84,13 @@ export default function AdminModeration() {
   const setShopStatus = async (s: any, status: "approved" | "rejected" | "suspended") => {
     setBusy(s.id);
     const { error } = await supabase.from("suppliers").update({ approval_status: status }).eq("id", s.id);
+    let roleErr: any = null;
     if (!error && status === "approved") {
-      await supabase.rpc("admin_set_role" as any, { _user_id: s.user_id, _role: "supplier", _grant: true });
+      ({ error: roleErr } = await supabase.rpc("admin_set_role" as any, { _user_id: s.user_id, _role: "supplier", _grant: true }));
     }
     setBusy(null);
     if (error) return toast.error(error.message);
+    if (roleErr) { toast.error(`Shop approved, but granting the supplier role failed: ${roleErr.message}`); load(); return; }
     toast.success(`Shop ${status}`);
     load();
   };

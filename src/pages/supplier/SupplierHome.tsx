@@ -19,6 +19,7 @@ const NAV = [
   { to: "/supplier", label: "Overview", icon: LayoutDashboard },
   { to: "/seller/products", label: "Products", icon: Package },
   { to: "/seller/orders", label: "Orders", icon: ListChecks },
+  { to: "/supplier/orders", label: "Request orders", icon: ListChecks },
   { to: "/supplier/profile", label: "Shop settings", icon: Settings },
 ];
 

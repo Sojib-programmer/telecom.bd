@@ -64,7 +64,7 @@ export default function SellerImport() {
   const [seller, setSeller] = useState<any>(null);
   const [cats, setCats] = useState<any[]>([]);
   const [models, setModels] = useState<DeviceModel[]>([]);
-  const [existing, setExisting] = useState<Record<string, string>>({});
+  const [existing, setExisting] = useState<Record<string, { id: string; status: string; rejection_reason: string | null }>>({});
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<Parsed[]>([]);
   const [running, setRunning] = useState(false);
@@ -83,8 +83,8 @@ export default function SellerImport() {
       setCats(c ?? []);
       setModels((m as DeviceModel[]) ?? []);
       if (s) {
-        const { data: p } = await supabase.from("products").select("id,sku").eq("seller_id", s.id).not("sku", "is", null);
-        setExisting(Object.fromEntries((p ?? []).map((x: any) => [String(x.sku).toLowerCase(), x.id])));
+        const { data: p } = await supabase.from("products").select("id,sku,status,rejection_reason").eq("seller_id", s.id).not("sku", "is", null);
+        setExisting(Object.fromEntries((p ?? []).map((x: any) => [String(x.sku).toLowerCase(), x])));
       }
       setLoading(false);
     })();
@@ -173,7 +173,11 @@ export default function SellerImport() {
         return { line, action: "error", error: `${e.path.join(".")}: ${e.message}`, sku, title };
       }
 
-      const existingId = existing[sku.toLowerCase()];
+      const existingRow = existing[sku.toLowerCase()];
+      if (existingRow && (existingRow.status === "rejected" || existingRow.rejection_reason)) {
+        return { line, action: "error", error: "Listing was removed by an admin — import cannot republish it. Email support@telecom.bd.", sku, title };
+      }
+      const existingId = existingRow?.id;
       return {
         line,
         action: existingId ? "update" : "create",
@@ -211,19 +215,20 @@ export default function SellerImport() {
         if (productId) {
           const { error } = await supabase.from("products").update(r.payload).eq("id", productId).eq("seller_id", seller.id);
           if (error) throw error;
-          updated++;
         } else {
           const { data, error } = await supabase.from("products").insert(r.payload).select("id").single();
           if (error) throw error;
           productId = data.id;
-          created++;
         }
-        await supabase.from("product_compatibility").delete().eq("product_id", productId!);
+        const { error: delErr } = await supabase.from("product_compatibility").delete().eq("product_id", productId!);
+        if (delErr) throw new Error(`Listing saved, but compatibility could not be updated: ${delErr.message}`);
         if (r.modelIds?.length) {
-          await supabase
+          const { error: compatErr } = await supabase
             .from("product_compatibility")
             .insert(r.modelIds.map((device_model_id) => ({ product_id: productId!, device_model_id })));
+          if (compatErr) throw new Error(`Listing saved, but compatibility could not be updated: ${compatErr.message}`);
         }
+        if (r.existingId) updated++; else created++;
       } catch (e: any) {
         failed++;
         errors.push([r.line, r.sku, e?.message ?? "Unknown error"]);
@@ -234,7 +239,8 @@ export default function SellerImport() {
     setRunning(false);
     setSummary({ created, updated, failed });
     if (failed > 0) downloadCsv("import-errors.csv", toCsv(errors));
-    toast.success(`Import finished — ${created} created, ${updated} updated, ${failed} failed`);
+    if (failed > 0) toast.error(`Import finished with failures — ${created} created, ${updated} updated, ${failed} failed. See the downloaded error CSV.`);
+    else toast.success(`Import finished — ${created} created, ${updated} updated, 0 failed`);
   };
 
   if (loading) return <DashboardShell navItems={SUPPLIER_NAV} title="Bulk import"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></DashboardShell>;
@@ -336,11 +342,9 @@ export default function SellerImport() {
               </Button>
               <Button variant="ghost" onClick={() => { setRows([]); setSummary(null); }} disabled={running}>Clear</Button>
             </div>
-            {!seller.is_verified && (
-              <p className="text-xs text-muted-foreground">
-                Your account is not verified yet, so imported listings land in <strong>pending approval</strong>.
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground">
+              Imported listings with status <strong>active</strong> publish instantly; admins can remove listings that break the rules.
+            </p>
           </CardContent>
         </Card>
       )}

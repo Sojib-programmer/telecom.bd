@@ -50,7 +50,7 @@ const signUpSchema = signInSchema.extend({
   const [form, setForm] = useState({ email: "", password: "", displayName: "", phone: "", dob: "", district: "", area: "", street: "" });
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
-  const { session } = useAuth();
+  const { session, roles, rolesLoading } = useAuth();
   const nav = useNavigate();
 
   // Where the visitor was heading before they were asked to sign in.
@@ -62,13 +62,15 @@ const signUpSchema = signInSchema.extend({
   const storedSupplierIntent = window.localStorage.getItem("tbd-auth-intent") === "supplier";
 
   useEffect(() => {
-    if (session) {
+    // Wait for roles before redirecting, or an admin/supplier who just
+    // signed in gets bounced to the buyer destination.
+    if (session && !rolesLoading) {
       const supplierIntent = intendedRole === "supplier" || storedSupplierIntent;
       if (supplierIntent) window.localStorage.removeItem("tbd-auth-intent");
-      const dest = getPostAuthDestination(returnTo, supplierIntent);
+      const dest = getPostAuthDestination(returnTo, supplierIntent, roles ?? []);
       nav(dest, { replace: true });
     }
-  }, [session, nav, intendedRole, returnTo, storedSupplierIntent]);
+  }, [session, roles, rolesLoading, nav, intendedRole, returnTo, storedSupplierIntent]);
 
   const handleForgotPassword = async () => {
     const email = form.email.trim();

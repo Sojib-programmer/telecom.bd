@@ -9,6 +9,8 @@ interface AuthCtx {
   user: User | null;
   roles: AppRole[];
   loading: boolean;
+  /** True while roles for the current session are still being fetched. */
+  rolesLoading: boolean;
   signOut: () => Promise<void>;
   refreshRoles: () => Promise<void>;
 }
@@ -19,10 +21,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rolesLoading, setRolesLoading] = useState(true);
 
   const fetchRoles = async (userId: string) => {
-    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-    setRoles((data?.map((r) => r.role as AppRole)) ?? []);
+    setRolesLoading(true);
+    try {
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+      setRoles((data?.map((r) => r.role as AppRole)) ?? []);
+    } finally {
+      setRolesLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -30,17 +38,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       if (s?.user) {
+        // Mark roles as loading immediately so role-based redirects wait
+        // instead of treating the account as a plain buyer.
+        setRolesLoading(true);
         // Defer DB call to avoid deadlock
         setTimeout(() => fetchRoles(s.user.id), 0);
       } else {
         setRoles([]);
+        setRolesLoading(false);
       }
     });
 
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       setSession(s);
       if (s?.user) fetchRoles(s.user.id).finally(() => setLoading(false));
-      else setLoading(false);
+      else { setRolesLoading(false); setLoading(false); }
     });
 
     return () => sub.subscription.unsubscribe();
@@ -50,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setRoles([]);
+    setRolesLoading(false);
   };
 
   const refreshRoles = async () => {
@@ -57,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ session, user: session?.user ?? null, roles, loading, signOut, refreshRoles }}>
+    <Ctx.Provider value={{ session, user: session?.user ?? null, roles, loading, rolesLoading, signOut, refreshRoles }}>
       {children}
     </Ctx.Provider>
   );
