@@ -20,6 +20,7 @@ const TABS = [
   { key: "active", label: "Approved" },
   { key: "rejected", label: "Rejected" },
   { key: "archived", label: "Deactivated" },
+  { key: "no_photo", label: "No photo" },
   { key: "all", label: "All" },
 ];
 
@@ -126,6 +127,8 @@ export default function AdminProducts() {
     if (form.title.trim().length < 3) return toast.error("Give the listing a title");
     if (!form.seller_id) return toast.error("Pick the seller shop");
     if (!(Number(form.price_bdt) > 0)) return toast.error("Price must be above zero");
+    if (form.status === "active" && !form.image.trim() && form.extraImages.length === 0)
+      return toast.error("Add at least one real product photo before making this listing live. / লাইভ করার আগে অন্তত একটি আসল পণ্যের ছবি যোগ করুন।");
     const payload: any = {
       title: form.title.trim(),
       seller_id: form.seller_id,
@@ -153,13 +156,13 @@ export default function AdminProducts() {
   };
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: rows.length };
+    const c: Record<string, number> = { all: rows.length, no_photo: rows.filter((r) => !r.images?.length).length };
     for (const r of rows) c[r.status] = (c[r.status] ?? 0) + 1;
     return c;
   }, [rows]);
 
   const filtered = rows.filter(
-    (r) => (tab === "all" || r.status === tab) && r.title.toLowerCase().includes(q.toLowerCase()),
+    (r) => (tab === "all" || (tab === "no_photo" ? !r.images?.length : r.status === tab)) && r.title.toLowerCase().includes(q.toLowerCase()),
   );
 
   if (loading) return <DashboardShell title="Listings"><Loader2 className="mx-auto h-6 w-6 animate-spin" /></DashboardShell>;
@@ -202,6 +205,7 @@ export default function AdminProducts() {
                     {p.rejection_reason && <div className="mt-1 text-xs text-destructive">Reason: {p.rejection_reason}</div>}
                   </div>
                   <Badge variant="outline" className={meta.className}>{meta.label}</Badge>
+                  {!p.images?.length && <Badge variant="destructive">No photo</Badge>}
                   {p.status !== "active" && (
                     <Button size="sm" disabled={busy === p.id} onClick={() => approve(p)}>
                       <Check className="mr-1 h-3.5 w-3.5" /> Approve

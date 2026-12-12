@@ -175,6 +175,9 @@ export default function SellerProductForm() {
     if (removedByAdmin && !asDraft) {
       return toast.error("This listing was removed by an admin and cannot be republished. Email support@telecom.bd to ask for a review.");
     }
+    if (!asDraft && !removedByAdmin && images.length === 0) {
+      return toast.error("Add at least one real product photo to publish. / প্রকাশ করতে অন্তত একটি আসল পণ্যের ছবি যোগ করুন।");
+    }
     if (!universal && compat.length === 0) {
       return toast.error("Pick at least one compatible device model, or mark the product universal");
     }
@@ -340,7 +343,7 @@ export default function SellerProductForm() {
         </Card>
 
         <Card className="surface-card">
-          <CardHeader><CardTitle className="text-base">Photos</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Photos *</CardTitle><p className="text-xs text-muted-foreground">At least one real photo of the actual part is required to publish. Drafts can be saved without one. / প্রকাশের জন্য আসল পণ্যের অন্তত একটি ছবি আবশ্যক।</p></CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {images.map((src) => (
