@@ -133,8 +133,8 @@ export default function SellerProductForm() {
     const path = `${seller.id}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: false });
     if (error) { setUploading(false); return toast.error(error.message); }
-    const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
-    if (data?.signedUrl) setImages((i) => [...i, data.signedUrl]);
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+    if (data?.publicUrl) setImages((i) => [...i, data.publicUrl]);
     setUploading(false);
   };
 

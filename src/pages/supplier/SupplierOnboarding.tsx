@@ -116,9 +116,9 @@ export default function SupplierOnboarding() {
     const path = `${user!.id}/shop-${kind}-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: true });
     if (error) { toast.error(`${kind} upload failed: ${error.message}`); return null; }
-    const { data, error: urlErr } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
-    if (urlErr || !data?.signedUrl) { toast.error(`${kind} upload failed: ${urlErr?.message ?? "could not create image link"}`); return null; }
-    return data.signedUrl;
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+    if (!data?.publicUrl) { toast.error(`${kind} upload failed: could not create image link`); return null; }
+    return data.publicUrl;
   };
 
   const next = () => {

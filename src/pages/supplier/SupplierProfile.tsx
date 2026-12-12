@@ -54,9 +54,9 @@ export default function SupplierProfile() {
     const path = `${user.id}/shop/${key}-${Date.now()}.${file.name.split(".").pop()}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: true });
     if (error) { setUploading(null); return toast.error(error.message); }
-    const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 5);
+    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
     setUploading(null);
-    if (data?.signedUrl) setForm((f) => ({ ...f, [key]: data.signedUrl }));
+    if (data?.publicUrl) setForm((f) => ({ ...f, [key]: data.publicUrl }));
   };
 
   const save = async () => {
