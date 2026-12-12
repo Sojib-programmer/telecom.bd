@@ -94,7 +94,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
-        © {num(new Date().getFullYear())} {BRAND.legalName} — {t("footer.rights")}
+        {`© ${num(new Date().getFullYear())} ${BRAND.legalName} — ${t("footer.rights")}`}
       </div>
     </footer>
   );

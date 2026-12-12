@@ -16,7 +16,7 @@ export default function Cart() {
   const { t, num, lang } = useTranslation();
   const money = (amount: Parameters<typeof formatBDT>[0]) => num(formatBDT(amount));
   const { lines, updateQty, removeLine, subtotal, loading, error, refresh } = useCart();
-  const { feeFor } = useShipping();
+  const { feeFor, freeAboveBdt } = useShipping();
   const nav = useNavigate();
 
   const shipping = lines.length === 0 ? 0 : feeFor(subtotal);
@@ -113,6 +113,15 @@ export default function Cart() {
                 <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold">
                   <span>{t("buyer.Total")}</span>
                   <span className="text-primary">{money(subtotal + shipping)}</span>
+                </div>
+                <div className="space-y-1.5 text-xs text-muted-foreground">
+                  <p>{subtotal >= freeAboveBdt
+                    ? t("buyer.You have free delivery")
+                    : t("buyer.Add {amount} more for free delivery", { amount: money(freeAboveBdt - subtotal) })}</p>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={Math.min(100, Math.round((subtotal / freeAboveBdt) * 100))} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, (subtotal / freeAboveBdt) * 100)}%` }} />
+                  </div>
+                  <p>{t("buyer.Cash on delivery — pay when your order arrives. Delivery in Dhaka 1–2 days, outside Dhaka 2–4 days.")}</p>
                 </div>
                 <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
                   {t("buyer.Checkout")}

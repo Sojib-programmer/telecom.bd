@@ -19,6 +19,7 @@ import { Loader2, Truck, CheckCircle2 } from "lucide-react";
 
 import { toast } from "sonner";
 import { useShipping } from "@/hooks/useShipping";
+import { BD_DISTRICTS } from "@/lib/types";
 
 export default function Checkout() {
   const { t, num, lang } = useTranslation();
@@ -30,6 +31,7 @@ export default function Checkout() {
     district: z.string().trim().min(2, t("buyer.Enter your district (2–60 characters)")).max(60, t("buyer.Enter your district (2–60 characters)")),
     address: z.string().trim().min(5, t("buyer.Enter your address (5–300 characters)")).max(300, t("buyer.Enter your address (5–300 characters)")),
     notes: z.string().trim().max(500, t("buyer.Notes must be at most 500 characters")).optional(),
+    email: z.string().trim().email().max(120).optional().or(z.literal("")),
   });
   const { session } = useAuth();
   const { lines, subtotal, refresh, loading: cartLoading } = useCart();
@@ -43,6 +45,7 @@ export default function Checkout() {
     district: "",
     address: "",
     notes: "",
+    email: "",
   });
 
   const { feeFor } = useShipping();
@@ -62,6 +65,7 @@ export default function Checkout() {
       toast.error(t("buyer.Your cart is empty"));
       return;
     }
+    const notesWithEmail = [parsed.data.email ? `Email: ${parsed.data.email}` : "", parsed.data.notes ?? ""].filter(Boolean).join("\n") || null;
     setSubmitting(true);
     if (!session) {
       // Guest COD checkout: no account needed. The server function prices
@@ -74,7 +78,7 @@ export default function Checkout() {
         _district: parsed.data.district,
         _address: parsed.data.address,
         _items: lines.map((l) => ({ product_id: l.product_id, qty: l.qty })),
-        _notes: parsed.data.notes ?? null,
+        _notes: notesWithEmail,
       });
       if (error) {
         setSubmitting(false);
@@ -96,7 +100,7 @@ export default function Checkout() {
         district: parsed.data.district,
         address: parsed.data.address,
       },
-      _notes: parsed.data.notes ?? null,
+      _notes: notesWithEmail,
       _payment_channel: null,
       _payment_reference: null,
     } as any);
@@ -179,8 +183,24 @@ export default function Checkout() {
                   </div>
                   <div>
                     <Label htmlFor="checkout-district">{t("buyer.District")}</Label>
-                    <Input id="checkout-district" name="district" autoComplete="address-level1" value={form.district} onChange={setField("district")} maxLength={60} />
+                    <select
+                      id="checkout-district"
+                      name="district"
+                      aria-label={t("buyer.District")}
+                      value={form.district}
+                      onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("buyer.Select your district")}</option>
+                      {BD_DISTRICTS.map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
                   </div>
+                </div>
+                <div>
+                  <Label htmlFor="checkout-email">{t("buyer.Email (optional, for order updates)")}</Label>
+                  <Input id="checkout-email" name="email" type="email" autoComplete="email" value={form.email} onChange={setField("email")} maxLength={120} />
                 </div>
                 <div>
                   <Label htmlFor="checkout-address">{t("buyer.Address")}</Label>

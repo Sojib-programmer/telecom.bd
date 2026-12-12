@@ -204,7 +204,7 @@ const signUpSchema = signInSchema.extend({
               telecom<span className="text-primary">.bd</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {intendedRole === "supplier" ? t("buyer.Supplier onboarding") : t("buyer.Repair shop access")}
+              {intendedRole === "supplier" ? t("buyer.Supplier onboarding") : t("buyer.Buyer & repair shop access")}
             </p>
           </div>
 
@@ -314,7 +314,7 @@ const signUpSchema = signInSchema.extend({
           </Card>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            {t("buyer.By continuing you agree to our terms. Verified suppliers only.")}{" "}
+            {t("buyer.By continuing you agree to our terms. Buyers, repair shops and verified suppliers are welcome.")}{" "}
             <Link to="/policies/terms" className="text-primary underline">Terms</Link>
             {" · "}
             <Link to="/policies/privacy" className="text-primary underline">Privacy</Link>

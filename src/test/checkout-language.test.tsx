@@ -35,17 +35,19 @@ describe("COD-only checkout policy", () => {
     vi.mocked(supabase.rpc).mockResolvedValue({ data: "cod-order", error: null } as any);
     render(<MemoryRouter><LanguageProvider><Checkout /></LanguageProvider></MemoryRouter>);
     const fields = lang === "bn"
-      ? ["পুরো নাম", "ফোন নম্বর", "জেলা", "ঠিকানা"]
-      : ["Full name", "Phone", "District", "Address"];
+      ? ["পুরো নাম", "ফোন নম্বর", "ঠিকানা"]
+      : ["Full name", "Phone", "Address"];
     fields.forEach((label, i) => fireEvent.change(screen.getByLabelText(label), {
-      target: { value: ["COD Test Buyer", "01711223344", "Rajshahi", "COD test delivery address"][i] },
+      target: { value: ["COD Test Buyer", "01711223344", "COD test delivery address"][i] },
     }));
+    // District is a 64-district dropdown now.
+    fireEvent.change(screen.getByLabelText(lang === "bn" ? "জেলা" : "District"), { target: { value: "Rajshahi" } });
     fireEvent.click(screen.getByRole("button", { name: lang === "bn" ? "অর্ডার করুন" : "Place order" }));
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith("checkout_cart", {
       _payment_method: "cod",
       _buyer_phone: "01711223344",
       _shipping_address: { full_name: "COD Test Buyer", district: "Rajshahi", address: "COD test delivery address" },
-      _notes: "",
+      _notes: null,
       _payment_channel: null,
       _payment_reference: null,
     }));

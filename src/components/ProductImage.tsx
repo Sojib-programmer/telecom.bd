@@ -15,8 +15,9 @@ export function ProductImage({ src, alt, className, loading = "lazy" }: Props) {
 
   if (!src || failed) {
     return (
-      <div className={cn("grid place-items-center bg-muted", className)} role="img" aria-label={alt}>
+      <div className={cn("flex flex-col items-center justify-center gap-1 bg-muted p-2 text-center", className)} role="img" aria-label={alt}>
         <Package className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+        <span className="text-[10px] leading-tight text-muted-foreground">Photo coming from seller</span>
       </div>
     );
   }

@@ -73,7 +73,7 @@ export default function Index() {
     { icon: Truck, title: t("home.featDeliveryTitle"), desc: t("home.featDeliveryDesc") },
     { icon: RefreshCcw, title: t("home.featWarrantyTitle"), desc: t("home.featWarrantyDesc") },
     { icon: UserRound, title: t("home.featGuestTitle"), desc: t("home.featGuestDesc") },
-    { icon: Send, title: t("home.featRequestTitle"), desc: t("home.featRequestDesc") },
+    { icon: Send, title: t("home.featRequestTitle"), desc: t("home.featRequestDesc"), to: "/request-part" },
   ];
 
   const submit = (e: React.FormEvent) => {
@@ -198,15 +198,20 @@ export default function Index() {
       <section className="container py-10 md:py-16">
         <SectionTitle eyebrow={t("home.featuresEyebrow")} title={t("home.featuresTitle")} />
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="rounded-2xl border border-border bg-card/40 p-6">
+          {FEATURES.map((f) => {
+            const inner = (<>
               <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-secondary/60 text-muted-foreground">
                 <f.icon className="h-4 w-4" strokeWidth={1.5} />
               </div>
               <h3 className="mt-4 font-display text-base font-medium">{f.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
-            </div>
-          ))}
+            </>);
+            return (f as { to?: string }).to ? (
+              <Link key={f.title} to={(f as { to: string }).to} className="block rounded-2xl border border-border bg-card/40 p-6 transition-colors hover:border-primary/40">{inner}</Link>
+            ) : (
+              <div key={f.title} className="rounded-2xl border border-border bg-card/40 p-6">{inner}</div>
+            );
+          })}
         </div>
       </section>
 

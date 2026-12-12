@@ -209,9 +209,17 @@ export default function ProductDetail() {
               {product.quality_tier && (
                 <Badge variant="secondary" className="uppercase">{buyerLabel(product.quality_tier, lang)}</Badge>
               )}
-              {product.brand && <Badge variant="outline">{product.brand}</Badge>}
+              {product.brand && <Badge variant="outline">{product.quality_tier === "high_copy" || product.quality_tier === "copy" ? t("buyer.For {brand}", { brand: product.brand }) : product.brand}</Badge>}
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight">{displayTitle}</h1>
+            {(product.quality_tier === "high_copy" || product.quality_tier === "copy") && (
+              <p className="rounded-md border border-border bg-secondary/40 p-3 text-sm text-muted-foreground">
+                {t(product.quality_tier === "high_copy"
+                  ? "buyer.High Copy grade: a quality aftermarket part made to fit this model — not an original {brand} part. Check the description and seller warranty before ordering."
+                  : "buyer.Copy grade: an aftermarket part made to fit this model — not an original {brand} part.",
+                  { brand: product.brand ?? "brand" })}
+              </p>
+            )}
 
             <div className="flex items-baseline gap-3">
               <span className="font-display text-3xl font-bold text-primary">{money(product.price_bdt)}</span>
@@ -312,6 +320,9 @@ export default function ProductDetail() {
                     : t("buyer.Delivery costs {fee} for orders under {threshold}", { fee: money(flatFeeBdt), threshold: money(freeAboveBdt) })}
                 </p>
                 <p className="text-muted-foreground">{t("buyer.Delivery in Dhaka 1–2 days, outside Dhaka 2–4 days.")}</p>
+                <p className="text-muted-foreground">
+                  {t("buyer.Cash on delivery — inspect the part before you pay. Returns follow the seller terms in the listing; see Shipping & returns.")}
+                </p>
                 <p className="text-muted-foreground">
                   {t("buyer.Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.")}
                 </p>

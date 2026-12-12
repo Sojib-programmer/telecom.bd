@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatBDT } from "@/lib/format";
-import { matchesSearch } from "@/lib/search";
+import { matchesSearch, rankBySearch } from "@/lib/search";
 import { cleanTitle } from "@/lib/display";
 import { Package, Search, ShieldCheck, Store } from "lucide-react";
 
@@ -96,6 +96,9 @@ export default function Shop() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchText]);
   const category = params.get("cat") ?? "";
+  const condition = params.get("cond") ?? "";
+  const brandFilter = params.get("brand") ?? "";
+  const sort = params.get("sort") ?? "match";
   const group = routeGroup ?? params.get("group") ?? "all";
   const seo = SEO[group] ?? SEO.all;
 
@@ -153,9 +156,9 @@ export default function Shop() {
       // The catalog is small (~60 listings), so one fetch + client filtering
       // is simpler and more correct than a server-side ilike on title only.
       const filtered = q
-        ? all.filter((p: any) =>
+        ? rankBySearch(q, all.filter((p: any) =>
             matchesSearch(q, `${p.title} ${p.brand ?? ""} ${catById.get(p.category_id) ?? ""}`),
-          )
+          ), (p: any) => p.title)
         : all;
       setProducts(filtered);
       setLoading(false);
@@ -165,6 +168,23 @@ export default function Shop() {
     };
   }, [q, category, group, categories.length, groupCatIds]);
 
+
+  const conditionOptions = useMemo(() => Array.from(new Set(products.map((p) => p.quality_tier).filter(Boolean))) as string[], [products]);
+  const brandOptions = useMemo(() => Array.from(new Set(products.map((p) => p.brand).filter(Boolean))).sort() as string[], [products]);
+  const displayed = useMemo(() => {
+    let list = products;
+    if (condition) list = list.filter((p) => p.quality_tier === condition);
+    if (brandFilter) list = list.filter((p) => p.brand === brandFilter);
+    if (sort === "price-asc") list = [...list].sort((a, b) => a.price_bdt - b.price_bdt);
+    if (sort === "price-desc") list = [...list].sort((a, b) => b.price_bdt - a.price_bdt);
+    return list;
+  }, [products, condition, brandFilter, sort]);
+  const pillParams = useMemo(() => {
+    const next = new URLSearchParams();
+    for (const k of ["q", "cond", "brand", "sort"]) { const v = params.get(k); if (v) next.set(k, v); }
+    const s = next.toString();
+    return s ? `?${s}` : "";
+  }, [params]);
 
   const update = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -212,7 +232,7 @@ export default function Shop() {
               variant={group === c.key ? "default" : "outline"}
               className="h-8 px-3 text-xs"
             >
-              <Link to={c.path}>{buyerLabel(c.label, lang)}</Link>
+              <Link to={`${c.path}${pillParams}`}>{buyerLabel(c.label, lang)}</Link>
             </Button>
           ))}
         </div>
@@ -241,6 +261,38 @@ export default function Shop() {
               ))}
             </SelectContent>
           </Select>
+          <Select value={condition || "all"} onValueChange={(v) => update("cond", v === "all" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-40" aria-label={t("buyer.Condition")}>
+              <SelectValue placeholder={t("buyer.Condition")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("buyer.All conditions")}</SelectItem>
+              {conditionOptions.map((c) => (
+                <SelectItem key={c} value={c}>{buyerLabel(c, lang)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={brandFilter || "all"} onValueChange={(v) => update("brand", v === "all" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-40" aria-label={t("buyer.Brand")}>
+              <SelectValue placeholder={t("buyer.Brand")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("buyer.All brands")}</SelectItem>
+              {brandOptions.map((b) => (
+                <SelectItem key={b} value={b}>{b}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={sort} onValueChange={(v) => update("sort", v === "match" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-44" aria-label={t("buyer.Sort")}>
+              <SelectValue placeholder={t("buyer.Sort")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="match">{t("buyer.Best match")}</SelectItem>
+              <SelectItem value="price-asc">{t("buyer.Price: low to high")}</SelectItem>
+              <SelectItem value="price-desc">{t("buyer.Price: high to low")}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {loading ? (
@@ -256,19 +308,27 @@ export default function Shop() {
               
             </CardContent>
           </Card>
-        ) : products.length === 0 ? (
+        ) : displayed.length === 0 ? (
           <Card className="surface-card">
-            <CardContent className="py-16 text-center text-sm text-muted-foreground">
-              {t("buyer.No products found in this catalog yet. Check back soon — new sellers are onboarding daily.")}
+            <CardContent className="flex flex-col items-center gap-3 py-16 text-center text-sm text-muted-foreground">
+              <p>{t("buyer.No products found in this catalog yet. Check back soon — new sellers are onboarding daily.")}</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild className="bg-gradient-primary shadow-glow hover:opacity-90">
+                  <Link to={`/request-part${q ? `?q=${encodeURIComponent(q)}` : ""}`}>{t("buyer.Request this part")}</Link>
+                </Button>
+                {q && (
+                  <Button variant="outline" onClick={() => setSearchText("")}>{t("buyer.Clear search")}</Button>
+                )}
+              </div>
             </CardContent>
           </Card>
         ) : (
           <>
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
-            {buyerLabel(seo.heading, lang)} · {t("buyer.{count} listings", { count: num(products.length) })}
+            {buyerLabel(seo.heading, lang)} · {t("buyer.{count} listings", { count: num(displayed.length) })}
           </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => (
+            {displayed.map((p) => (
                 <Card key={p.id} className="surface-card group flex h-full flex-col overflow-hidden transition-all hover:border-primary/40 hover:shadow-glow">
                   <Link to={`/shop/product/${p.slug ?? p.id}`} className="flex-1">
                   <div className="aspect-square overflow-hidden bg-secondary/30">
@@ -286,7 +346,7 @@ export default function Shop() {
                           {buyerLabel(p.quality_tier, lang)}
                         </Badge>
                       )}
-                      {p.brand && <span className="text-[10px] text-muted-foreground">{p.brand}</span>}
+                      {p.brand && <span className="text-[10px] text-muted-foreground">{p.quality_tier === "high_copy" || p.quality_tier === "copy" ? t("buyer.For {brand}", { brand: p.brand }) : p.brand}</span>}
                     </div>
                     <h3 className="line-clamp-2 text-sm font-medium leading-tight">{cleanTitle(p.title)}</h3>
                     <div className="flex items-baseline gap-2 pt-1">

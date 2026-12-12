@@ -73,7 +73,7 @@ export default function BlogPost() {
             Post a request on Telecom.bd and listed suppliers can quote on the part you need.
           </p>
           <Link
-            to="/request/new"
+            to="/request-part"
             className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow hover:opacity-90"
           >
             Submit a parts request

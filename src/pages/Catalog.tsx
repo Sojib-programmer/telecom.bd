@@ -94,7 +94,7 @@ export default function Catalog() {
               const count = listingCounts[c.id] ?? 0;
               const to = count > 0
                 ? `/shop?cat=${c.id}`
-                : `/request/new?q=${encodeURIComponent(c.name)}`;
+                : `/request-part?q=${encodeURIComponent(c.name)}`;
               return (
                 <Link key={c.id} to={to}>
                   <Card className="surface-card h-full transition-all hover:border-primary/40">
@@ -140,7 +140,7 @@ export default function Catalog() {
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {brandModels.map((m) => (
-                    <Link key={m.id} to={`/request/new?q=${encodeURIComponent(displayModelName(m.brand, m.model_name))}`}>
+                    <Link key={m.id} to={`/request-part?q=${encodeURIComponent(displayModelName(m.brand, m.model_name))}`}>
                       <Card className="surface-card transition-all hover:border-primary/40">
                         <CardContent className="flex items-center gap-3 p-4">
                           <Smartphone className="h-4 w-4 text-primary" />
