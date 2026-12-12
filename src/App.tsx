@@ -27,6 +27,7 @@ const DashboardRouter = lazy(() => import("./pages/DashboardRouter"));
 
 const NewRequest = lazy(() => import("./pages/buyer/NewRequest"));
 const RequestPart = lazy(() => import("./pages/RequestPart"));
+const Sell = lazy(() => import("./pages/Sell"));
 const BuyerHome = lazy(() => import("./pages/buyer/BuyerHome"));
 const BuyerRequests = lazy(() => import("./pages/buyer/BuyerRequests"));
 const RequestDetail = lazy(() => import("./pages/buyer/RequestDetail"));
@@ -116,6 +117,7 @@ const App = () => (
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/request-part" element={<RequestPart />} />
+              <Route path="/sell" element={<Sell />} />
               <Route path="/account/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/account/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
               <Route path="/account/orders/:id" element={<ProtectedRoute><MyOrderDetail /></ProtectedRoute>} />

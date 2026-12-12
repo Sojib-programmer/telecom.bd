@@ -341,7 +341,7 @@ export default function Index() {
             </div>
             <div className="flex md:justify-end">
               <Button size="lg" asChild>
-                <Link to="/auth?mode=signup&role=supplier">{t("home.sellerCta")} <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <Link to="/sell">{t("home.sellerCta")} <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
             </div>
           </div>

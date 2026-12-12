@@ -27,7 +27,7 @@ export function SiteFooter() {
             <li><Link to="/blog" className="hover:text-foreground">{t("nav.blog")}</Link></li>
             <li><Link to="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
             <li><Link to="/auth?mode=signup&role=buyer" className="hover:text-foreground">{t("footer.forShops")}</Link></li>
-            <li><Link to="/auth?mode=signup&role=supplier" className="hover:text-foreground">{t("footer.forSuppliers")}</Link></li>
+            <li><Link to="/sell" className="hover:text-foreground">{t("footer.forSuppliers")}</Link></li>
           </ul>
         </div>
         <div>

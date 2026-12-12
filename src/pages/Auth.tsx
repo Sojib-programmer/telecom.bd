@@ -185,7 +185,7 @@ const signUpSchema = signInSchema.extend({
     <div className="flex min-h-screen flex-col">
       <Seo
         title={tab === "signup" ? `${t("buyer.Create your account")} — Telecom.bd` : `${t("buyer.Sign in")} — Telecom.bd`}
-        description="Access Telecom.bd to post part requests, receive supplier quotes, or manage your wholesale supplier account."
+        description="Access Telecom.bd to post part requests, receive seller quotes, or manage your seller account."
         path="/auth"
         noIndex
       />
@@ -204,7 +204,7 @@ const signUpSchema = signInSchema.extend({
               telecom<span className="text-primary">.bd</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {intendedRole === "supplier" ? t("buyer.Supplier onboarding") : t("buyer.Buyer & repair shop access")}
+              {intendedRole === "supplier" ? t("buyer.Seller onboarding") : t("buyer.Buyer & repair shop access")}
             </p>
           </div>
 
@@ -212,7 +212,7 @@ const signUpSchema = signInSchema.extend({
             <CardHeader>
               <CardTitle>{tab === "signin" ? t("buyer.Welcome back") : t("buyer.Create your account")}</CardTitle>
               <CardDescription>
-                {tab === "signin" ? t("buyer.Sign in to track your orders and shop") : t("buyer.Free for repair shops & technicians")}
+                {tab === "signin" ? t("buyer.Sign in to track your orders and shop") : intendedRole === "supplier" ? t("sell.subtitle") : t("buyer.Free for repair shops & technicians")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -221,6 +221,7 @@ const signUpSchema = signInSchema.extend({
                   {t("buyer.We sent a confirmation link to {email}. Open it to activate your account, then sign in here.", {email: pendingEmail})}
                 </div>
               )}
+              {intendedRole === "supplier" && tab === "signup" && (<div className="mb-4 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-muted-foreground"><p className="font-medium text-foreground">{t("sell.previewTitle")}</p><p className="mt-1">{t("sell.previewBody")}</p></div>)}
               <Tabs value={tab} onValueChange={setTab}>
                 <TabsList className="grid w-full grid-cols-2">
 
@@ -314,7 +315,7 @@ const signUpSchema = signInSchema.extend({
           </Card>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            {t("buyer.By continuing you agree to our terms. Buyers, repair shops and verified suppliers are welcome.")}{" "}
+            {t("buyer.By continuing you agree to our terms. Buyers, repair shops and verified sellers are welcome.")}{" "}
             <Link to="/policies/terms" className="text-primary underline">Terms</Link>
             {" · "}
             <Link to="/policies/privacy" className="text-primary underline">Privacy</Link>

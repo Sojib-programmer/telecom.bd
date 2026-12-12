@@ -108,7 +108,7 @@ export default function SellerDirectory() {
               </p>
             </div>
             <Button asChild className="bg-gradient-primary shadow-glow">
-              <Link to="/supplier/onboarding">Open a shop</Link>
+              <Link to="/sell">Open a shop</Link>
             </Button>
           </CardContent>
         </Card>
