@@ -121,4 +121,54 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://telecom.bd/parts/apple-iphone-11-display-high-copy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/apple-iphone-11-charging-port-high-copy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/apple-iphone-13-display-oem</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/apple-iphone-13-battery-oem</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/samsung-galaxy-a54-display-oem</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/samsung-galaxy-a54-battery-oem</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/samsung-galaxy-a12-display-copy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/xiaomi-redmi-note-10-display-high-copy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/xiaomi-redmi-note-10-battery-high-copy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://telecom.bd/parts/xiaomi-redmi-note-13-charging-port-high-copy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

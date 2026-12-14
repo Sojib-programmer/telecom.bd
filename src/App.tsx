@@ -18,6 +18,7 @@ import NotFound from "./pages/NotFound";
 const Auth = lazy(() => import("./pages/Auth"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Catalog = lazy(() => import("./pages/Catalog"));
+const ModelPartPage = lazy(() => import("./pages/ModelPartPage"));
 const Guides = lazy(() => import("./pages/Guides"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
@@ -97,6 +98,7 @@ const App = () => (
               <Route path="/auth" element={<Auth />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/catalog" element={<Catalog />} />
+              <Route path="/parts/:slug" element={<ModelPartPage />} />
               <Route path="/guides" element={<Guides />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
