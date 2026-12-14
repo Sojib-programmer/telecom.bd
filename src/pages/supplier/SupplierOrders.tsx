@@ -31,7 +31,7 @@ export default function SupplierOrders() {
 
   const advance = async (orderId: string, currentStatus: OrderStatus) => {
     const next: Record<OrderStatus, OrderStatus | null> = {
-      accepted: null, // wait for buyer payment
+      accepted: "processing", // pure COD: no online payment step
       paid: "processing",
       processing: "dispatched",
       dispatched: "delivered",
@@ -62,9 +62,9 @@ export default function SupplierOrders() {
                   <div className="mt-1 text-xs text-muted-foreground">{timeAgo(o.created_at)} · You earn {formatBDT(o.supplier_price)}</div>
                 </div>
                 <StatusBadge kind="order" value={o.status} />
-                {(["paid","processing","dispatched"] as OrderStatus[]).includes(o.status) && (
+                {(["accepted","paid","processing","dispatched"] as OrderStatus[]).includes(o.status) && (
                   <Button size="sm" onClick={() => advance(o.id, o.status)} className="bg-gradient-primary">
-                    Mark {o.status === "paid" ? "processing" : o.status === "processing" ? "dispatched" : "delivered"}
+                    Mark {o.status === "accepted" || o.status === "paid" ? "processing" : o.status === "processing" ? "dispatched" : "delivered"}
                   </Button>
                 )}
               </CardContent>

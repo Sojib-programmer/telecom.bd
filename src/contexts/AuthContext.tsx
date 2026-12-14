@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -22,28 +22,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [roles, setRoles] = useState<AppRole[]>([]);
   const [loading, setLoading] = useState(true);
   const [rolesLoading, setRolesLoading] = useState(true);
+  const rolesUserId = useRef<string | null>(null);
 
-  const fetchRoles = async (userId: string) => {
-    setRolesLoading(true);
+  const fetchRoles = async (userId: string, silent = false) => {
+    if (!silent) setRolesLoading(true);
     try {
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
       setRoles((data?.map((r) => r.role as AppRole)) ?? []);
+      rolesUserId.current = userId;
     } finally {
-      setRolesLoading(false);
+      if (!silent) setRolesLoading(false);
     }
   };
 
   useEffect(() => {
     // Set up listener BEFORE getSession (per Lovable Cloud auth guidance)
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (s?.user) {
+        // Background token refresh / user update for the same account must
+        // never flip rolesLoading: ProtectedRoute unmounts children while
+        // loading, which would wipe in-progress forms hourly.
+        if ((event === "TOKEN_REFRESHED" || event === "USER_UPDATED") && rolesUserId.current === s.user.id) {
+          return;
+        }
         // Mark roles as loading immediately so role-based redirects wait
         // instead of treating the account as a plain buyer.
         setRolesLoading(true);
         // Defer DB call to avoid deadlock
         setTimeout(() => fetchRoles(s.user.id), 0);
       } else {
+        rolesUserId.current = null;
         setRoles([]);
         setRolesLoading(false);
       }
@@ -60,13 +69,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    rolesUserId.current = null;
     setSession(null);
     setRoles([]);
     setRolesLoading(false);
   };
 
   const refreshRoles = async () => {
-    if (session?.user) await fetchRoles(session.user.id);
+    // Silent: explicit refresh must not unmount protected forms either.
+    if (session?.user) await fetchRoles(session.user.id, true);
   };
 
   return (
