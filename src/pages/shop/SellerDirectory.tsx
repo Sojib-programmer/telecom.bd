@@ -17,7 +17,7 @@ export default function SellerDirectory() {
 
   useEffect(() => {
     supabase.rpc("public_shops" as any).then(({ data }) => {
-      // Public directory lists verified sellers with a real name only.
+      // Public directory: real-name shops with stock; unverified = sample, labelled.
       setShops(((data as any[]) ?? []).filter(isPublicShop));
       setLoading(false);
     });
@@ -26,8 +26,8 @@ export default function SellerDirectory() {
   return (
     <PublicLayout>
       <Seo
-        title="Verified phone & parts sellers in Bangladesh — Telecom.bd shops"
-        description="Browse every verified shop on Telecom.bd. Smartphones, handsets and repair parts from sellers across Dhaka, Chattogram, Rajshahi, Sylhet and beyond."
+        title="Phone & parts shops in Bangladesh — Telecom.bd"
+        description="Browse shops on Telecom.bd. Sample shops are labelled until real sellers onboard. Smartphones, handsets and repair parts from sellers across Dhaka, Chattogram, Rajshahi, Sylhet and beyond."
         path="/shop/sellers"
         jsonLd={{
           "@context": "https://schema.org",
@@ -40,7 +40,7 @@ export default function SellerDirectory() {
       <section className="container py-10">
         <h1 className="font-display text-3xl font-bold tracking-tight">Shops on Telecom.bd</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Every shop below is approved by our team and currently has stock listed. Buy direct — each seller ships
+          Shops below currently have stock listed. Shops without a verified badge are sample listings — real seller onboarding is open. Buy direct — each seller ships
           their own orders with cash on delivery available nationwide.
         </p>
 
@@ -70,7 +70,7 @@ export default function SellerDirectory() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate font-medium">{s.business_name}</span>
-                        {s.is_verified && <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />}
+                        {s.is_verified ? <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> : <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         {s.district && (

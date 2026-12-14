@@ -43,16 +43,16 @@ const SEO: Record<string, { title: string; description: string; heading: string;
   all: {
     title: "Shop smartphones, handsets & repair parts — Telecom.bd",
     description:
-      "Buy smartphones, feature handsets and mobile repair parts from verified Bangladeshi sellers. Cash on delivery only, nationwide courier.",
+      "Buy smartphones, feature handsets and mobile repair parts from Bangladeshi sellers — sample listings labelled. Cash on delivery only, nationwide courier.",
     heading: "Shop the marketplace",
-    sub: "Smartphones · Handsets · Repair parts · Verified sellers · COD available",
+    sub: "Smartphones · Handsets · Repair parts · Sample listings labelled · COD available",
   },
   smartphones: {
     title: "Buy smartphones in Bangladesh — new, refurbished & used | Telecom.bd",
     description:
-      "New, refurbished and used smartphones from verified sellers across Bangladesh. Transparent pricing in BDT, cash on delivery, nationwide courier.",
+      "New, refurbished and used smartphones from sellers across Bangladesh — sample listings labelled. Transparent pricing in BDT, cash on delivery, nationwide courier.",
     heading: "Smartphones",
-    sub: "New, refurbished and used devices from verified sellers",
+    sub: "New, refurbished and used devices — sample listings labelled",
   },
   handsets: {
     title: "Feature phones & handset accessories in Bangladesh | Telecom.bd",
@@ -366,7 +366,7 @@ export default function Shop() {
                         className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-muted-foreground hover:text-primary hover:underline"
                       >
                         <span className="truncate">{sellers[p.seller_id].business_name}</span>
-                        {sellers[p.seller_id].is_verified && <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label={t("buyer.Verified seller")} />}
+                        {sellers[p.seller_id].is_verified ? <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label={t("buyer.Verified seller")} /> : <span className="shrink-0 rounded bg-warning/15 px-1 text-[9px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
                       </Link>
                       <Link
                         to={`/shop/seller/${sellers[p.seller_id].slug}`}

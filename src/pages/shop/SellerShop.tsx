@@ -166,10 +166,12 @@ export default function SellerShop() {
                   <Link to="/supplier"><LayoutDashboard className="mr-1 h-3.5 w-3.5" /> Manage shop</Link>
                 </Button>
               )}
-              {shop.is_verified && (
+              {shop.is_verified ? (
                 <Badge className="border-primary/30 bg-primary/10 text-primary">
                   <ShieldCheck className="mr-1 h-3 w-3" /> Verified seller
                 </Badge>
+              ) : (
+                <Badge className="border-warning/30 bg-warning/15 text-warning">{t("buyer.Sample listing")}</Badge>
               )}
               {hasRealRating(Number(shop.reliability_score)) ? (
                 <Badge variant="secondary">

@@ -37,17 +37,24 @@ export function hasRealRating(score: number | null | undefined): boolean {
 }
 
 /**
- * The public seller directory lists verified sellers with a real name only.
- * Short / placeholder names (e.g. "Ps") and unverified shops stay visible
- * in admin moderation but never on public pages.
+ * Public pages show approved shops with a real name and live stock.
+ * Verification is shown separately: only is_verified shops get the badge;
+ * unverified shops are labelled sample listings, never presented verified.
+ * Short / placeholder names (e.g. "Ps") stay admin-only.
  */
 export function isPublicShop(shop: {
   business_name?: string | null;
   is_verified?: boolean | null;
+  live_listings?: number | null;
 }): boolean {
   return (
-    shop.is_verified === true &&
     typeof shop.business_name === "string" &&
-    shop.business_name.trim().length >= 3
+    shop.business_name.trim().length >= 3 &&
+    (shop.live_listings == null || shop.live_listings > 0)
   );
+}
+
+/** Unverified seller = sample catalogue until real onboarding completes. */
+export function isSampleSeller(shop: { is_verified?: boolean | null }): boolean {
+  return shop.is_verified !== true;
 }

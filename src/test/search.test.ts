@@ -68,7 +68,7 @@ describe("display helpers", () => {
   it("hides placeholder shops from public pages", () => {
     expect(isPublicShop({ business_name: "Ps", is_verified: false })).toBe(false);
     expect(isPublicShop({ business_name: "Ps", is_verified: true })).toBe(false);
-    expect(isPublicShop({ business_name: "Dhaka Mobile Parts", is_verified: false })).toBe(false);
+    expect(isPublicShop({ business_name: "Dhaka Mobile Parts", is_verified: false })).toBe(true); // sample shop, labelled not verified
     expect(isPublicShop({ business_name: "Dhaka Mobile Parts", is_verified: true })).toBe(true);
   });
 });

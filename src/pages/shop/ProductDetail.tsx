@@ -161,7 +161,7 @@ export default function ProductDetail() {
     <PublicLayout>
       <Seo
         title={`${displayTitle} — Telecom.bd`}
-        description={product.description?.slice(0, 155) ?? `Buy ${displayTitle} in Bangladesh. Verified seller, COD available.`}
+        description={product.description?.slice(0, 155) ?? `Buy ${displayTitle} in Bangladesh. COD available. Sample listings are labelled.`}
         path={canonicalPath}
         ogType="product"
         image={product.images?.[0]}
@@ -267,7 +267,7 @@ export default function ProductDetail() {
                       ) : (
                         <span className="font-medium">{seller.business_name}</span>
                       )}
-                      {seller.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
+                      {seller.is_verified ? <ShieldCheck className="h-4 w-4 text-primary" /> : <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {seller.district ?? t("buyer.Bangladesh")} ·{" "}

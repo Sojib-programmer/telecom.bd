@@ -25,7 +25,7 @@ export default function RequestPart() {
     <PublicLayout>
       <Seo
         title="Request a part — Telecom.bd"
-        description="Can't find a phone part? Post a request and verified Bangladeshi sellers can quote on it. Cash on delivery."
+        description="Can't find a phone part? Post a request and sellers can quote on it. Cash on delivery."
         path="/request-part"
       />
       <section className="container max-w-2xl py-12">
