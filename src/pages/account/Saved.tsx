@@ -13,11 +13,13 @@ import { formatBDT } from "@/lib/format";
 import { useCart } from "@/hooks/useCart";
 import { useSavedItems } from "@/hooks/useSavedItems";
 import { Heart, Package, ShoppingCart } from "lucide-react";
+import { isSampleSeller, useVerifiedSellerIds } from "@/hooks/useVerifiedSellers";
 
 export default function Saved() {
   const { user } = useAuth();
   const { addToCart } = useCart();
   const { toggle } = useSavedItems();
+  const verifiedIds = useVerifiedSellerIds();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export default function Saved() {
     setError(null);
     const { data, error: err } = await supabase
       .from("saved_items" as any)
-      .select("id,product_id,created_at,product:products(id,title,slug,images,price_bdt,stock_qty,status)")
+      .select("id,product_id,created_at,product:products(id,title,slug,images,price_bdt,stock_qty,status,seller_id)")
       .order("created_at", { ascending: false });
     if (err) setError(err.message);
     setRows(((data as any[]) ?? []).filter((r) => r.product));
@@ -64,6 +66,7 @@ export default function Saved() {
           {rows.map((r) => {
             const p = r.product;
             const out = p.stock_qty < 1 || p.status !== "active";
+            const sample = isSampleSeller(p.seller_id, verifiedIds);
             return (
               <Card key={r.id} className="surface-card">
                 <CardContent className="flex gap-3 p-3">
@@ -75,13 +78,13 @@ export default function Saved() {
                     <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary">
                       {p.title}
                     </Link>
-                    <div className="mt-1 font-display font-bold text-primary">{formatBDT(p.price_bdt)}</div>
+                    <div className="mt-1 font-display font-bold text-primary-glow">{formatBDT(p.price_bdt)}</div>
                     {out ? (
                       <Badge variant="secondary" className="mt-1">Out of stock — we'll keep it saved</Badge>
                     ) : (
                       <div className="mt-2 flex gap-2">
-                        <Button size="sm" onClick={() => addToCart(p.id, 1)} className="bg-gradient-primary">
-                          <ShoppingCart className="mr-1 h-3.5 w-3.5" /> Add to cart
+                        <Button size="sm" disabled={sample} onClick={() => { if (!sample) void addToCart(p.id, 1); }} className="bg-gradient-primary">
+                          <ShoppingCart className="mr-1 h-3.5 w-3.5" /> {sample ? "Sample — cannot order yet" : "Add to cart"}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => remove(p.id)}>Remove</Button>
                       </div>

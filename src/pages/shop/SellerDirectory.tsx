@@ -40,8 +40,7 @@ export default function SellerDirectory() {
       <section className="container py-10">
         <h1 className="font-display text-3xl font-bold tracking-tight">Shops on Telecom.bd</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Shops below currently have stock listed. Shops without a verified badge are sample listings — real seller onboarding is open. Buy direct — each seller ships
-          their own orders with cash on delivery available nationwide.
+          Verified shops are listed below. Sample shops are not live sellers and cannot take orders — real seller onboarding is open.
         </p>
 
         {loading ? (
@@ -51,7 +50,7 @@ export default function SellerDirectory() {
         ) : shops.length === 0 ? (
           <Card className="surface-card mt-6">
             <CardContent className="py-14 text-center text-sm text-muted-foreground">
-              No shops are live yet. Check back soon.
+              No verified shops are live yet. Sample listings in the shop cannot be ordered.
             </CardContent>
           </Card>
         ) : (
@@ -104,7 +103,7 @@ export default function SellerDirectory() {
             <div className="min-w-0 flex-1">
               <h2 className="font-display text-lg font-semibold">Sell on Telecom.bd</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Open your own shop page, list your stock and ship your own orders. Commission is settled monthly.
+                Open your own shop page and list real stock with photos. COD courier and remittance terms are confirmed before dispatch.
               </p>
             </div>
             <Button asChild className="bg-gradient-primary shadow-glow">

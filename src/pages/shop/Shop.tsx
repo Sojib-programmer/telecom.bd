@@ -353,7 +353,7 @@ export default function Shop() {
                     </div>
                     <h3 className="line-clamp-2 text-sm font-medium leading-tight">{cleanTitle(p.title)}</h3>
                     <div className="flex items-baseline gap-2 pt-1">
-                      <span className="font-display font-bold text-primary">{money(p.price_bdt)}</span>
+                      <span className="font-display font-bold text-primary-glow">{money(p.price_bdt)}</span>
                       {p.compare_at_price_bdt && p.compare_at_price_bdt > p.price_bdt && (
                         <span className="text-xs text-muted-foreground line-through">
                           {money(p.compare_at_price_bdt)}

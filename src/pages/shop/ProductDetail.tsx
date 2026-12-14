@@ -91,6 +91,7 @@ export default function ProductDetail() {
   }, [product, slug, nav]);
 
   const handleAdd = async () => {
+    if (!seller?.is_verified) return;
     setAdding(true);
     const ok = await addToCart(product.id, qty);
     setAdding(false);
@@ -131,7 +132,8 @@ export default function ProductDetail() {
 
 
   const outOfStock = product.stock_qty < 1;
-  const canAdd = !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
+  const isSample = !seller?.is_verified;
+  const canAdd = !isSample && !outOfStock && qty >= (product.min_order_qty ?? 1) && qty <= product.stock_qty;
   const canonicalPath = `/shop/product/${product.slug ?? product.id}`;
   const displayTitle = cleanTitle(product.title);
   const deliveryFee = feeFor(Number(product.price_bdt) * qty);
@@ -227,7 +229,7 @@ export default function ProductDetail() {
             )}
 
             <div className="flex items-baseline gap-3">
-              <span className="font-display text-3xl font-bold text-primary">{money(product.price_bdt)}</span>
+              <span className="font-display text-3xl font-bold text-primary-glow">{money(product.price_bdt)}</span>
               {product.compare_at_price_bdt && product.compare_at_price_bdt > product.price_bdt && (
                 <span className="text-lg text-muted-foreground line-through">
                   {money(product.compare_at_price_bdt)}
@@ -288,11 +290,11 @@ export default function ProductDetail() {
             {!outOfStock && (
               <div className="flex items-center gap-3">
                 <div className="flex items-center rounded-md border border-border">
-                  <Button variant="ghost" size="icon" aria-label={t("buyer.Decrease quantity")} onClick={() => setQty((q) => Math.max(product.min_order_qty ?? 1, q - 1))}>
+                  <Button variant="ghost" size="icon" aria-label={t("buyer.Decrease quantity")} disabled={isSample} onClick={() => setQty((q) => Math.max(product.min_order_qty ?? 1, q - 1))}>
                     <Minus className="h-4 w-4" />
                   </Button>
                   <span className="w-10 text-center font-medium" aria-live="polite">{num(qty)}</span>
-                  <Button variant="ghost" size="icon" aria-label={t("buyer.Increase quantity")} onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
+                  <Button variant="ghost" size="icon" aria-label={t("buyer.Increase quantity")} disabled={isSample} onClick={() => setQty((q) => Math.min(product.stock_qty, q + 1))}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -302,7 +304,7 @@ export default function ProductDetail() {
                   className="flex-1 bg-gradient-primary shadow-glow hover:opacity-90"
                 >
                   {adding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  {t("buyer.Add to cart")} · {money(product.price_bdt * qty)}
+                  {isSample ? t("buyer.Sample — cannot order yet") : `${t("buyer.Add to cart")} · ${money(product.price_bdt * qty)}`}
                 </Button>
                 <Button
                   variant="outline"

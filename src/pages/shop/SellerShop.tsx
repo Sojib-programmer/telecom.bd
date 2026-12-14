@@ -219,7 +219,7 @@ export default function SellerShop() {
                   </div>
                   <CardContent className="space-y-1 p-3">
                     <div className="line-clamp-2 text-sm font-medium">{cleanTitle(p.title)}</div>
-                    <div className="font-display font-semibold text-primary">{formatBDT(p.price_bdt)}</div>
+                    <div className="font-display font-semibold text-primary-glow">{formatBDT(p.price_bdt)}</div>
                     <div className="text-xs text-muted-foreground">
                       {p.stock_qty > 0 ? `In stock: ${p.stock_qty}` : "Out of stock"}
                     </div>

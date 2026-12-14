@@ -48,7 +48,7 @@ const PAGES: Record<
     sections: [
       {
         h: "Coverage",
-        p: ["We deliver to all 64 districts through national couriers such as Steadfast, Pathao and RedX."],
+        p: ["Live orders are planned for nationwide courier delivery through Pathao, subject to Telecom.bd store approval. The courier and dispatch terms are confirmed before dispatch; sample listings cannot be ordered."],
       },
       {
         h: "Delivery time",
@@ -71,7 +71,7 @@ const PAGES: Record<
       {
         h: "Failed delivery",
         p: [
-          "Couriers attempt delivery twice. If both attempts fail because the number is unreachable or the address is wrong, the parcel returns to the seller and the order is cancelled. Repeated refusals may lead to account restrictions.",
+          "If delivery is refused or cannot be completed, the parcel is returned and the order is cancelled. Who bears return courier cost is not decided yet and is confirmed before dispatch. Repeated unjustified refusals may lead to account restrictions.",
         ],
       },
     ],
@@ -105,7 +105,7 @@ const PAGES: Record<
       {
         h: "Seller obligations",
         p: [
-          "Sellers must list genuine stock with accurate quality tiers (OEM, high copy, copy), honour listed prices, dispatch within 2 working days of an order, and settle platform commission on cash-on-delivery sales by the monthly invoice due date. Misrepresenting quality tier is grounds for removal.",
+          "Sellers must list genuine stock with accurate quality tiers (OEM, high copy, copy), honour listed prices and dispatch within 2 working days of an order. Planned COD model, pending Pathao store approval: Pathao InstaPay remits to Telecom.bd, then Telecom.bd pays the seller minus commission; exact terms are confirmed before dispatch. Misrepresenting quality tier is grounds for removal.",
         ],
       },
       {

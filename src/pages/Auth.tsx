@@ -221,7 +221,10 @@ const signUpSchema = signInSchema.extend({
                   {t("buyer.We sent a confirmation link to {email}. Open it to activate your account, then sign in here.", {email: pendingEmail})}
                 </div>
               )}
-              {intendedRole === "supplier" && tab === "signup" && (<div className="mb-4 rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-muted-foreground"><p className="font-medium text-foreground">{t("sell.previewTitle")}</p><p className="mt-1">{t("sell.previewBody")}</p></div>)}
+              {tab === "signup" && (<div className="mb-4 grid gap-2 sm:grid-cols-2" aria-label={t("buyer.Choose account type")}>
+                <Link to="/auth?mode=signup&role=buyer" aria-current={intendedRole !== "supplier" ? "page" : undefined} className={`rounded-md border p-3 text-sm ${intendedRole !== "supplier" ? "border-primary bg-primary/10" : "border-border"}`}><p className="font-medium text-foreground">{t("buyer.Buyer preview title")}</p><p className="mt-1 text-muted-foreground">{t("buyer.Buyer preview body")}</p></Link>
+                <Link to="/auth?mode=signup&role=supplier" aria-current={intendedRole === "supplier" ? "page" : undefined} className={`rounded-md border p-3 text-sm ${intendedRole === "supplier" ? "border-primary bg-primary/10" : "border-border"}`}><p className="font-medium text-foreground">{t("sell.previewTitle")}</p><p className="mt-1 text-muted-foreground">{t("sell.previewBody")}</p></Link>
+              </div>)}
               <Tabs value={tab} onValueChange={setTab}>
                 <TabsList className="grid w-full grid-cols-2">
 
