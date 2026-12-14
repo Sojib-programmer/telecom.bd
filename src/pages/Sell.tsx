@@ -73,6 +73,15 @@ export default function Sell() {
           <li>{t("sell.ruleShipping")}</li>
         </ul>
 
+        <h2 className="mt-12 font-display text-xl font-semibold">{t("sell.gradeTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("sell.gradeBody")}</p>
+
+        <h2 className="mt-12 font-display text-xl font-semibold">{t("sell.verifyTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("sell.verifyBody")}</p>
+
+        <h2 className="mt-12 font-display text-xl font-semibold">{t("sell.settlementTitle")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("sell.settlementBody")}</p>
+
         <Button asChild className="mt-10 bg-gradient-primary shadow-glow hover:opacity-90">
           <Link to="/auth?mode=signup&role=supplier">{t("sell.cta")} <ArrowRight className="ml-2 h-4 w-4" /></Link>
         </Button>

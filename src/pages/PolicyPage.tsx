@@ -30,6 +30,25 @@ const PAGES: Record<
         ],
       },
       {
+        h: "Product grades",
+        p: [
+          "Original: genuine manufacturer part, with evidence where available. OEM: the seller must state the basis for the claim in the listing; OEM is not an unrestricted authenticity guarantee. High Copy: quality aftermarket alternative, not original. Copy: non-original aftermarket alternative. Check the grade on every listing before ordering.",
+        ],
+      },
+      {
+        h: "Dispute framework",
+        p: [
+          "Raise a dispute with your order number and photos/video for: incorrect model compatibility, dead-on-arrival component, wrong product grade, missing accessories, product differing from photographs, or seller non-response. Contact the seller first; if unresolved, email support with the evidence and we mediate with the seller and record the outcome. Installation damage is assessed separately from a part that was faulty before installation — do not install a part you believe is wrong or damaged; report it first.",
+          "Telecom.bd does not promise a platform-funded replacement or refund. Resolution follows the seller terms stated in the listing, the inspection-before-payment right above, and mediation outcome. A seller who repeatedly mislabels grade or ignores disputes can be suspended.",
+        ],
+      },
+      {
+        h: "Verification labels",
+        p: [
+          "Identity checked means owner NID was reviewed. Business documents checked means trade licence was reviewed. Product documentation checked and physical inventory inspected are separate labels shown only if that check was actually done. Seller verification does not mean every product was inspected or is genuine.",
+        ],
+      },
+      {
         h: "If there is a problem",
         p: [
           "Contact the seller first with your order number and photos or video of the problem. Any return, replacement or refund depends on the warranty or terms the seller stated in the listing.",
@@ -65,7 +84,7 @@ const PAGES: Record<
       {
         h: "Multiple sellers, one order",
         p: [
-          "An order may contain items from more than one seller. Each seller dispatches their own items, so a multi-seller order can arrive in separate parcels on different days. Each parcel shows its own packed, shipped and delivered status on your order page.",
+          "An order may contain items from more than one seller. Each seller dispatches their own items, so a multi-seller order can arrive in separate parcels on different days. Each parcel shows its own packed, shipped and delivered status on your order page. The ৳3,000 free-shipping threshold applies to the whole cart total at checkout, not per seller or per parcel: one shipping fee per checkout (৳80 under ৳3,000, free at ৳3,000 or more).",
         ],
       },
       {
@@ -93,7 +112,7 @@ const PAGES: Record<
       {
         h: "Our role",
         p: [
-          "Telecom.bd is a marketplace. Products are listed, priced, stocked and dispatched by independent verified sellers. The contract of sale for each item is between you and that seller. We operate the platform, verify sellers, mediate disputes and collect a commission on completed sales.",
+          "Telecom.bd is a marketplace. Products are listed, priced, stocked and dispatched by independent sellers. The contract of sale for each item is between you and that seller. We operate the platform, check seller identity/business documents before a verified badge (product/inventory labels only if actually checked), mediate disputes and collect a commission on completed sales.",
         ],
       },
       {
@@ -105,7 +124,7 @@ const PAGES: Record<
       {
         h: "Seller obligations",
         p: [
-          "Sellers must list genuine stock with accurate quality tiers (OEM, high copy, copy), honour listed prices and dispatch within 2 working days of an order. Planned COD model, pending Pathao store approval: Pathao InstaPay remits to Telecom.bd, then Telecom.bd pays the seller minus commission; exact terms are confirmed before dispatch. Misrepresenting quality tier is grounds for removal.",
+          "Sellers must list genuine stock with accurate grades — Original (genuine manufacturer part, evidence where available), OEM (basis stated in listing, not an unrestricted authenticity guarantee), High Copy (quality aftermarket, not original), Copy (non-original aftermarket) — honour listed prices and dispatch within 2 working days of an order. Commission is on completed sales only (normal 10%, urgent 15%, emergency 20%), invoiced monthly. Planned COD model, pending Pathao store approval: Pathao InstaPay remits to Telecom.bd, then Telecom.bd pays the seller minus commission; exact remittance timing, courier charges, refused-order handling and return-cost bearer are not final yet and are confirmed in writing before first dispatch. Misrepresenting grade is grounds for removal.",
         ],
       },
       {
