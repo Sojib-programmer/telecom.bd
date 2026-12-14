@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart, clearGuestCart } from "@/hooks/useCart";
+import { isSampleSeller, useVerifiedSellerIds } from "@/hooks/useVerifiedSellers";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatBDT } from "@/lib/format";
 import { cleanTitle } from "@/lib/display";
@@ -49,6 +50,8 @@ export default function Checkout() {
   });
 
   const { feeFor } = useShipping();
+  const verifiedIds = useVerifiedSellerIds();
+  const hasSample = lines.some((l) => isSampleSeller(l.product?.seller_id, verifiedIds));
 
   const setField = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -59,6 +62,10 @@ export default function Checkout() {
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
+      return;
+    }
+    if (hasSample) {
+      toast.error(t("buyer.Sample warning"));
       return;
     }
     if (lines.length === 0) {
@@ -246,6 +253,9 @@ export default function Checkout() {
                   <div key={l.id} className="flex justify-between gap-2">
                     <span className="line-clamp-1 text-muted-foreground">
                       {cleanTitle(l.product?.title ?? "")} × {num(l.qty)}
+                      {isSampleSeller(l.product?.seller_id, verifiedIds) && (
+                        <span className="ml-2 rounded bg-warning px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">{t("buyer.Sample short")}</span>
+                      )}
                     </span>
                     <span>{money(Number(l.unit_price_snapshot) * l.qty)}</span>
                   </div>
@@ -264,9 +274,15 @@ export default function Checkout() {
                 <span className="text-primary">{money(subtotal + shipping)}</span>
               </div>
 
+              {hasSample && (
+                <p role="alert" className="rounded-md border border-warning/40 bg-warning/15 p-2 text-xs font-medium text-warning">
+                  {t("buyer.Sample warning")}{" "}
+                  <Link to="/request-part" className="underline">{t("buyer.Request this part instead")}</Link>
+                </p>
+              )}
               <Button
                 type="submit"
-                disabled={submitting || lines.length === 0}
+                disabled={submitting || lines.length === 0 || hasSample}
                 className="w-full bg-gradient-primary shadow-glow hover:opacity-90"
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

@@ -331,7 +331,10 @@ export default function Shop() {
             {displayed.map((p) => (
                 <Card key={p.id} className="surface-card group flex h-full flex-col overflow-hidden transition-all hover:border-primary/40 hover:shadow-glow">
                   <Link to={`/shop/product/${p.slug ?? p.id}`} className="flex-1">
-                  <div className="aspect-square overflow-hidden bg-secondary/30">
+                  <div className="relative aspect-square overflow-hidden bg-secondary/30">
+                    {!sellers[p.seller_id ?? ""]?.is_verified && (
+                      <span className="absolute left-2 top-2 z-10 rounded bg-warning px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">{t("buyer.Sample short")}</span>
+                    )}
                     <ProductImage
                       src={p.images?.[0]}
                       alt={p.title}

@@ -7,6 +7,7 @@ import { Seo } from "@/components/Seo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
+import { isSampleSeller, useVerifiedSellerIds } from "@/hooks/useVerifiedSellers";
 import { useShipping } from "@/hooks/useShipping";
 import { formatBDT } from "@/lib/format";
 import { cleanTitle } from "@/lib/display";
@@ -17,6 +18,8 @@ export default function Cart() {
   const money = (amount: Parameters<typeof formatBDT>[0]) => num(formatBDT(amount));
   const { lines, updateQty, removeLine, subtotal, loading, error, refresh } = useCart();
   const { feeFor, freeAboveBdt } = useShipping();
+  const verifiedIds = useVerifiedSellerIds();
+  const hasSample = lines.some((l) => isSampleSeller(l.product?.seller_id, verifiedIds));
   const nav = useNavigate();
 
   const shipping = lines.length === 0 ? 0 : feeFor(subtotal);
@@ -73,6 +76,9 @@ export default function Cart() {
                           </Link>
                           <div className="mt-0.5 text-xs text-muted-foreground">
                             {t("buyer.{price} each", {price: money(l.unit_price_snapshot)})}
+                            {isSampleSeller(p.seller_id, verifiedIds) && (
+                              <span className="ml-2 rounded bg-warning px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">{t("buyer.Sample short")}</span>
+                            )}
                           </div>
                         </div>
                         <div className="mt-2 flex items-center justify-between">
@@ -123,6 +129,11 @@ export default function Cart() {
                   </div>
                   <p>{t("buyer.Cash on delivery — pay when your order arrives. Delivery in Dhaka 1–2 days, outside Dhaka 2–4 days.")}</p>
                 </div>
+                {hasSample && (
+                  <p role="note" className="rounded-md border border-warning/40 bg-warning/15 p-2 text-xs font-medium text-warning">
+                    {t("buyer.Sample warning")} <Link to="/request-part" className="underline">{t("buyer.Request this part instead")}</Link>
+                  </p>
+                )}
                 <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
                   {t("buyer.Checkout")}
                 </Button>

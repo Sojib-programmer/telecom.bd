@@ -212,6 +212,11 @@ export default function ProductDetail() {
               {product.brand && <Badge variant="outline">{product.quality_tier === "high_copy" || product.quality_tier === "copy" ? t("buyer.For {brand}", { brand: product.brand }) : product.brand}</Badge>}
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight">{displayTitle}</h1>
+            {!seller?.is_verified && (
+              <p role="note" className="rounded-md border border-warning/40 bg-warning/15 p-3 text-sm font-medium text-warning">
+                {t("buyer.Sample warning")} <Link to="/request-part" className="underline">{t("buyer.Request this part instead")}</Link>
+              </p>
+            )}
             {(product.quality_tier === "high_copy" || product.quality_tier === "copy") && (
               <p className="rounded-md border border-border bg-secondary/40 p-3 text-sm text-muted-foreground">
                 {t(product.quality_tier === "high_copy"

@@ -41,9 +41,9 @@ export default function Index() {
       const publicShops = ((shops as any[]) ?? []).filter(isPublicShop);
       const publicIds = new Set(publicShops.map((s: any) => s.id));
       setCounts({
-        sellers: publicShops.length,
-        // Only listings from public sellers, so the total matches the seller directory.
-        listings: ((products as any[]) ?? []).filter((p) => publicIds.has(p.seller_id)).length,
+        sellers: publicShops.filter((s: any) => s.is_verified).length,
+        // Sample catalogue size; verified-seller listings replace these.
+        listings: ((products as any[]) ?? []).length,
         categories: categories ?? 0,
       });
     })();
