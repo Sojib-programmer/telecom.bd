@@ -28,6 +28,7 @@ export type Database = {
           street: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           buyer_id: string
@@ -65,6 +66,7 @@ export type Database = {
           qty: number
           unit_price_snapshot: number
         }
+        ComputedFields: never
         Insert: {
           cart_id: string
           created_at?: string
@@ -105,6 +107,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -129,6 +132,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           category_group?: string
           created_at?: string
@@ -159,6 +163,7 @@ export type Database = {
           updated_at: string
           urgency: Database["public"]["Enums"]["urgency_level"] | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
@@ -195,6 +200,7 @@ export type Database = {
           model_name: string
           release_year: number | null
         }
+        ComputedFields: never
         Insert: {
           brand: string
           created_at?: string
@@ -226,6 +232,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_bdt: number
           buyer_id: string
@@ -286,6 +293,7 @@ export type Database = {
           unit_price_bdt: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cancel_reason?: string | null
           commission_amount_bdt?: number
@@ -366,12 +374,13 @@ export type Database = {
           payment_reference: string | null
           payment_status: Database["public"]["Enums"]["mkt_payment_status"]
           placed_at: string
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_fee_bdt: number
           subtotal_bdt: number
           total_bdt: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id?: string | null
           buyer_phone: string
@@ -385,7 +394,7 @@ export type Database = {
           payment_reference?: string | null
           payment_status?: Database["public"]["Enums"]["mkt_payment_status"]
           placed_at?: string
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_fee_bdt?: number
           subtotal_bdt: number
           total_bdt: number
@@ -404,7 +413,7 @@ export type Database = {
           payment_reference?: string | null
           payment_status?: Database["public"]["Enums"]["mkt_payment_status"]
           placed_at?: string
-          shipping_address?: Json
+          shipping_address?: NonNullable<Json>
           shipping_fee_bdt?: number
           subtotal_bdt?: number
           total_bdt?: number
@@ -425,6 +434,7 @@ export type Database = {
           request_id: string | null
           to_label: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel: Database["public"]["Enums"]["message_channel"]
@@ -477,6 +487,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -509,6 +520,7 @@ export type Database = {
           order_id: string
           to_status: Database["public"]["Enums"]["order_status"]
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           created_at?: string
@@ -558,6 +570,7 @@ export type Database = {
           supplier_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           buyer_price: number
@@ -628,6 +641,7 @@ export type Database = {
           id: string
           part_id: string
         }
+        ComputedFields: never
         Insert: {
           device_model_id: string
           id?: string
@@ -668,6 +682,7 @@ export type Database = {
           quality_tier: Database["public"]["Enums"]["quality_tier"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -706,17 +721,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -727,6 +743,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_model_id: string
@@ -781,6 +798,7 @@ export type Database = {
           updated_at: string
           weight_g: number | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           brand?: string | null
@@ -866,6 +884,7 @@ export type Database = {
           updated_at: string
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -907,6 +926,7 @@ export type Database = {
           supplier_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_price: number
           created_at?: string
@@ -962,6 +982,7 @@ export type Database = {
           stars: number
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           comment?: string | null
@@ -1006,6 +1027,7 @@ export type Database = {
           request_id: string
           supplier_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1060,6 +1082,7 @@ export type Database = {
           updated_at: string
           urgency: Database["public"]["Enums"]["urgency_level"]
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           category_id?: string | null
@@ -1131,6 +1154,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -1165,6 +1189,7 @@ export type Database = {
           seller_id: string
           status: Database["public"]["Enums"]["ledger_status"]
         }
+        ComputedFields: never
         Insert: {
           amount_bdt: number
           created_at?: string
@@ -1216,6 +1241,7 @@ export type Database = {
           total_owed_bdt: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_date?: string | null
@@ -1283,6 +1309,7 @@ export type Database = {
           user_id: string
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           approval_status?: Database["public"]["Enums"]["supplier_approval_status"]
@@ -1359,6 +1386,7 @@ export type Database = {
           update_offset: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id: number
           update_offset?: number
@@ -1376,15 +1404,16 @@ export type Database = {
           chat_id: number
           created_at: string
           processed: boolean
-          raw_update: Json
+          raw_update: NonNullable<Json>
           text: string | null
           update_id: number
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
           processed?: boolean
-          raw_update: Json
+          raw_update: NonNullable<Json>
           text?: string | null
           update_id: number
         }
@@ -1392,7 +1421,7 @@ export type Database = {
           chat_id?: number
           created_at?: string
           processed?: boolean
-          raw_update?: Json
+          raw_update?: NonNullable<Json>
           text?: string | null
           update_id?: number
         }
@@ -1405,6 +1434,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1429,7 +1459,7 @@ export type Database = {
         Args: { _product_id: string; _qty: number }
         Returns: string
       }
-      admin_dashboard: { Args: never; Returns: Json }
+      admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_delete_supplier: {
         Args: { _supplier_id: string }
         Returns: undefined
@@ -1442,7 +1472,7 @@ export type Database = {
         }[]
       }
       admin_list_suppliers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string | null
           approval_status: Database["public"]["Enums"]["supplier_approval_status"]
@@ -1503,7 +1533,7 @@ export type Database = {
         Args: { _order_id: string; _reason?: string }
         Returns: undefined
       }
-      buyer_dashboard: { Args: never; Returns: Json }
+      buyer_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       buyer_dealt_with_supplier: {
         Args: { _supplier_id: string }
         Returns: boolean
@@ -1590,7 +1620,7 @@ export type Database = {
         Returns: number
       }
       my_supplier_profile: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string | null
           approval_status: Database["public"]["Enums"]["supplier_approval_status"]
@@ -1675,7 +1705,7 @@ export type Database = {
         }[]
       }
       public_shops: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           banner_url: string
           business_name: string
@@ -1693,7 +1723,7 @@ export type Database = {
         Args: { _item_id: string; _reason: string }
         Returns: undefined
       }
-      seller_dashboard: { Args: never; Returns: Json }
+      seller_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       shop_slug_available: { Args: { _slug: string }; Returns: boolean }
       submit_rating: {
         Args: { _comment: string; _order_id: string; _stars: number }
