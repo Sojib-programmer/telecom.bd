@@ -370,7 +370,7 @@ const en = {
   "sell.cta": "Start seller signup",
   "sell.howTitle": "How it works",
   "sell.step1Title": "1. Sign up and verify",
-  "sell.step1Body": "Create your seller account and complete verification with your NID and trade licence. Approval timing is confirmed during onboarding.",
+  "sell.step1Body": "Create your seller account — your shop starts pending review. Complete verification with your NID and trade licence; listings are reviewed until your shop is verified. Approval timing is confirmed during onboarding.",
   "sell.step2Title": "2. List your stock",
   "sell.step2Body": "Add each part with a real photo, exact model compatibility, condition/quality tier, price and stock. Accurate listings sell and avoid returns.",
   "sell.step3Title": "3. Ship your orders",
@@ -400,7 +400,7 @@ const en = {
   "sell.settlementTitle": "Settlement rules (honest status)",
   "sell.settlementBody": "Commission is on completed sales only, by urgency (normal 10%, urgent 15%, emergency 20%), invoiced monthly. Planned model, pending Pathao store approval: buyer pays Pathao COD, Pathao InstaPay remits to Telecom.bd, then Telecom.bd pays the seller minus commission. Exact remittance timing, courier charges, refused-order handling and who bears return cost are not final yet and are confirmed in writing before first dispatch — no seller is asked to dispatch on unconfirmed terms.",
   "sell.previewTitle": "Seller signup — what happens next",
-  "sell.previewBody": "4 account steps, then seller verification with NID and trade licence. Commission: normal 10%, urgent 15%, emergency 20%. Planned Pathao InstaPay remittance to Telecom.bd, then payout minus commission; approval pending, terms confirmed before dispatch.",
+  "sell.previewBody": "4 account steps; your shop starts pending review, then seller verification with NID and trade licence. Listings are reviewed until verified. Commission: normal 10%, urgent 15%, emergency 20%. Planned Pathao InstaPay remittance to Telecom.bd, then payout minus commission; approval pending, terms confirmed before dispatch.",
   "sell.subtitle": "Free to list — commission only on completed sales",
 } as const;
 
@@ -625,7 +625,7 @@ const bn: Partial<Record<TKey, string>> = {
   "sell.cta": "বিক্রেতা সাইনআপ শুরু করুন",
   "sell.howTitle": "কীভাবে কাজ করে",
   "sell.step1Title": "১. সাইনআপ ও যাচাই",
-  "sell.step1Body": "বিক্রেতা অ্যাকাউন্ট তৈরি করুন এবং NID ও ট্রেড লাইসেন্স দিয়ে যাচাই সম্পন্ন করুন। অনুমোদনের সময় অনবোর্ডিংয়ের সময় জানানো হবে।",
+  "sell.step1Body": "বিক্রেতা অ্যাকাউন্ট তৈরি করুন — আপনার শপ পর্যালোচনা বাকি (pending review) অবস্থায় শুরু হবে। NID ও ট্রেড লাইসেন্স দিয়ে যাচাই সম্পন্ন করুন; যাচাই না হওয়া পর্যন্ত লিস্টিং পর্যালোচনা করা হবে। অনুমোদনের সময় অনবোর্ডিংয়ের সময় জানানো হবে।",
   "sell.step2Title": "২. স্টক তালিকাভুক্ত করুন",
   "sell.step2Body": "প্রতিটি পার্ট আসল ছবি, সঠিক মডেল সামঞ্জস্য, অবস্থা/মান, দাম ও স্টকসহ যোগ করুন।",
   "sell.step3Title": "৩. অর্ডার পাঠান",
@@ -655,7 +655,7 @@ const bn: Partial<Record<TKey, string>> = {
   "sell.settlementTitle": "সেটেলমেন্টের নিয়ম (সৎ অবস্থা)",
   "sell.settlementBody": "কমিশন শুধু সম্পন্ন বিক্রিতে, জরুরি অনুযায়ী (সাধারণ ১০%, জরুরি ১৫%, অতি জরুরি ২০%), মাসিক ইনভয়েস। পরিকল্পিত মডেল, Pathao স্টোর অনুমোদন বাকি: ক্রেতা Pathao-কে COD দেয়, Pathao InstaPay Telecom.bd-তে পাঠায়, তারপর কমিশন বাদে বিক্রেতাকে পেমেন্ট। রেমিট্যান্সের সময়, কুরিয়ার চার্জ, ফেরতের খরচ কে দেবে — এখনো চূড়ান্ত নয়, প্রথম ডিসপ্যাচের আগে লিখিতভাবে নিশ্চিত করা হবে।",
   "sell.previewTitle": "বিক্রেতা সাইনআপ — এরপর যা হবে",
-  "sell.previewBody": "অ্যাকাউন্টের ৪ ধাপ, তারপর NID ও ট্রেড লাইসেন্স দিয়ে বিক্রেতা যাচাই। কমিশন: সাধারণ ১০%, জরুরি ১৫%, অতি জরুরি ২০%। পরিকল্পিত Pathao InstaPay Telecom.bd-তে অর্থ পাঠাবে, তারপর কমিশন বাদে পেমেন্ট; অনুমোদন বাকি, শর্ত ডিসপ্যাচের আগে নিশ্চিত।",
+  "sell.previewBody": "অ্যাকাউন্টের ৪ ধাপ; শপ পর্যালোচনা বাকি (pending review) অবস্থায় শুরু হবে, তারপর NID ও ট্রেড লাইসেন্স দিয়ে বিক্রেতা যাচাই। কমিশন: সাধারণ ১০%, জরুরি ১৫%, অতি জরুরি ২০%। পরিকল্পিত Pathao InstaPay Telecom.bd-তে অর্থ পাঠাবে, তারপর কমিশন বাদে পেমেন্ট; অনুমোদন বাকি, শর্ত ডিসপ্যাচের আগে নিশ্চিত।",
   "sell.subtitle": "তালিকা ফ্রি — শুধু সম্পন্ন বিক্রিতে কমিশন",
 
   "footer.help": "সহায়তা ও নীতিমালা",
