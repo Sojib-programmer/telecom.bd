@@ -198,7 +198,7 @@ export default function SupplierOnboarding() {
     return (
       <div className="flex min-h-screen flex-col">
         <TopNav />
-        <div className="flex flex-1 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+        <div className="flex flex-1 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary-glow" /></div>
       </div>
     );
   }
@@ -223,7 +223,7 @@ export default function SupplierOnboarding() {
             <div key={n} className="flex flex-1 items-center gap-2">
               <div
                 className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                  step > n ? "bg-primary text-primary-foreground" : step === n ? "border-2 border-primary text-primary" : "border border-border text-muted-foreground"
+                  step > n ? "bg-primary text-primary-foreground" : step === n ? "border-2 border-primary text-primary-glow" : "border border-border text-muted-foreground"
                 }`}
               >
                 {step > n ? <Check className="h-3.5 w-3.5" /> : n}
@@ -273,7 +273,7 @@ export default function SupplierOnboarding() {
                         onChange={(e) => { setSlugTouched(true); setForm({ ...form, slug: slugify(e.target.value) }); }}
                       />
                       {slugState === "checking" && <Loader2 className="mr-3 h-4 w-4 animate-spin text-muted-foreground" />}
-                      {slugState === "free" && <Check className="mr-3 h-4 w-4 text-primary" />}
+                      {slugState === "free" && <Check className="mr-3 h-4 w-4 text-primary-glow" />}
                       {slugState === "taken" && <X className="mr-3 h-4 w-4 text-destructive" />}
                     </div>
                     {slugState === "taken" && <p className="text-xs text-destructive">That address is taken — try another.</p>}
@@ -351,7 +351,7 @@ export default function SupplierOnboarding() {
                   </div>
 
                   <div className="rounded-md border border-border bg-secondary/30 p-3 text-sm">
-                    <div className="flex items-center gap-2 font-medium"><Store className="h-4 w-4 text-primary" /> {form.business_name || "Your shop"}</div>
+                    <div className="flex items-center gap-2 font-medium"><Store className="h-4 w-4 text-primary-glow" /> {form.business_name || "Your shop"}</div>
                     <div className="mt-1 text-xs text-muted-foreground">
                       telecom.bd/shop/seller/{form.slug || "your-shop"} · {form.district || "—"} · {form.categories_supplied.length} categories
                     </div>

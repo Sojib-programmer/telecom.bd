@@ -131,7 +131,7 @@ export default function Checkout() {
         <section className="container py-8">
           <Card className="surface-card mx-auto max-w-lg">
             <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-              <CheckCircle2 className="h-10 w-10 text-primary" />
+              <CheckCircle2 className="h-10 w-10 text-primary-glow" />
               <h1 className="font-display text-2xl font-bold">{t("buyer.Order confirmed!")}</h1>
               {placed.orderNumber && (
                 <p className="text-sm text-muted-foreground">
@@ -225,7 +225,7 @@ export default function Checkout() {
                 <h2 className="font-semibold">{t("buyer.Payment method")}</h2>
 
                 <div className="flex w-full items-center gap-3 rounded-md border border-primary/40 bg-primary/5 p-3">
-                  <Truck className="h-5 w-5 shrink-0 text-primary" />
+                  <Truck className="h-5 w-5 shrink-0 text-primary-glow" />
                   <div className="flex-1">
                     <div className="font-medium">{t("buyer.Cash on delivery")}</div>
                     <div className="text-xs text-muted-foreground">
@@ -271,7 +271,7 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between border-t border-border pt-2 font-display text-lg font-bold">
                 <span>{t("buyer.Total")}</span>
-                <span className="text-primary">{money(subtotal + shipping)}</span>
+                <span className="text-primary-glow">{money(subtotal + shipping)}</span>
               </div>
 
               {hasSample && (

@@ -74,7 +74,7 @@ export default function Catalog() {
       />
       <section className="container py-12">
         <div className="max-w-2xl">
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Catalog</div>
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">Catalog</div>
           <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">{t("catalog.title")}</h1>
           <p className="mt-2 text-muted-foreground">
             {t("catalog.subtitle")}
@@ -143,7 +143,7 @@ export default function Catalog() {
                     <Link key={m.id} to={`/request-part?q=${encodeURIComponent(displayModelName(m.brand, m.model_name))}`}>
                       <Card className="surface-card transition-all hover:border-primary/40">
                         <CardContent className="flex items-center gap-3 p-4">
-                          <Smartphone className="h-4 w-4 text-primary" />
+                          <Smartphone className="h-4 w-4 text-primary-glow" />
                           <div className="flex-1">
                             <div className="font-medium">{displayModelName(m.brand, m.model_name)}</div>
                             <div className="text-xs text-muted-foreground">{m.release_year}</div>

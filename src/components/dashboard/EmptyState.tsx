@@ -19,7 +19,7 @@ export function EmptyState({
   return (
     <Card className="surface-card">
       <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-        <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+        <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary-glow">
           <Icon className="h-5 w-5" />
         </div>
         <div className="max-w-sm">

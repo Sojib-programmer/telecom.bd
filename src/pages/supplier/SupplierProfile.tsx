@@ -93,7 +93,7 @@ export default function SupplierProfile() {
           <F label="Shop address (telecom.bd/shop/seller/…)" id="sl">
             <Input id="sl" value={form.slug} onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }))} />
             {slugOk === false && <p className="text-xs text-destructive">Taken</p>}
-            {slugOk === true && <p className="text-xs text-primary">Available</p>}
+            {slugOk === true && <p className="text-xs text-primary-glow">Available</p>}
           </F>
           <F label="Phone" id="ph"><Input id="ph" value={form.contact_phone} onChange={set("contact_phone")} /></F>
           <F label="WhatsApp" id="wa"><Input id="wa" value={form.whatsapp_number} onChange={set("whatsapp_number")} /></F>
@@ -147,7 +147,7 @@ function VerificationCard({ supplier, userId, onChange }: { supplier: any; userI
     <Card className="surface-card mt-4">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheck className="h-4 w-4 text-primary" /> Verified seller badge
+          <ShieldCheck className="h-4 w-4 text-primary-glow" /> Verified seller badge
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           {state === "verified" && "Your shop is verified. Buyers see the badge on your shop and listings."}

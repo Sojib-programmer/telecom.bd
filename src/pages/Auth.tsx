@@ -201,7 +201,7 @@ const signUpSchema = signInSchema.extend({
           <div className="mb-8 text-center">
             <BrandMark size={52} className="mx-auto mb-4" />
             <h1 className="font-display text-2xl font-bold">
-              telecom<span className="text-primary">.bd</span>
+              telecom<span className="text-primary-glow">.bd</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {intendedRole === "supplier" ? t("buyer.Seller onboarding") : t("buyer.Buyer & repair shop access")}

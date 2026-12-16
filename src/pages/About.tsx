@@ -80,7 +80,7 @@ export default function About() {
         <div className="absolute inset-0 grid-bg opacity-30" />
         <div className="absolute left-[-10%] top-1/2 h-[500px] w-[500px] -translate-y-1/2 rounded-full bg-primary/10 blur-3xl" />
         <div className="container relative py-20 md:py-28">
-          <Badge variant="secondary" className="mb-5 border border-primary/30 bg-primary/10 text-primary">
+          <Badge variant="secondary" className="mb-5 border border-primary/30 bg-primary/10 text-primary-glow">
             <Building2 className="mr-1 h-3 w-3" /> {t("about.badge")}
           </Badge>
           <h1 className="max-w-4xl font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
@@ -104,7 +104,7 @@ export default function About() {
       {/* FOUNDER SPEECH */}
       <section className="container py-16 md:py-24">
         <div className="mx-auto max-w-4xl">
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t("about.founderEyebrow")}</div>
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">{t("about.founderEyebrow")}</div>
           <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
             {t("about.founderTitle")}
           </h2>
@@ -150,7 +150,7 @@ export default function About() {
       {/* PILLARS */}
       <section className="container py-16 md:py-24">
         <div className="max-w-2xl">
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t("about.pillarsEyebrow")}</div>
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">{t("about.pillarsEyebrow")}</div>
           <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
             {t("about.pillarsTitle")}
           </h2>
@@ -158,7 +158,7 @@ export default function About() {
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p) => (
             <div key={p.title} className="surface-card p-6">
-              <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary">
+              <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary-glow">
                 <p.icon className="h-5 w-5" />
               </div>
               <h3 className="mt-4 font-display text-lg font-semibold">{p.title}</h3>
@@ -172,7 +172,7 @@ export default function About() {
       <section className="border-y border-border/60 bg-secondary/20 py-16 md:py-24">
         <div className="container">
           <div className="max-w-2xl">
-            <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t("about.howEyebrow")}</div>
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">{t("about.howEyebrow")}</div>
             <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
               {t("about.howTitle")}
             </h2>
@@ -185,7 +185,7 @@ export default function About() {
           <div className="mt-12 grid gap-4 md:grid-cols-4">
             {HOW_WE_SELL.map((s) => (
               <div key={s.n} className="surface-card p-6">
-                <div className="font-mono text-xs text-primary">{s.n}</div>
+                <div className="font-mono text-xs text-primary-glow">{s.n}</div>
                 <h3 className="mt-2 font-display text-lg font-semibold">{s.t}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
               </div>
@@ -198,7 +198,7 @@ export default function About() {
       <section className="container py-16 md:py-24">
         <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t("about.resellEyebrow")}</div>
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">{t("about.resellEyebrow")}</div>
             <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
               {t("about.resellTitle")}
             </h2>
@@ -210,7 +210,7 @@ export default function About() {
           <ul className="space-y-4">
             {RESELL.map((r) => (
               <li key={r} className="surface-card flex items-start gap-3 p-5">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary-glow" />
                 <span className="text-sm text-foreground">{r}</span>
               </li>
             ))}
@@ -231,8 +231,8 @@ export default function About() {
       <section className="container py-16 md:py-24">
         <div className="surface-card mx-auto max-w-4xl p-8 md:p-10">
           <div className="flex items-center gap-3">
-            <Building2 className="h-5 w-5 text-primary" />
-            <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{t("about.companyEyebrow")}</div>
+            <Building2 className="h-5 w-5 text-primary-glow" />
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">{t("about.companyEyebrow")}</div>
           </div>
           <h2 className="mt-3 font-display text-2xl font-bold md:text-3xl">{BRAND.legalName}</h2>
           <p className="mt-3 text-muted-foreground">
@@ -256,8 +256,8 @@ function MvvCard({ icon: Icon, label, title, body }: any) {
   return (
     <div className="surface-card p-6">
       <div className="flex items-center gap-2">
-        <Icon className="h-4 w-4 text-primary" />
-        <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">{label}</div>
+        <Icon className="h-4 w-4 text-primary-glow" />
+        <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">{label}</div>
       </div>
       <h3 className="mt-3 font-display text-xl font-semibold">{title}</h3>
       <p className="mt-2 text-sm text-muted-foreground">{body}</p>

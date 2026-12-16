@@ -75,7 +75,7 @@ export default function Saved() {
 
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary">
+                    <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary-glow-glow">
                       {p.title}
                     </Link>
                     <div className="mt-1 font-display font-bold text-primary-glow">{formatBDT(p.price_bdt)}</div>

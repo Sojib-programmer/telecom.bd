@@ -82,7 +82,7 @@ export function TopNav() {
           ) : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-9 gap-2 px-2">
+                <Button variant="ghost" className="h-11 min-h-[44px] gap-2 px-2">
                   <Avatar className="h-7 w-7">
                     <AvatarFallback className="bg-secondary text-xs">{initials}</AvatarFallback>
                   </Avatar>

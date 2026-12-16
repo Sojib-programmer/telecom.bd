@@ -126,7 +126,7 @@ export default function SupplierHome() {
       <Card className="surface-card mb-5">
         <CardContent className="flex flex-wrap items-center gap-3 p-5">
           <StatusBadge kind="approval" value={supplier.approval_status} />
-          {supplier.is_verified && <Badge className="border-primary/30 bg-primary/10 text-primary"><ShieldCheck className="mr-1 h-3 w-3" /> Verified</Badge>}
+          {supplier.is_verified && <Badge className="border-primary/30 bg-primary/10 text-primary-glow"><ShieldCheck className="mr-1 h-3 w-3" /> Verified</Badge>}
           <Badge variant="secondary"><Star className="mr-1 h-3 w-3 fill-warning text-warning" /> {Number(supplier.reliability_score).toFixed(1)}</Badge>
           <div className="ml-auto flex flex-wrap gap-2">
             {shopUrl && (
@@ -224,7 +224,7 @@ export default function SupplierHome() {
           <CardContent className="space-y-2">
             {checklist.map((c) => (
               <div key={c.label} className="flex items-center gap-2 text-sm">
-                {c.ok ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
+                {c.ok ? <CheckCircle2 className="h-4 w-4 text-primary-glow" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
                 <span className={c.ok ? "" : "text-muted-foreground"}>{c.label}</span>
               </div>
             ))}

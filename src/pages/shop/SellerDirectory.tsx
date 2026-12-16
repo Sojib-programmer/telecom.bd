@@ -44,8 +44,8 @@ export default function SellerDirectory() {
         </p>
 
         {loading ? (
-          <div className="flex min-h-[30vh] items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading shops">
+            {[0,1,2].map(i=><div key={i} className="h-40 animate-pulse rounded-lg border border-border bg-secondary" />)}
           </div>
         ) : shops.length === 0 ? (
           <Card className="surface-card mt-6">
@@ -63,13 +63,13 @@ export default function SellerDirectory() {
                       {s.logo_url ? (
                         <img src={s.logo_url} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <Store className="h-5 w-5 text-primary" />
+                        <Store className="h-5 w-5 text-primary-glow" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate font-medium">{s.business_name}</span>
-                        {s.is_verified ? <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> : <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
+                        {s.is_verified ? <ShieldCheck className="h-4 w-4 shrink-0 text-primary-glow" /> : <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         {s.district && (

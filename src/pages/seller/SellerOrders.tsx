@@ -132,7 +132,7 @@ export default function SellerOrders() {
         ].map((s) => (
           <Card key={s.label} className="surface-card">
             <CardContent className="flex items-center gap-3 p-4">
-              <s.icon className="h-5 w-5 text-primary" />
+              <s.icon className="h-5 w-5 text-primary-glow" />
               <div>
                 <div className="text-xs text-muted-foreground">{s.label}</div>
                 <div className="font-display text-lg font-bold">{s.value}</div>
@@ -178,7 +178,7 @@ export default function SellerOrders() {
                     <span className="text-sm text-muted-foreground">× {i.qty} @ {formatBDT(i.unit_price_bdt)}</span>
                     <span className="text-sm">Line {formatBDT(i.line_total_bdt)}</span>
                     <span className="text-sm text-muted-foreground">Commission −{formatBDT(i.commission_amount_bdt)}</span>
-                    <span className="font-display font-semibold text-primary">Net {formatBDT(i.seller_payout_bdt)}</span>
+                    <span className="font-display font-semibold text-primary-glow">Net {formatBDT(i.seller_payout_bdt)}</span>
                   </div>
 
                   <div className="text-xs text-muted-foreground">

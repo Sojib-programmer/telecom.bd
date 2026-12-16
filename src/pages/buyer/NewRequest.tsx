@@ -412,7 +412,7 @@ export default function NewRequest() {
 
               <div className="flex items-center justify-between rounded-md border border-border bg-secondary/30 p-3 text-xs text-muted-foreground">
                 <span>Free to request. No payment until you accept a quote.</span>
-                <Badge variant="secondary" className="border-primary/30 bg-primary/10 text-primary">No spam</Badge>
+                <Badge variant="secondary" className="border-primary/30 bg-primary/10 text-primary-glow">No spam</Badge>
               </div>
 
               <Button type="submit" className="w-full bg-gradient-primary shadow-glow" disabled={submitting}>

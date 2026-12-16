@@ -66,7 +66,7 @@ export default function BuyerHome() {
         {recent.length === 0 ? (
           <Card className="surface-card">
             <CardContent className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-              <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+              <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary-glow">
                 <Inbox className="h-5 w-5" />
               </div>
               <div>
@@ -95,7 +95,7 @@ export default function BuyerHome() {
                       {o.payment_status === "cod_pending" ? "Cash on delivery" : o.payment_status} · {timeAgo(o.created_at)}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary-glow-glow" />
                 </CardContent>
               </Card>
             </Link>
@@ -110,7 +110,7 @@ function StatCard({ icon: Icon, label, value }: { icon: any; label: string; valu
   return (
     <Card className="surface-card">
       <CardContent className="flex items-center gap-3 p-5">
-        <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary">
+        <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary-glow">
           <Icon className="h-5 w-5" />
         </div>
         <div>

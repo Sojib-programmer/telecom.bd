@@ -35,7 +35,7 @@ export default function OrderDetail() {
     return (
       <PublicLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="h-6 w-6 animate-spin text-primary-glow" />
         </div>
       </PublicLayout>
     );
@@ -118,7 +118,7 @@ export default function OrderDetail() {
                 <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatBDT(order.subtotal_bdt)}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span>{formatBDT(order.shipping_fee_bdt ?? 0)}</span></div>
                 <div className="flex justify-between border-t border-border pt-2 font-display text-base font-bold">
-                  <span>Total</span><span className="text-primary">{formatBDT(order.total_bdt)}</span>
+                  <span>Total</span><span className="text-primary-glow">{formatBDT(order.total_bdt)}</span>
                 </div>
                 {order.payment_method === "cod" && (
                   <p className="pt-1 text-xs text-muted-foreground">

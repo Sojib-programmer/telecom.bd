@@ -17,7 +17,7 @@ export default function Blog() {
       />
       <section className="container py-16 md:py-24">
         <div className="max-w-2xl">
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Blog</div>
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-primary-glow">Blog</div>
           <h1 className="mt-2 font-display text-4xl font-bold md:text-5xl">
             Sourcing, pricing & repair playbooks
           </h1>
@@ -38,7 +38,7 @@ export default function Blog() {
                   <Badge key={t} variant="secondary" className="text-[10px] uppercase tracking-wider">{t}</Badge>
                 ))}
               </div>
-              <h2 className="font-display text-xl font-semibold leading-tight group-hover:text-primary">
+              <h2 className="font-display text-xl font-semibold leading-tight group-hover:text-primary-glow-glow">
                 {p.title}
               </h2>
               <p className="text-sm text-muted-foreground line-clamp-3">{p.description}</p>
@@ -47,7 +47,7 @@ export default function Blog() {
                   <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {formatDate(p.date)}</span>
                   <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {p.readMin} min</span>
                 </span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:text-primary-glow-glow" />
               </div>
             </Link>
           ))}

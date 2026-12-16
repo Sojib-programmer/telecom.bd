@@ -195,7 +195,7 @@ export function AiDraftPanel({ mode, onApply, className }: Props) {
     <Card className={`surface-card border-primary/30 ${className ?? ""}`}>
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start gap-2">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary-glow" />
           <div>
             <div className="text-sm font-semibold">{copy.title}</div>
             <p className="text-xs text-muted-foreground">{copy.sub}</p>
@@ -293,7 +293,7 @@ export function AiDraftPanel({ mode, onApply, className }: Props) {
         {draft && (
           <div className="rounded-md border border-border bg-secondary/30 p-3 text-xs">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="border-primary/40 text-primary">AI draft v{activeVersion}</Badge>
+              <Badge variant="outline" className="border-primary/40 text-primary-glow">AI draft v{activeVersion}</Badge>
               {draft.confidence && (
                 <span className="text-muted-foreground">overall confidence: {draft.confidence}</span>
               )}

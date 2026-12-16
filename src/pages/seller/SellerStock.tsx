@@ -119,7 +119,7 @@ export default function SellerStock() {
                     <ProductImage src={r.images?.[0]} alt={r.title} className="h-full w-full object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <Link to={`/seller/products/${r.id}/edit`} className="line-clamp-1 text-sm font-medium hover:text-primary">{r.title}</Link>
+                    <Link to={`/seller/products/${r.id}/edit`} className="line-clamp-1 text-sm font-medium hover:text-primary-glow-glow">{r.title}</Link>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <span>{formatBDT(r.price_bdt)}</span>
                       <span className={r.stock_qty <= 0 ? "text-destructive" : r.stock_qty <= low ? "text-warning" : ""}>

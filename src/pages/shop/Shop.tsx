@@ -298,7 +298,7 @@ export default function Shop() {
         {loading ? (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-64 animate-pulse rounded-lg bg-secondary/40" />
+              <div key={i} className="h-64 animate-pulse rounded-lg border border-border bg-secondary" role="status" aria-label="Loading products" />
             ))}
           </div>
         ) : loadError ? (
@@ -366,15 +366,15 @@ export default function Shop() {
                     <div className="flex items-center gap-2 px-3 pb-3">
                       <Link
                         to={`/shop/seller/${sellers[p.seller_id].slug}`}
-                        className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-muted-foreground hover:text-primary hover:underline"
+                        className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-muted-foreground hover:text-primary-glow hover:underline"
                       >
                         <span className="truncate">{sellers[p.seller_id].business_name}</span>
-                        {sellers[p.seller_id].is_verified ? <ShieldCheck className="h-3 w-3 shrink-0 text-primary" aria-label={t("buyer.Verified seller")} /> : <span className="shrink-0 rounded bg-warning/15 px-1 text-[9px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
+                        {sellers[p.seller_id].is_verified ? <ShieldCheck className="h-3 w-3 shrink-0 text-primary-glow" aria-label={t("buyer.Verified seller")} /> : <span className="shrink-0 rounded bg-warning/15 px-1 text-[9px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
                       </Link>
                       <Link
                         to={`/shop/seller/${sellers[p.seller_id].slug}`}
                         aria-label={t("buyer.Open {name} shop", { name: sellers[p.seller_id].business_name })}
-                        className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] font-medium hover:border-primary hover:text-primary"
+                        className="inline-flex shrink-0 items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] font-medium hover:border-primary hover:text-primary-glow-glow"
                       >
                         <Store className="h-3 w-3" /> {t("buyer.Shop")}
                       </Link>

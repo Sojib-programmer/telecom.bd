@@ -106,7 +106,7 @@ function Stat({ icon: Icon, label, value }: any) {
   return (
     <Card className="surface-card">
       <CardContent className="flex items-center gap-3 p-5">
-        <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
+        <div className="grid h-10 w-10 place-items-center rounded-md bg-primary/10 text-primary-glow"><Icon className="h-5 w-5" /></div>
         <div>
           <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
           <div className="font-display text-xl font-bold">{value}</div>

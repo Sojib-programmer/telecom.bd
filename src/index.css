@@ -20,14 +20,14 @@
     /* Brand cobalt + orange highlight */
     --primary: 220 74% 45%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 220 80% 62%;
+    --primary-glow: 220 90% 76%;
     --highlight: 28 100% 50%;
 
     --secondary: 218 35% 15%;
     --secondary-foreground: 210 12% 94%;
 
     --muted: 218 30% 17%;
-    --muted-foreground: 216 20% 68%;
+    --muted-foreground: 216 25% 84%;
 
     --accent: 218 35% 18%;
     --accent-foreground: 210 12% 94%;
@@ -35,14 +35,14 @@
     --destructive: 4 62% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --warning: 36 55% 60%;
+    --warning: 38 95% 72%;
     --warning-foreground: 30 40% 10%;
 
     --success: 152 40% 52%;
     --success-foreground: 150 30% 10%;
 
-    --border: 218 28% 20%;
-    --input: 218 28% 20%;
+    --border: 218 30% 36%;
+    --input: 218 30% 42%;
     --ring: 28 100% 50%;
 
     --radius: 0.875rem;
@@ -88,7 +88,7 @@
     --popover-foreground: 220 25% 10%;
     --primary: 220 74% 45%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 220 80% 62%;
+    --primary-glow: 220 90% 76%;
     --highlight: 28 100% 50%;
     --secondary: 220 30% 94%;
     --secondary-foreground: 220 25% 10%;
@@ -123,6 +123,8 @@
   .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
   /* Selection */
+  ::placeholder { color: hsl(216 25% 78%); opacity: 1; }
+  :disabled { opacity: .75; }
   ::selection { background: hsl(var(--primary) / 0.3); color: hsl(var(--primary-glow)); }
 }
 

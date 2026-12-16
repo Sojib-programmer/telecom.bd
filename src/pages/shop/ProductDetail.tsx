@@ -101,8 +101,9 @@ export default function ProductDetail() {
   if (loading) {
     return (
       <PublicLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <div className="container grid gap-6 py-10 md:grid-cols-2" role="status" aria-label="Loading listing">
+          <div className="h-80 animate-pulse rounded-lg border border-border bg-secondary" />
+          <div className="space-y-3">{[0,1,2,3].map(i=><div key={i} className="h-8 animate-pulse rounded border border-border bg-secondary" />)}</div>
         </div>
       </PublicLayout>
     );
@@ -122,7 +123,7 @@ export default function ProductDetail() {
           <p className="mt-2 text-sm text-muted-foreground">
             {loadError ? "Please check your connection and try again." : t("buyer.It may have sold out or been removed. Try the shop for similar parts.")}
           </p>
-          <Link to="/shop" className="mt-4 inline-block text-primary underline">
+          <Link to="/shop" className="mt-4 inline-block text-primary-glow underline">
             {t("buyer.Back to shop")}
           </Link>
         </div>
@@ -215,7 +216,7 @@ export default function ProductDetail() {
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight">{displayTitle}</h1>
             {!seller?.is_verified && (
-              <p role="note" className="rounded-md border border-warning/40 bg-warning/15 p-3 text-sm font-medium text-warning">
+              <p role="note" className="rounded-md border-2 border-warning bg-warning/20 p-3 text-base font-semibold text-warning">
                 {t("buyer.Sample warning")} <Link to="/request-part" className="underline">{t("buyer.Request this part instead")}</Link>
               </p>
             )}
@@ -265,16 +266,16 @@ export default function ProductDetail() {
               <Card className="surface-card">
                 <CardContent className="flex items-center gap-3 p-3">
                   <div className="grid h-10 w-10 place-items-center rounded-md bg-secondary">
-                    <Store className="h-5 w-5 text-primary" />
+                    <Store className="h-5 w-5 text-primary-glow" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       {seller.slug ? (
-                        <Link to={`/shop/seller/${seller.slug}`} className="font-medium hover:text-primary hover:underline">{seller.business_name}</Link>
+                        <Link to={`/shop/seller/${seller.slug}`} className="font-medium hover:text-primary-glow hover:underline">{seller.business_name}</Link>
                       ) : (
                         <span className="font-medium">{seller.business_name}</span>
                       )}
-                      {seller.is_verified ? <ShieldCheck className="h-4 w-4 text-primary" /> : <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
+                      {seller.is_verified ? <ShieldCheck className="h-4 w-4 text-primary-glow" /> : <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning">{t("buyer.Sample listing")}</span>}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {seller.district ?? t("buyer.Bangladesh")} ·{" "}
@@ -313,7 +314,7 @@ export default function ProductDetail() {
                   aria-pressed={savedIds.has(product.id)}
                   onClick={() => void toggleSaved(product.id)}
                 >
-                  <Heart className={`h-4 w-4 ${savedIds.has(product.id) ? "fill-current text-primary" : ""}`} />
+                  <Heart className={`h-4 w-4 ${savedIds.has(product.id) ? "fill-current text-primary-glow" : ""}`} />
                 </Button>
               </div>
             )}
@@ -333,7 +334,7 @@ export default function ProductDetail() {
                 <p className="text-muted-foreground">
                   {t("buyer.Warranty, if any, is provided by the seller as stated in the listing. Telecom.bd does not provide warranty.")}
                 </p>
-                <Link to="/policies/shipping" className="inline-block text-primary underline">
+                <Link to="/policies/shipping" className="inline-block text-primary-glow underline">
                   {t("buyer.Shipping & returns")}
                 </Link>
               </CardContent>

@@ -77,7 +77,7 @@ export default function SellerProductForm() {
   };
 
   const aiTag = (k: string) =>
-    aiFields.has(k) ? <span className="ml-2 text-[10px] font-medium uppercase tracking-wide text-primary">AI</span> : null;
+    aiFields.has(k) ? <span className="ml-2 text-[10px] font-medium uppercase tracking-wide text-primary-glow">AI</span> : null;
 
 
   useEffect(() => {

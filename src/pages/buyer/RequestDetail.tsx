@@ -121,7 +121,7 @@ export default function RequestDetail() {
               Quotes <span className="text-muted-foreground">({quotes.length})</span>
             </h2>
             {request.status === "open" && quotes.length === 0 && (
-              <Badge variant="secondary" className="border-primary/30 bg-primary/10 text-primary">
+              <Badge variant="secondary" className="border-primary/30 bg-primary/10 text-primary-glow">
                 <Loader2 className="mr-1 h-3 w-3 animate-spin" /> Matching suppliers
               </Badge>
             )}
@@ -142,7 +142,7 @@ export default function RequestDetail() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{q.suppliers.business_name}</span>
                         {q.suppliers.is_verified && (
-                          <Badge className="border-primary/30 bg-primary/10 text-primary">
+                          <Badge className="border-primary/30 bg-primary/10 text-primary-glow">
                             <ShieldCheck className="mr-1 h-3 w-3" /> Verified
                           </Badge>
                         )}
@@ -154,7 +154,7 @@ export default function RequestDetail() {
                         <StatusBadge kind="quote" value={q.status} />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                        <span className="font-display text-xl font-bold text-primary">{formatBDT(q.buyer_price)}</span>
+                        <span className="font-display text-xl font-bold text-primary-glow">{formatBDT(q.buyer_price)}</span>
                         <span className="text-muted-foreground">ETA: <span className="text-foreground">{q.eta_hours}h</span></span>
                         <span className="text-muted-foreground">Quality: <span className="uppercase text-foreground">{q.quality_tier.replace("_", " ")}</span></span>
                       </div>
@@ -211,7 +211,7 @@ function Detail({ label, value, icon: Icon }: { label: string; value: string; ic
     <div>
       <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
       <div className="mt-0.5 flex items-center gap-1.5 capitalize">
-        {Icon && <Icon className="h-3.5 w-3.5 text-primary" />}
+        {Icon && <Icon className="h-3.5 w-3.5 text-primary-glow" />}
         <span>{value}</span>
       </div>
     </div>

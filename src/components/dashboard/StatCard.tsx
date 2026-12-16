@@ -21,13 +21,13 @@ export function StatCard({
     tone === "warning"
       ? "text-warning"
       : tone === "success"
-        ? "text-primary"
+        ? "text-primary-glow"
         : "text-foreground";
 
   const inner = (
     <Card className={`surface-card h-full ${to ? "transition-colors hover:border-primary/40" : ""}`}>
       <CardContent className="flex items-start gap-3 p-4">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary-glow">
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0">

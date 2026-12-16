@@ -75,7 +75,7 @@ export default function SellerShop() {
     return (
       <PublicLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="h-6 w-6 animate-spin text-primary-glow" />
         </div>
       </PublicLayout>
     );
@@ -145,7 +145,7 @@ export default function SellerShop() {
               {shop.logo_url ? (
                 <img src={shop.logo_url} alt={`${shop.business_name} logo`} className="h-full w-full object-cover" />
               ) : (
-                <Store className="h-7 w-7 text-primary" />
+                <Store className="h-7 w-7 text-primary-glow" />
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -167,7 +167,7 @@ export default function SellerShop() {
                 </Button>
               )}
               {shop.is_verified ? (
-                <Badge className="border-primary/30 bg-primary/10 text-primary">
+                <Badge className="border-primary/30 bg-primary/10 text-primary-glow">
                   <ShieldCheck className="mr-1 h-3 w-3" /> Verified seller
                 </Badge>
               ) : (

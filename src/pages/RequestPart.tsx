@@ -31,7 +31,7 @@ export default function RequestPart() {
       <section className="container max-w-2xl py-12">
         <Card className="surface-card">
           <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-            <Send className="h-10 w-10 text-primary" />
+            <Send className="h-10 w-10 text-primary-glow" />
             <h1 className="font-display text-2xl font-bold">Can't find a part? Ask sellers</h1>
             <p className="max-w-md text-sm text-muted-foreground">
               Post what you need{q ? <> — <span className="font-medium text-foreground">“{q}”</span></> : ""} and

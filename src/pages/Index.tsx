@@ -326,7 +326,7 @@ export default function Index() {
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
           <div className="relative grid items-center gap-6 md:grid-cols-[2fr_1fr]">
             <div>
-              <Badge variant="secondary" className="mb-3 border border-primary/30 bg-primary/10 text-[10px] uppercase tracking-[0.16em] text-primary">{t("home.sellerBadge")}</Badge>
+              <Badge variant="secondary" className="mb-3 border border-primary/30 bg-primary/10 text-[10px] uppercase tracking-[0.16em] text-primary-glow">{t("home.sellerBadge")}</Badge>
               <h2 className="font-display text-2xl font-light md:text-4xl">{t("home.sellerTitle")}</h2>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 {t("home.sellerDesc")}

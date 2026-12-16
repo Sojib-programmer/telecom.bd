@@ -129,7 +129,7 @@ function NavLinkItem({
       to={entry.to}
       aria-current={active ? "page" : undefined}
       className={`flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-        active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+        active ? "bg-primary/10 text-primary-glow" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
       }`}
     >
       <entry.icon className="h-4 w-4 shrink-0" />

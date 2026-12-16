@@ -34,7 +34,7 @@ export default function Sell() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {steps.map((s) => (
             <Card key={s.title} className="surface-card"><CardContent className="p-5">
-              <s.icon className="h-6 w-6 text-primary" />
+              <s.icon className="h-6 w-6 text-primary-glow" />
               <h3 className="mt-2 font-semibold">{s.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
             </CardContent></Card>

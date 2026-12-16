@@ -93,7 +93,7 @@ export default function Profile() {
           <CardContent>
             {loading ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                <Loader2 className="h-5 w-5 animate-spin text-primary-glow" />
               </div>
             ) : (
               <form onSubmit={save} className="space-y-4">

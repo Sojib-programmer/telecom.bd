@@ -88,7 +88,7 @@ export default function OrderDetail() {
                 <div className="mt-1 text-sm text-muted-foreground">From {supplier?.business_name}</div>
               </div>
               <div className="text-right">
-                <div className="font-display text-2xl font-bold text-primary">{formatBDT(order.buyer_price)}</div>
+                <div className="font-display text-2xl font-bold text-primary-glow">{formatBDT(order.buyer_price)}</div>
                 <StatusBadge kind="order" value={order.status} />
               </div>
             </div>
@@ -139,7 +139,7 @@ export default function OrderDetail() {
         {order.status === "accepted" && (
           <Card className="surface-card mt-6 border-primary/30">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base"><Banknote className="h-4 w-4 text-primary" /> Cash on delivery</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-base"><Banknote className="h-4 w-4 text-primary-glow" /> Cash on delivery</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">

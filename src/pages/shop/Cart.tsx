@@ -44,7 +44,7 @@ export default function Cart() {
             </CardContent>
           </Card>
         ) : loading ? (
-          <div className="h-32 animate-pulse rounded-lg bg-secondary/40" />
+          <div className="space-y-3" role="status" aria-label="Loading cart">{[0,1,2].map(i=><div key={i} className="h-28 animate-pulse rounded-lg border border-border bg-secondary" />)}</div>
         ) : lines.length === 0 ? (
           <Card className="surface-card">
             <CardContent className="flex flex-col items-center gap-2 py-16 text-center">
@@ -71,7 +71,7 @@ export default function Cart() {
                       </Link>
                       <div className="flex flex-1 flex-col justify-between">
                         <div>
-                          <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary">
+                          <Link to={`/shop/product/${p.slug ?? p.id}`} className="line-clamp-2 text-sm font-medium hover:text-primary-glow-glow">
                             {cleanTitle(p.title)}
                           </Link>
                           <div className="mt-0.5 text-xs text-muted-foreground">
@@ -83,16 +83,16 @@ export default function Cart() {
                         </div>
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center rounded-md border border-border">
-                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t("buyer.Decrease quantity of {name}", {name: p.title})} onClick={() => updateQty(l.id, l.qty - 1)}>
+                            <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t("buyer.Decrease quantity of {name}", {name: p.title})} onClick={() => updateQty(l.id, l.qty - 1)}>
                               <Minus className="h-3 w-3" />
                             </Button>
                             <span className="w-8 text-center text-sm" aria-live="polite">{num(l.qty)}</span>
-                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t("buyer.Increase quantity of {name}", {name: p.title})} onClick={() => updateQty(l.id, Math.min(p.stock_qty, l.qty + 1))}>
+                            <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t("buyer.Increase quantity of {name}", {name: p.title})} onClick={() => updateQty(l.id, Math.min(p.stock_qty, l.qty + 1))}>
                               <Plus className="h-3 w-3" />
                             </Button>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-display font-bold">{money(lineTotal)}</span>
+                            <span className="font-display font-bold text-primary-glow">{money(lineTotal)}</span>
                             <Button variant="ghost" size="icon" aria-label={t("buyer.Remove {name} from cart", {name: p.title})} onClick={() => removeLine(l.id)}>
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
@@ -118,7 +118,7 @@ export default function Cart() {
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold">
                   <span>{t("buyer.Total")}</span>
-                  <span className="text-primary">{money(subtotal + shipping)}</span>
+                  <span className="text-primary-glow">{money(subtotal + shipping)}</span>
                 </div>
                 <div className="space-y-1.5 text-xs text-muted-foreground">
                   <p>{subtotal >= freeAboveBdt
@@ -130,13 +130,22 @@ export default function Cart() {
                   <p>{t("buyer.Cash on delivery — pay when your order arrives. Delivery in Dhaka 1–2 days, outside Dhaka 2–4 days.")}</p>
                 </div>
                 {hasSample && (
-                  <p role="note" className="rounded-md border border-warning/40 bg-warning/15 p-2 text-xs font-medium text-warning">
+                  <p role="note" className="rounded-md border-2 border-warning bg-warning/20 p-3 text-sm font-semibold text-warning">
                     {t("buyer.Sample warning")} <Link to="/request-part" className="underline">{t("buyer.Request this part instead")}</Link>
                   </p>
                 )}
-                <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
-                  {t("buyer.Checkout")}
-                </Button>
+                {hasSample ? (
+                  <>
+                    <Button className="w-full" disabled aria-disabled="true">{t("buyer.Checkout")}</Button>
+                    <Button asChild className="w-full bg-gradient-primary shadow-glow hover:opacity-90">
+                      <Link to="/request-part">{t("buyer.Request this part instead")}</Link>
+                    </Button>
+                  </>
+                ) : (
+                  <Button className="w-full bg-gradient-primary shadow-glow hover:opacity-90" onClick={goToCheckout}>
+                    {t("buyer.Checkout")}
+                  </Button>
+                )}
                 <Button asChild variant="ghost" className="w-full">
                   <Link to="/shop">{t("buyer.Continue shopping")}</Link>
                 </Button>

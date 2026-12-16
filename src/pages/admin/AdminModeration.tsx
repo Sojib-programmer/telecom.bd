@@ -177,7 +177,7 @@ export default function AdminModeration() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 font-medium">
                     {s.business_name}
-                    {s.is_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
+                    {s.is_verified && <ShieldCheck className="h-4 w-4 text-primary-glow" />}
                     <Badge variant="outline" className="capitalize">{s.approval_status}</Badge>
                   </div>
                   <div className="text-xs text-muted-foreground">

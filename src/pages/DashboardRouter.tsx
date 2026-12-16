@@ -8,7 +8,7 @@ export default function DashboardRouter() {
   // Wait for the role fetch: redirecting on an empty role list would send
   // admins and suppliers to /buyer right after sign-in.
   if (loading || rolesLoading) {
-    return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+    return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary-glow" /></div>;
   }
 
   if (hasRole(roles, "admin")) return <Navigate to="/admin" replace />;

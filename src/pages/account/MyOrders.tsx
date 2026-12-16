@@ -140,7 +140,7 @@ export default function MyOrders() {
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link to={`/account/orders/${o.id}`} className="font-mono text-xs text-muted-foreground hover:text-primary">
+                    <Link to={`/account/orders/${o.id}`} className="font-mono text-xs text-muted-foreground hover:text-primary-glow-glow">
                       #{o.order_number ?? o.id.slice(0, 8)}
                     </Link>
                     <span className="text-xs text-muted-foreground">· {timeAgo(o.placed_at)}</span>

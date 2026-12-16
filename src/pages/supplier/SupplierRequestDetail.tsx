@@ -138,7 +138,7 @@ export default function SupplierRequestDetail() {
                   <div className="space-y-1.5">
                     <Label>Your price (৳) *</Label>
                     <Input type="number" min={1} step="1" value={form.supplier_price} onChange={(e) => setForm({ ...form, supplier_price: e.target.value })} required />
-                    {previewBuyer > 0 && <p className="text-xs text-muted-foreground">Buyer pays: <span className="font-medium text-primary">{formatBDT(previewBuyer)}</span> (incl. {marginPct}% platform margin)</p>}
+                    {previewBuyer > 0 && <p className="text-xs text-muted-foreground">Buyer pays: <span className="font-medium text-primary-glow">{formatBDT(previewBuyer)}</span> (incl. {marginPct}% platform margin)</p>}
                   </div>
                   <div className="space-y-1.5">
                     <Label>ETA (hours) *</Label>

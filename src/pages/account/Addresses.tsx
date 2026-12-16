@@ -143,7 +143,7 @@ export default function Addresses() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{a.label}</span>
-                  {a.is_default && <Badge className="border-primary/30 bg-primary/10 text-primary">Default</Badge>}
+                  {a.is_default && <Badge className="border-primary/30 bg-primary/10 text-primary-glow">Default</Badge>}
                 </div>
                 <div className="mt-1 text-sm">{a.recipient} · {a.phone}</div>
                 <div className="text-sm text-muted-foreground">

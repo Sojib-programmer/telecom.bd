@@ -125,7 +125,7 @@ export default function AdminSuppliers() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{s.business_name}</span>
-                  {s.is_verified && <Badge className="border-primary/30 bg-primary/10 text-primary"><ShieldCheck className="mr-1 h-3 w-3" /> Verified</Badge>}
+                  {s.is_verified && <Badge className="border-primary/30 bg-primary/10 text-primary-glow"><ShieldCheck className="mr-1 h-3 w-3" /> Verified</Badge>}
                   <span className="text-xs text-muted-foreground"><Star className="mr-0.5 inline h-3 w-3 fill-warning text-warning" /> {Number(s.reliability_score).toFixed(1)}</span>
                 </div>
                 <div className="text-xs text-muted-foreground">{s.district} · {s.contact_phone} · {s.completed_orders}/{s.total_orders} orders</div>
