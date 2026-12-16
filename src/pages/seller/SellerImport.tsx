@@ -343,7 +343,7 @@ export default function SellerImport() {
               <Button variant="ghost" onClick={() => { setRows([]); setSummary(null); }} disabled={running}>Clear</Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Imported listings with status <strong>active</strong> publish instantly; admins can remove listings that break the rules.
+              Imported listings with status <strong>active</strong> publish instantly for verified shops and are checked by the platform first for other shops.
             </p>
           </CardContent>
         </Card>

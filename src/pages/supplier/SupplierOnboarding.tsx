@@ -185,8 +185,8 @@ export default function SupplierOnboarding() {
         ({ error: backErr } = await supabase.from("suppliers").update({ nid_back_url: nidBackPath } as any).eq("user_id", user.id));
       }
 
-      if (backErr) toast.warning(`Your shop is live, but the NID back could not be attached: ${backErr.message}. Add it in Shop settings.`);
-      else toast.success("Your shop is live — start listing products");
+      if (backErr) toast.warning(`Application sent, but the NID back could not be attached: ${backErr.message}. Add it in Shop settings.`);
+      else toast.success("Application sent — your shop opens once we approve it");
       await refreshRoles();
       nav("/supplier");
     } finally {
@@ -215,7 +215,7 @@ export default function SupplierOnboarding() {
       <main className="container max-w-2xl py-8">
         <h1 className="font-display text-2xl font-bold md:text-3xl">Open your shop</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Three short steps. You get your own shop page and can start listing stock right away — your shop and listings go live instantly. Upload your ID to earn the Verified badge.
+          Three short steps. We review each application before the shop opens. Upload your ID to earn the Verified badge — verified shops publish listings instantly.
         </p>
 
         <div className="mt-6 flex items-center gap-2">

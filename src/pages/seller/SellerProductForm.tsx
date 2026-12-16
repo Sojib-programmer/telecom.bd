@@ -260,7 +260,7 @@ export default function SellerProductForm() {
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Button asChild variant="ghost" size="sm"><Link to="/seller/products"><ArrowLeft className="mr-1 h-4 w-4" /> Back</Link></Button>
         {editing && <Badge variant="outline" className={meta.className}>{meta.label}</Badge>}
-        <span className="text-xs text-muted-foreground">{removedByAdmin ? "This listing was removed by an admin." : "Listings publish instantly. Breaking the rules gets them removed."}</span>
+        <span className="text-xs text-muted-foreground">{removedByAdmin ? "This listing was removed by an admin." : "Verified shops publish instantly; other listings are checked by the platform first."}</span>
       </div>
 
       {rejection && (

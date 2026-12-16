@@ -101,6 +101,7 @@ export default function AdminOrders() {
   const confirmShip = async () => {
     if (!shipItem) return;
     if (!courier.trim()) return toast.error("Enter the courier used for this shipment");
+    if (tracking.trim().length < 4) return toast.error("Enter the tracking code for this shipment");
     setBusy(shipItem.id);
     const { error } = await supabase.rpc("mark_item_shipped" as any, {
       _item_id: shipItem.id,

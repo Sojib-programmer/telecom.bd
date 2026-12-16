@@ -79,6 +79,7 @@ export default function SellerOrders() {
   const confirmShip = async () => {
     if (!shipItem) return;
     if (courier.trim().length < 2) return toast.error("Courier name required");
+    if (tracking.trim().length < 4) return toast.error("Tracking code required");
     setBusy(shipItem.id);
     const { error } = await supabase.rpc("mark_item_shipped", {
       _item_id: shipItem.id,

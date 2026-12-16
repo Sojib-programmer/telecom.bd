@@ -85,7 +85,8 @@ export default function SupplierHome() {
   const ship = async (id: string) => {
     const courier = window.prompt("Courier (e.g. Pathao, Steadfast, RedX)");
     if (!courier) return;
-    const tracking = window.prompt("Tracking code") ?? "";
+    const tracking = (window.prompt("Tracking code") ?? "").trim();
+    if (tracking.length < 4) return toast.error("Tracking code required");
     setBusy(id);
     const { error } = await supabase.rpc("mark_item_shipped" as any, { _item_id: id, _courier: courier, _tracking: tracking });
     setBusy(null);
