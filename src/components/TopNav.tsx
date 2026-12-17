@@ -19,14 +19,14 @@ export function TopNav() {
   const nav = useNavigate();
   const loc = useLocation();
   const { count: cartCount } = useCart();
-  const { t } = useTranslation();
+  const { t, lang, setLang } = useTranslation();
   const initials = (user?.email ?? "?").slice(0, 2).toUpperCase();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <div className="container flex h-16 items-center justify-between gap-4">
-        <Link to="/" aria-label="Telecom.bd home">
-          <BrandLogo size={34} />
+      <div className="container flex h-16 min-w-0 items-center justify-between gap-2 sm:gap-4">
+        <Link to="/" aria-label="Telecom.bd home" className="shrink-0">
+          <BrandLogo size={30} />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -42,7 +42,7 @@ export function TopNav() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
@@ -60,9 +60,21 @@ export function TopNav() {
               {session && hasRole(roles, "admin") && (
                 <DropdownMenuItem onClick={() => nav("/admin")}>{t("nav.admin")}</DropdownMenuItem>
               )}
+              {!session && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => nav("/auth")}>{t("nav.signIn")}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => nav("/auth?mode=signup")}>{t("nav.getStarted")}</DropdownMenuItem>
+                </>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN{lang === "en" ? " ✓" : ""}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLang("bn")} aria-pressed={lang === "bn"}>বাং{lang === "bn" ? " ✓" : ""}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <LanguageSwitcher />
+          <span className="hidden sm:inline-flex">
+            <LanguageSwitcher />
+          </span>
           {session && <NotificationBell />}
           <Button variant="ghost" size="icon" className="relative" onClick={() => nav("/cart")} aria-label={t("nav.cart")}>
             <ShoppingCart className="h-4 w-4" />
@@ -74,8 +86,8 @@ export function TopNav() {
           </Button>
           {!session ? (
             <>
-              <Button variant="ghost" size="sm" onClick={() => nav("/auth")}>{t("nav.signIn")}</Button>
-              <Button size="sm" onClick={() => nav("/auth?mode=signup")} className="bg-gradient-primary shadow-glow hover:opacity-90">
+              <Button variant="ghost" size="sm" onClick={() => nav("/auth")} className="whitespace-nowrap px-2 sm:px-3">{t("nav.signIn")}</Button>
+              <Button size="sm" onClick={() => nav("/auth?mode=signup")} className="hidden bg-gradient-primary shadow-glow hover:opacity-90 sm:inline-flex">
                 {t("nav.getStarted")}
               </Button>
             </>

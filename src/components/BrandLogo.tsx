@@ -22,10 +22,10 @@ export function BrandMark({ size = 32, className }: { size?: number; className?:
 
 export function BrandLogo({ size = 32, className, sub = true }: { size?: number; className?: string; sub?: boolean }) {
   return (
-    <span className={cn("flex items-center gap-2.5", className)}>
+    <span className={cn("flex items-center gap-2 sm:gap-2.5", className)}>
       <BrandMark size={size} />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.2rem] font-extrabold tracking-tight text-foreground">
+        <span className="font-display text-[1.05rem] font-extrabold tracking-tight text-foreground sm:text-[1.2rem]">
           telecom<span className="text-highlight">.</span>bd
         </span>
         {sub && <span className="mt-1 text-[7.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">Bangladesh</span>}
