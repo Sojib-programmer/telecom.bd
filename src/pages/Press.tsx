@@ -26,9 +26,9 @@ export default function Press() {
             <p className="mt-3 text-sm text-muted-foreground">Press contact: <a className="text-primary-glow hover:underline" href="mailto:support@telecom.bd">support@telecom.bd</a></p>
           </div>
           <div className="surface-card p-6 md:col-span-2">
-            <h2 className="font-display text-lg font-semibold">Powered by Replay</h2>
-            <a href="https://replay.email" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-[44px] items-center gap-3">
-              <img src="https://replay.email/logo.png" alt="Replay.Email" className="h-10 w-auto" loading="lazy" />
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Email partner</p>
+            <a href="https://replay.email" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-[44px] items-center gap-3">
+              <img src="https://replay.email/logo.png" alt="Replay.Email" className="h-6 w-auto" loading="lazy" />
               <span className="text-primary-glow hover:underline">replay.email</span>
             </a>
             <p className="mt-3 text-sm text-muted-foreground">Replay press kit: <a className="text-primary-glow hover:underline" href="https://replay.email/press" target="_blank" rel="noopener noreferrer">replay.email/press</a></p>

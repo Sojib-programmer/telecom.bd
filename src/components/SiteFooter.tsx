@@ -96,7 +96,6 @@ export function SiteFooter() {
 
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
         {`© ${num(new Date().getFullYear())} ${BRAND.legalName} — ${t("footer.rights")}`}
-        <div className="mt-3 flex items-center justify-center gap-2"><span>Powered by</span><a href="https://replay.email" target="_blank" rel="noopener noreferrer" aria-label="Powered by Replay.Email"><img src="https://replay.email/logo.png" alt="Replay.Email" className="h-6 w-auto" loading="lazy" /></a><a href="https://replay.email/press" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Replay press</a></div>
       </div>
     </footer>
   );
