@@ -23,6 +23,7 @@ const Guides = lazy(() => import("./pages/Guides"));
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const About = lazy(() => import("./pages/About"));
+const Press = lazy(() => import("./pages/Press"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 const DashboardRouter = lazy(() => import("./pages/DashboardRouter"));
 
@@ -103,6 +104,7 @@ const App = () => (
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               <Route path="/about" element={<About />} />
+              <Route path="/press" element={<Press />} />
               <Route path="/policies/returns" element={<PolicyPage slug="returns" />} />
               <Route path="/policies/shipping" element={<PolicyPage slug="shipping" />} />
               <Route path="/policies/terms" element={<PolicyPage slug="terms" />} />

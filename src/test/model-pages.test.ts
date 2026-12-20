@@ -18,7 +18,7 @@ describe("model SEO pages", () => {
     expect(read("src/App.tsx")).toContain('path="/parts/:slug"');
     const sitemap = read("public/sitemap.xml");
     for (const p of MODEL_PAGES) expect(sitemap).toContain(`https://telecom.bd/parts/${p.slug}`);
-    expect((sitemap.match(/<loc>/g) ?? []).length).toBe(32);
+    expect((sitemap.match(/<loc>/g) ?? []).length).toBe(33);
   });
   it("sample-labelled, no fake stock or order claim", () => {
     const page = read("src/pages/ModelPartPage.tsx");

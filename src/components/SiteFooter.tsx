@@ -26,6 +26,7 @@ export function SiteFooter() {
             <li><Link to="/guides" className="hover:text-foreground">{t("nav.guides")}</Link></li>
             <li><Link to="/blog" className="hover:text-foreground">{t("nav.blog")}</Link></li>
             <li><Link to="/about" className="hover:text-foreground">{t("nav.about")}</Link></li>
+            <li><Link to="/press" className="hover:text-foreground">Press</Link></li>
             <li><Link to="/auth?mode=signup&role=buyer" className="hover:text-foreground">{t("footer.forShops")}</Link></li>
             <li><Link to="/sell" className="hover:text-foreground">{t("footer.forSuppliers")}</Link></li>
           </ul>
@@ -95,6 +96,7 @@ export function SiteFooter() {
 
       <div className="border-t border-border/60 py-6 text-center text-xs text-muted-foreground">
         {`© ${num(new Date().getFullYear())} ${BRAND.legalName} — ${t("footer.rights")}`}
+        <div className="mt-3 flex items-center justify-center gap-2"><span>Powered by</span><a href="https://replay.email" target="_blank" rel="noopener noreferrer" aria-label="Powered by Replay.Email"><img src="https://replay.email/logo.png" alt="Replay.Email" className="h-6 w-auto" loading="lazy" /></a><a href="https://replay.email/press" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Replay press</a></div>
       </div>
     </footer>
   );
