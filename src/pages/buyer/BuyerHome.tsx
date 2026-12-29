@@ -72,7 +72,7 @@ export default function BuyerHome() {
               <div>
                 <h3 className="font-medium">No orders yet</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Browse screens, batteries and charging ports from verified sellers. Pay cash on delivery.
+                  Browse screens, batteries and charging ports, clearly graded. Pay cash on delivery.
                 </p>
               </div>
               <Button asChild className="mt-2 bg-gradient-primary shadow-glow">

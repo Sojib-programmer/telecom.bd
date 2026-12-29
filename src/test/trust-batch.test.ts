@@ -9,4 +9,10 @@ describe("audit trust batch", () => {
   it("verification labels separate", () => { expect(policy).toContain("physical inventory inspected"); expect(i18n).toContain("Identity checked"); });
   it("dispute + settlement + whole-cart shipping", () => { expect(policy).toContain("Dispute framework"); expect(policy).toContain("whole cart total"); expect(i18n).toContain("confirmed in writing before first dispatch"); });
   it("meta honest + pending shop", () => { expect(indexHtml).not.toContain("verified sellers"); expect(i18n).toContain("starts pending review"); });
+  it("static surfaces no verified-sellers claim (0 verified)", () => {
+    for (const f of ["public/llms.txt", "public/manifest.webmanifest", "public/og-image.svg", "public/robots.txt", "public/sitemap.xml", "index.html"]) {
+      expect(readFileSync(f, "utf8").toLowerCase(), f).not.toContain("verified sellers");
+    }
+    expect(readFileSync("public/llms.txt", "utf8")).toContain("Sample catalogue labelled; seller onboarding open");
+  });
 });

@@ -59,7 +59,7 @@ export default function ModelPartPage() {
             <Badge variant="secondary">SAMPLE</Badge>
             <p className="mt-2 text-sm">
               The catalogue listing for this part is a <strong>sample</strong> shown while real
-              verified sellers onboard. It is not live stock and cannot be ordered.
+              sellers onboard and earn verification. It is not live stock and cannot be ordered.
               Request the part and a seller can quote, or check back as sellers go live.
             </p>
           </div>

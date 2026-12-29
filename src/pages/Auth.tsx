@@ -318,7 +318,7 @@ const signUpSchema = signInSchema.extend({
           </Card>
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            {t("buyer.By continuing you agree to our terms. Buyers, repair shops and verified sellers are welcome.")}{" "}
+            {t("buyer.By continuing you agree to our terms. Buyers, repair shops and sellers are welcome.")}{" "}
             <Link to="/policies/terms" className="text-primary underline">Terms</Link>
             {" · "}
             <Link to="/policies/privacy" className="text-primary underline">Privacy</Link>

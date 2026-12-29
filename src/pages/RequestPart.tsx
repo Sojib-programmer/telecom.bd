@@ -35,7 +35,7 @@ export default function RequestPart() {
             <h1 className="font-display text-2xl font-bold">Can't find a part? Ask sellers</h1>
             <p className="max-w-md text-sm text-muted-foreground">
               Post what you need{q ? <> — <span className="font-medium text-foreground">“{q}”</span></> : ""} and
-              verified sellers on Telecom.bd can send you a price quote. You pay cash on delivery,
+              sellers on Telecom.bd can send you a price quote. You pay cash on delivery,
               only if you accept a quote.
             </p>
             <p className="max-w-md text-sm text-muted-foreground">

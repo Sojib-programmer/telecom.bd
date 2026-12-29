@@ -85,7 +85,7 @@ export default function Index() {
     <PublicLayout>
       <Seo
         title="Telecom.bd — Buy Mobile Repair Parts Online in Bangladesh"
-        description="Marketplace for mobile phone repair parts in Bangladesh. Screens, batteries, charging ports and more from verified sellers. Cash on delivery nationwide."
+        description="Marketplace for mobile phone repair parts in Bangladesh. Screens, batteries, charging ports and more, clearly graded. Sample catalogue labelled; seller onboarding open. Cash on delivery nationwide."
         path="/"
       />
       {/* HERO */}
